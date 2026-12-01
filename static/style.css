@@ -255,6 +255,14 @@ label.btn { cursor: pointer; }
 .guide-bubble h3 { margin: 0 0 6px; }
 .guide-bubble p { margin: 0 0 10px; }
 .guide-count { margin-bottom: 2px !important; }
+@media (max-width: 600px) {
+  /* Phones: a compact full-width bar (placed at the top or bottom by tutorial.js). */
+  .guide-bubble { width: calc(100vw - 16px); padding: 10px 12px; font-size: 0.9rem; max-height: 40vh; overflow-y: auto; }
+  .guide-bubble h3 { font-size: 1rem; margin-bottom: 4px; }
+  .guide-bubble p { margin-bottom: 6px; }
+  .guide-bubble .guide-count { display: none; }
+  .guide-bubble .btn { min-height: 0; padding: 6px 12px; }
+}
 
 /* Quiz: answers in a row */
 .streak { color: var(--accent); font-weight: 600; margin-left: 6px; }

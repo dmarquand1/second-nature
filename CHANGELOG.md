@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.1 (2026-12-01) - the first photo is ready sooner
+
+- The starter deck's first question is now prepared in the background as soon as the website opens, so its
+  photo is usually ready by the time a new player taps the green button. The starter deck (only twelve species)
+  is also built and warmed up at normal speed instead of background speed, and starts with the first species
+  in the list.
+- The welcome tour no longer has the "A real wildlife photo" step (tap to zoom): it goes straight from starting
+  the deck to picking an answer.
+- Tapping **New deck** while the welcome tour points it out now starts the New deck tour (before, the welcome tour
+  was still "open", so the New deck tour never started). "Make your own decks" is now the welcome tour's last step.
+- On phones the tour's text box is a compact bar at the bottom of the screen (above the menu), or at the top when
+  that would cover the highlighted thing, so it no longer hides the photo or the buttons you need to tap.
+- Tests: the starter deck test checks the first question is prepared before the player taps anything; two new
+  browser tests (New deck tour after tapping New deck in the welcome tour, tour bubble out of the way on a phone).
+
 ## 0.5.0 (2026-12-01) - a starter deck, guided tours, and phone-friendly
 
 - **Starter deck**: a first-time player now gets a small, easy deck straight away ("Starter: familiar wildlife",

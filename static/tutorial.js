@@ -34,14 +34,6 @@ const Tutorial = (() => {
     },
     {
       when: onQuiz,
-      target: () => document.querySelector(".main-photo"),
-      title: "A real wildlife photo",
-      text: () => "This is someone's photo from iNaturalist. Tap it to zoom in" +
-        (document.querySelector(".thumbs") ? ", and use the small photos below to see more." : "."),
-      next: true,
-    },
-    {
-      when: onQuiz,
       target: () => document.querySelector(".choices"),
       title: "What is it?",
       text: () => "Pick the species you think it is. Have a go: you learn from mistakes too.",
@@ -64,17 +56,17 @@ const Tutorial = (() => {
       next: true,
     },
     {
-      target: () => navLink("#/new"),
-      title: "Make your own decks",
-      text: () => "When you're ready, make a deck of your own: paste a list of species, pick a group (like thrushes or fungi), or choose a place.",
-      next: true,
-    },
-    {
       target: () => website() ? navLink("#/settings") : navLink("#/stats"),
       title: website() ? "Your progress stays with you" : "Watch yourself improve",
       text: () => website()
-        ? "There's no account: your progress is saved in this browser. Back it up now and then from <b>Settings</b>. That's it, enjoy!"
-        : "<b>Stats</b> shows your progress and the species you mix up most. That's it, enjoy!",
+        ? "There's no account: your progress is saved in this browser. Back it up now and then from <b>Settings</b>."
+        : "<b>Stats</b> shows your progress and the species you mix up most.",
+      next: true,
+    },
+    {
+      target: () => navLink("#/new"),
+      title: "Make your own decks",
+      text: () => "When you're ready, make a deck of your own: paste a list of species, pick a group (like thrushes or fungi), or choose a place. Tap <b>New deck</b> to try it now, or carry on studying. Enjoy!",
       next: true, last: true,
     },
   ];
@@ -187,6 +179,13 @@ const Tutorial = (() => {
   // the highlight on its target as the page changes, scrolls or resizes.
   function tick() {
     if (!isOpen()) return;
+    // Went to New deck during the welcome tour (e.g. tapped it when it was pointed out):
+    // the welcome tour is over, and the New deck tour takes over.
+    if (tour === "intro" && onNew()) {
+      finish();
+      if (!seenKey(DECK_SEEN)) start("newDeck");
+      return;
+    }
     const s = STEPS[step];
     if (s.done && shownStep === step && s.done()) return next();
     if (tour === "newDeck" && !onNew()) return finish();      // left the page: that's the same as skipping
@@ -202,6 +201,7 @@ const Tutorial = (() => {
           ${s.last ? "<span></span>" : `<button class="btn link" data-skip>Skip tour</button>`}
           ${s.next ? `<button class="btn primary" data-next>${s.nextLabel || (s.last ? "Let's go" : "Next")}</button>` : ""}
         </div>`;
+      // On phones the bubble sits at the top or bottom, so keep the target in the middle.
       el.scrollIntoView({ block: "center", behavior: "smooth" });
     } else {
       // Keep the words up to date (e.g. right/wrong after answering, or a different deck source).
@@ -219,6 +219,19 @@ const Tutorial = (() => {
                                 width: `${r.width + pad * 2}px`, height: `${r.height + pad * 2}px` });
     bubble.style.display = "block";
     const bw = bubble.offsetWidth, bh = bubble.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    if (vw <= 600) {
+      // Phones: a slim bar at the bottom of the screen (above the menu), or at the top if
+      // that would cover the highlighted thing, so it doesn't hide what the player needs
+      // to tap (and at the bottom it leaves the photo in view).
+      const nav = document.querySelector(".topbar nav");
+      const navH = nav && getComputedStyle(nav).position === "fixed" ? nav.offsetHeight : 0;
+      const bottom = vh - bh - 8 - navH;
+      const top = bottom >= r.bottom + pad ? bottom
+        : bh + 8 <= r.top - pad ? 8
+        : r.top + r.height / 2 > vh / 2 ? 8 : bottom;
+      Object.assign(bubble.style, { top: `${top}px`, left: "8px" });
+      return;
+    }
     let top = r.bottom + pad + 10;                         // below the target if it fits...
     if (top + bh > vh - 8) top = r.top - pad - 10 - bh;    // ...otherwise above...
     if (top < 8) top = Math.max(8, vh - bh - 8 - (window.innerWidth <= 600 ? 64 : 0));   // ...or at the bottom

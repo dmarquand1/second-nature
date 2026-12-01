@@ -5,6 +5,12 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.5.1", date: "1 December 2026", items: [
+      "The starter deck's first photo is now ready almost as soon as you open Second Nature, and the welcome tour is a step shorter.",
+      "The tours fit phones better: the tips sit at the bottom or top of the screen, out of the way of what you need to tap.",
+    ],
+  },
+  {
     version: "0.5.0", date: "1 December 2026", items: [
       "New players get a <b>starter deck</b> of twelve well-known species, so there's something to play straight away.",
       "The <b>welcome tour</b> now walks you through your first question step by step, and a second short tour explains the <b>New deck</b> page. Both can be skipped, and replayed from <b>Settings</b>.",

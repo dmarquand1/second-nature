@@ -117,7 +117,7 @@ IQ.decks = (() => {
       await add(counts.slice(0, limit).map((c) => c.taxon));
       progress(limit, limit, null, true);
     }
-    if (S.get("decks", deckId)) await J.submit("warmup", deckId, {}, true);
+    if (S.get("decks", deckId)) await J.submit("warmup", deckId, params.quick ? { quick: true } : {}, true);
     return result;
   });
 
@@ -135,7 +135,7 @@ IQ.decks = (() => {
             answer_source = "anywhere", new_order = "random", ...rest } = body || {};
     const params = Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null));
     validateSource(source_type, params);
-    const stored = { ...params }; delete stored.species;
+    const stored = { ...params }; delete stored.species; delete stored.quick;
     if (source_type === "list") stored.count = cleanNames(params.species || []).length;
     if (params.limit != null) params.limit = clampInt(params.limit, 2, cfg.MAX_DECK_SPECIES, 30);
     const deck = await S.insert("decks", {

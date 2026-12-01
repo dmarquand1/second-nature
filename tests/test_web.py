@@ -104,19 +104,21 @@ def test_starter_deck_and_guided_tour(page):
     _bubble(page, "Welcome to Second Nature")
     assert "Starter: familiar wildlife" in page.inner_text("#deck-list")
     assert page.evaluate("IQ.store.all('decks')[0].answer_source") == "deck"      # easy: answers from the deck only
+    # The first question is prepared in the background before the player taps anything.
+    page.wait_for_function("IQ.store.all('questions').length >= 1", timeout=20000)
+    first = page.evaluate("IQ.store.all('questions')[0].id")
     page.click(".deck .btn.primary")                         # the tour waits for the player to do it
     page.wait_for_selector(".choice", timeout=20000)
-    _bubble(page, "A real wildlife photo")
-    page.click(".guide-bubble [data-next]")
     _bubble(page, "What is it?")
     page.click(".choice >> nth=0")
+    page.wait_for_function(f"IQ.store.get('questions', {first}).answered", timeout=10000)   # it was that question
     _bubble(page, "How well did you know it?")
     page.click(".rating.suggested")
     _bubble(page, "It remembers for you")
     page.click(".guide-bubble [data-next]")
-    _bubble(page, "Make your own decks")
-    page.click(".guide-bubble [data-next]")
     _bubble(page, "Your progress stays with you")
+    page.click(".guide-bubble [data-next]")
+    _bubble(page, "Make your own decks")
     page.click(".guide-bubble [data-next]")                  # "Let's go"
     assert page.locator(".guide-bubble").count() == 0
     assert page.evaluate("localStorage.getItem('sn.tutorialSeen')") == "1"
@@ -142,6 +144,32 @@ def test_tour_can_be_skipped_and_survives_a_reload(page):
     page.goto(page.base + "/play/#/settings")
     page.click("#tour")                                       # ...but can be replayed
     _bubble(page, "Welcome")
+
+
+def test_tapping_new_deck_in_the_welcome_tour_starts_the_new_deck_tour(page):
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    fresh_player(page, "/play/#/")
+    _bubble(page, "Welcome")
+    n = page.evaluate("Tutorial.TOURS.intro.steps.length")
+    page.evaluate(f"localStorage.setItem('sn.tourStep', '{n - 1}')")   # jump to the last step
+    page.reload()
+    _bubble(page, "Make your own decks")
+    page.click(".topbar nav a[href='#/new']")                 # tap the highlighted New deck
+    _bubble(page, "give it a name")                           # the New deck tour takes over
+    assert page.evaluate("localStorage.getItem('sn.tutorialSeen')") == "1"
+
+
+def test_tour_bubble_stays_out_of_the_way_on_a_phone(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    fresh_player(page, "/play/#/")
+    _bubble(page, "Welcome")
+    page.wait_for_timeout(600)                                # let the scroll settle
+    b = page.locator(".guide-bubble").bounding_box()
+    t = page.locator(".deck .btn.primary").bounding_box()
+    nav = page.locator(".topbar nav").bounding_box()
+    assert b["y"] + b["height"] <= t["y"] or b["y"] >= t["y"] + t["height"], "bubble doesn't cover the button"
+    assert b["y"] >= 0 and b["y"] + b["height"] <= nav["y"] + 1, "bubble on screen, above the menu"
 
 
 def test_new_deck_tour(page):

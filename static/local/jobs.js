@@ -53,7 +53,8 @@ IQ.jobs = (() => {
         if (force || Date.now() - lastWrite > 500) { lastWrite = Date.now(); S.put("jobs", r); }
       };
       try {
-        const result = await fn(id, job.deck_id, job.params || {}, progress, { bg: true });
+        // A job marked "quick" (the small starter deck) runs at normal speed instead.
+        const result = await fn(id, job.deck_id, job.params || {}, progress, { bg: !(job.params || {}).quick });
         await S.update("jobs", id, { status: "done", result: result || {}, finished_at: U.now() });
       } catch (e) {
         console.error(e);

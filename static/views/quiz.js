@@ -270,7 +270,9 @@ function QuizView(deckId) {
   document.getElementById("help-btn").onclick = () => Shortcuts.toggle();
 
   api.post(`/api/decks/${deckId}/warmup`).then(watchWarmup, () => {});
-  show(loadQuestion());
+  // The starter deck's first question may already be ready (see starter.js).
+  const head = typeof Starter !== "undefined" && Starter.takeFirst(deckId);
+  show(head ? head.catch(() => loadQuestion()) : loadQuestion());
 }
 
 // Credit shown under the photo while you answer: photographer and licence (the link to the

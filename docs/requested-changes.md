@@ -99,6 +99,16 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 25. Starter deck: no wait for the first photo, shorter tour
+*Noted 2026-12-01.* Status: **Done (0.5.1)**.
+
+The starter deck's first photo took a while to appear. Prepare it in the
+background as soon as the website opens. Also remove the tour step about zooming
+into the photo; it isn't needed.
+
+Also: tapping New deck when the welcome tour highlights it skipped the New deck
+tour, and on phones the tour's text boxes got in the way.
+
 ### 24. A second tour on the New deck page
 *Noted 2026-12-01.* Status: **Done (0.5.0)**.
 
@@ -201,6 +211,7 @@ delete saved progress. Show the result in Settings.
 
 | Change | Version |
 |---|---|
+| Starter deck first photo prepared in the background, zoom step removed from the tour, New deck tour after tapping New deck, tour out of the way on phones | 0.5.1 |
 | Starter deck, guided welcome and New deck tours, phone layout | 0.5.0 |
 | Gentler on iNaturalist: warm-up 30 ahead, back-off after 429 | 0.4.9 |
 | Species with no usable photos taken out of decks | 0.4.8 |
