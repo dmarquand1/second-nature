@@ -211,6 +211,7 @@ delete saved progress. Show the result in Settings.
 
 | Change | Version |
 |---|---|
+| Tour photo step back (no zoom tip), Windows timing test fix | 0.5.2 |
 | Starter deck first photo prepared in the background, zoom step removed from the tour, New deck tour after tapping New deck, tour out of the way on phones | 0.5.1 |
 | Starter deck, guided welcome and New deck tours, phone layout | 0.5.0 |
 | Gentler on iNaturalist: warm-up 30 ahead, back-off after 429 | 0.4.9 |

@@ -109,6 +109,8 @@ def test_starter_deck_and_guided_tour(page):
     first = page.evaluate("IQ.store.all('questions')[0].id")
     page.click(".deck .btn.primary")                         # the tour waits for the player to do it
     page.wait_for_selector(".choice", timeout=20000)
+    _bubble(page, "A real wildlife photo")
+    page.click(".guide-bubble [data-next]")
     _bubble(page, "What is it?")
     page.click(".choice >> nth=0")
     page.wait_for_function(f"IQ.store.get('questions', {first}).answered", timeout=10000)   # it was that question

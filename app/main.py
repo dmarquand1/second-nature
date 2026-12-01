@@ -10,7 +10,7 @@ from . import config, decks, images, jobs, quiz, stats, warmup
 from .db import init_db
 from .inat_client import InatError, get_client
 
-__version__ = "0.5.1"
+__version__ = "0.5.2"
 
 
 @asynccontextmanager

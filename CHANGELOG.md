@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2 (2026-12-01) - tour photo step back, test fix
+
+- The welcome tour's photo step is back (without the zoom tip): it highlights the photo and explains it's a real
+  observation shared on iNaturalist, before asking what it is.
+- Fix: `test_rate_limiter_spaces_calls` could fail on Windows, whose clock only ticks about every 16 ms, so a
+  0.4 s wait could measure a hair under 0.39 s. It now allows a little slack. (The app itself was fine.)
+
 ## 0.5.1 (2026-12-01) - the first photo is ready sooner
 
 - The starter deck's first question is now prepared in the background as soon as the website opens, so its

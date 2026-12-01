@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.5.2", date: "1 December 2026", items: [
+      "The welcome tour shows you the photo first again, before asking what it is.",
+    ],
+  },
+  {
     version: "0.5.1", date: "1 December 2026", items: [
       "The starter deck's first photo is now ready almost as soon as you open Second Nature, and the welcome tour is a step shorter.",
       "The tours fit phones better: the tips sit at the bottom or top of the screen, out of the way of what you need to tap.",

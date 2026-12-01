@@ -9,7 +9,8 @@ def test_rate_limiter_spaces_calls():
     start = time.monotonic()
     for _ in range(3):
         rl.wait()
-    assert time.monotonic() - start >= 0.39
+    # Two gaps of 0.2 s. Allow a little slack: Windows' clock only ticks every ~16 ms.
+    assert time.monotonic() - start >= 0.35
 
 
 def test_get_uses_cache(tmp_path, monkeypatch):

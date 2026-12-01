@@ -34,6 +34,14 @@ const Tutorial = (() => {
     },
     {
       when: onQuiz,
+      target: () => document.querySelector(".main-photo"),
+      title: "A real wildlife photo",
+      text: () => "This is a real observation that someone shared on iNaturalist" +
+        (document.querySelector(".thumbs") ? ". The small photos below show more of it." : "."),
+      next: true,
+    },
+    {
+      when: onQuiz,
       target: () => document.querySelector(".choices"),
       title: "What is it?",
       text: () => "Pick the species you think it is. Have a go: you learn from mistakes too.",
