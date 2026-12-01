@@ -39,4 +39,5 @@ function route() {
 document.getElementById("nav-help").addEventListener("click", (e) => { e.preventDefault(); Shortcuts.toggle(); });
 window.addEventListener("hashchange", route);
 Updates.refreshDot();
+if (typeof Tutorial !== "undefined") Tutorial.resume();    // carry on a tour that was under way
 route();

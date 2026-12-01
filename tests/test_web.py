@@ -18,7 +18,7 @@ import pytest
 pytest.importorskip("playwright.sync_api")
 
 from tests.conftest import FakeClient  # noqa: E402
-from tests.test_ui import PNG, page, server  # noqa: E402,F401  (fixtures)
+from tests.test_ui import PNG, fresh_player, page, server  # noqa: E402,F401  (fixtures)
 
 
 def test_browser_unit_tests(page):
@@ -90,48 +90,127 @@ def test_website_end_to_end(page):
     assert data["app"] == "inat-quiz" and len(data["tables"]["reviews"]) == 1
 
 
-def test_welcome_tour_for_new_players(page):
-    """A new player (no decks) gets a short tour, can skip it, and can open it again."""
-    page.goto(page.base + "/play/#/")
-    page.wait_for_selector(".tour", timeout=10000)
-    assert "Welcome to Second Nature" in page.inner_text(".tour")
-    page.click(".tour [data-next]")                          # "Show me"
-    assert "Make a deck" in page.inner_text(".tour")
-    page.keyboard.press("ArrowRight")
-    assert "Name the species" in page.inner_text(".tour")
-    page.click(".tour [data-skip]")                          # skip partway through
-    assert page.locator(".tour").count() == 0
-    page.reload()                                            # not shown again once skipped
-    page.wait_for_selector("#start-tour")
-    page.wait_for_timeout(300)
-    assert page.locator(".tour").count() == 0
-    page.click("#start-tour")                                # ...but can be opened again
-    page.wait_for_selector(".tour")
-    page.keyboard.press("Escape")
-    assert page.locator(".tour").count() == 0
-    # From Settings, all the way through: the last step goes to New deck.
+def _bubble(page, text):
+    page.wait_for_function(f"document.querySelector('.guide-bubble') && "
+                           f"document.querySelector('.guide-bubble').innerText.includes({text!r})", timeout=15000)
+
+
+def test_starter_deck_and_guided_tour(page):
+    """A first-time player gets an easy starter deck, and the tour walks them through a first question."""
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    page.route("https://inaturalist-open-data.s3.amazonaws.com/**",
+               lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
+    fresh_player(page, "/play/#/")
+    _bubble(page, "Welcome to Second Nature")
+    assert "Starter: familiar wildlife" in page.inner_text("#deck-list")
+    assert page.evaluate("IQ.store.all('decks')[0].answer_source") == "deck"      # easy: answers from the deck only
+    page.click(".deck .btn.primary")                         # the tour waits for the player to do it
+    page.wait_for_selector(".choice", timeout=20000)
+    _bubble(page, "A real wildlife photo")
+    page.click(".guide-bubble [data-next]")
+    _bubble(page, "What is it?")
+    page.click(".choice >> nth=0")
+    _bubble(page, "How well did you know it?")
+    page.click(".rating.suggested")
+    _bubble(page, "It remembers for you")
+    page.click(".guide-bubble [data-next]")
+    _bubble(page, "Make your own decks")
+    page.click(".guide-bubble [data-next]")
+    _bubble(page, "Your progress stays with you")
+    page.click(".guide-bubble [data-next]")                  # "Let's go"
+    assert page.locator(".guide-bubble").count() == 0
+    assert page.evaluate("localStorage.getItem('sn.tutorialSeen')") == "1"
+    page.goto(page.base + "/play/#/")                         # not again, and no second starter deck
+    page.wait_for_selector(".deck")
+    page.wait_for_timeout(400)
+    assert page.locator(".guide-bubble").count() == 0
+    assert page.evaluate("IQ.store.all('decks').length") == 1
+
+
+def test_tour_can_be_skipped_and_survives_a_reload(page):
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    fresh_player(page, "/play/#/")
+    _bubble(page, "Welcome")
+    page.reload()                                             # carries on where it was
+    _bubble(page, "Welcome")
+    page.click(".guide-bubble [data-skip]")
+    assert page.locator(".guide-bubble").count() == 0
+    page.reload()
+    page.wait_for_selector(".deck")
+    page.wait_for_timeout(400)
+    assert page.locator(".guide-bubble").count() == 0        # skipped for good, starter deck kept
     page.goto(page.base + "/play/#/settings")
-    page.click("#tour")
-    for _ in range(5):
-        page.click(".tour [data-next]")
-    assert "Your progress" in page.inner_text(".tour") and "this browser" in page.inner_text(".tour")
-    page.click(".tour [data-next]")                          # "Make my first deck"
-    page.wait_for_url("**/#/new")
-    assert page.locator(".tour").count() == 0
+    page.click("#tour")                                       # ...but can be replayed
+    _bubble(page, "Welcome")
+
+
+def test_new_deck_tour(page):
+    """The first visit to New deck walks through the form; it can be skipped."""
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    page.goto(page.base + "/play/#/")
+    page.evaluate("localStorage.removeItem('sn.deckTourSeen')")
+    page.goto(page.base + "/play/#/new")
+    _bubble(page, "Make your own deck")
+    page.click(".guide-bubble [data-next]")
+    _bubble(page, "Where do the species come from?")
+    page.check("input[name=source_type][value=taxon]")
+    page.click(".guide-bubble [data-next]")
+    _bubble(page, "Pick a group")                             # follows what the player chose
+    page.click(".guide-bubble [data-next]")
+    _bubble(page, "Optional: focus on a place")
+    page.click(".guide-bubble [data-next]")
+    _bubble(page, "Fine-tune it")
+    page.click(".guide-bubble [data-next]")
+    _bubble(page, "Create it")
+    page.click(".guide-bubble [data-next]")                   # "Got it"
+    assert page.locator(".guide-bubble").count() == 0
+    assert page.evaluate("localStorage.getItem('sn.deckTourSeen')") == "1"
+    page.goto(page.base + "/play/#/")
+    page.goto(page.base + "/play/#/new")
+    page.wait_for_selector("#deck-form")
+    page.wait_for_timeout(400)
+    assert page.locator(".guide-bubble").count() == 0        # only the first time
+    # Skipping (or leaving the page) ends it too.
+    page.evaluate("localStorage.removeItem('sn.deckTourSeen')")
+    page.reload()
+    _bubble(page, "Make your own deck")
+    page.click(".guide-bubble [data-skip]")
+    assert page.evaluate("localStorage.getItem('sn.deckTourSeen')") == "1"
+
+
+def test_phone_layout(page):
+    """On a phone the answers come straight after the photo, and the menu is a bar at the bottom."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    page.route("https://inaturalist-open-data.s3.amazonaws.com/**",
+               lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
+    page.goto(page.base + "/play/#/new")
+    page.fill("input[name=name]", "Thrushes")
+    page.fill("textarea[name=species]", "Turdus merula\nSong Thrush\nRedwing")
+    page.click("button[type=submit]")
+    page.wait_for_url("**/#/deck/*")
+    page.goto(page.base + "/play/#/quiz/1")
+    page.wait_for_selector(".choice", timeout=20000)
+    choices, mapbox = page.locator(".choices").bounding_box(), page.locator("#map").bounding_box()
+    assert choices["y"] < mapbox["y"], "answers before the map"
+    nav = page.locator(".topbar nav").bounding_box()
+    assert nav["y"] + nav["height"] >= 844 - 2, "menu along the bottom"
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390, "nothing wider than the screen"
 
 
 def test_welcome_tour_not_shown_to_players_with_decks(page):
     page.route("https://api.inaturalist.org/**", _fake_inat)
     page.goto(page.base + "/play/#/new")
-    page.evaluate("localStorage.clear()")
     page.fill("input[name=name]", "Thrushes")
     page.fill("textarea[name=species]", "Turdus merula")
     page.click("button[type=submit]")
     page.wait_for_url("**/#/deck/*")
+    page.evaluate("localStorage.clear(); localStorage.setItem('sn.testInit', '1')")   # never seen a tour
     page.goto(page.base + "/play/#/")
     page.wait_for_selector(".deck")
     page.wait_for_timeout(300)
-    assert page.locator(".tour").count() == 0
+    assert page.locator(".guide-bubble").count() == 0
+    assert page.evaluate("IQ.store.all('decks').length") == 1          # no starter deck either
 
 
 def test_whats_new_page(page):
@@ -147,10 +226,11 @@ def test_whats_new_page(page):
     page.wait_for_selector("#nav-updates")
     assert "has-news" not in (page.get_attribute("#nav-updates", "class") or "")
     # A brand-new player who finishes or skips the tour isn't shown the dot.
-    page.evaluate("localStorage.clear()")
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    page.evaluate("localStorage.clear(); localStorage.setItem('sn.testInit', '1')")
     page.goto(page.base + "/play/#/")
-    page.wait_for_selector(".tour")
-    page.click(".tour [data-skip]")
+    page.wait_for_selector(".guide-bubble [data-skip]")
+    page.click(".guide-bubble [data-skip]")
     assert "has-news" not in (page.get_attribute("#nav-updates", "class") or "")
 
 

@@ -5,6 +5,14 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.5.0", date: "1 December 2026", items: [
+      "New players get a <b>starter deck</b> of twelve well-known species, so there's something to play straight away.",
+      "The <b>welcome tour</b> now walks you through your first question step by step, and a second short tour explains the <b>New deck</b> page. Both can be skipped, and replayed from <b>Settings</b>.",
+      "<b>Better on phones</b>: the answer choices come straight after the photo, buttons are bigger, and the menu sits at the bottom of the screen. You can also add Second Nature to your home screen.",
+      "A little <b>\"N in a row!\"</b> cheer when you get three or more right in a row.",
+    ],
+  },
+  {
     version: "0.4.9", date: "27 November 2026", items: [
       "Big decks no longer flood iNaturalist with requests: the next 30 species are prepared at a time, and if iNaturalist asks for a break, Second Nature waits before trying again. This fixes \"Could not reach iNaturalist\" errors with big decks.",
     ],

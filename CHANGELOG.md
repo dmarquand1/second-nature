@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.5.0 (2026-12-01) - a starter deck, guided tours, and phone-friendly
+
+- **Starter deck**: a first-time player now gets a small, easy deck straight away ("Starter: familiar wildlife",
+  twelve well-known species such as a red fox, a ladybird and a fly agaric, with wrong answers only from those
+  twelve), instead of an empty page. It's made once per browser; delete it whenever you like.
+- **Guided welcome tour**: instead of a page of text, the tour now walks new players through their first question
+  step by step, highlighting each part of the screen (the photo, the choices, how well you knew it, the queue,
+  making decks, keeping progress) and waiting for them to do each step. **Skip tour** is on every step, and the tour
+  carries on where it was after a reload.
+- **New deck tour**: the first time a player opens **New deck**, a second short tour explains each part of the
+  form (name, where the species come from, place, settings, create). Also skippable.
+- Both tours can be replayed from **Settings → Getting started** (and the welcome tour from the **?** help).
+- **Phones and tablets**: on narrow screens the answer choices now come straight after the photo (map last), with
+  bigger buttons; the page scrolls to the result after answering and back to the photo for the next question; the
+  menu becomes a bar at the bottom of the screen; keyboard hints are hidden on touch screens.
+- **"N in a row!"** shows after three or more correct answers in a row.
+- The website can be **added to the home screen** (app icon and name).
+- The deck list updates by itself while a deck is still getting its species.
+- Tests: four new browser tests (starter deck and guided tour, skipping and reloading, New deck tour, phone layout).
+
 ## 0.4.9 (2026-11-27) - gentler on iNaturalist
 
 - Fix: big decks could make iNaturalist answer "429 Too Many Requests", which showed as "Could not reach

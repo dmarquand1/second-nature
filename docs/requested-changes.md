@@ -99,6 +99,21 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 24. A second tour on the New deck page
+*Noted 2026-12-01.* Status: **Done (0.5.0)**.
+
+A second stage of the tutorial the first time a player opens the make-a-deck
+page, with the option to skip.
+
+### 23. A starter deck and a hands-on tutorial for first-time players
+*Noted 2026-12-01.* Status: **Done (0.5.0)**.
+
+First-time players should get a ready-made, fun and easy introduction deck that
+hooks them straight away instead of a blank screen. The tutorial should guide
+them through each step instead of only showing text. Also look for other ways to
+improve things, including for mobile users (choices above the map, bottom menu,
+bigger buttons, add to home screen).
+
 ### 22. "Could not reach iNaturalist" with a big deck
 *Noted 2026-11-27.* Status: **Fixed (0.4.9)**.
 
@@ -186,6 +201,7 @@ delete saved progress. Show the result in Settings.
 
 | Change | Version |
 |---|---|
+| Starter deck, guided welcome and New deck tours, phone layout | 0.5.0 |
 | Gentler on iNaturalist: warm-up 30 ahead, back-off after 429 | 0.4.9 |
 | Species with no usable photos taken out of decks | 0.4.8 |
 | New decks no longer wait behind warm-ups (fix) | 0.4.7 |

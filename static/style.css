@@ -233,13 +233,6 @@ label.btn { cursor: pointer; }
 .viewer-credit { flex-basis: 100%; text-align: center; color: #bbb; }
 .viewer-credit a { color: #ddd; }
 
-/* Welcome tour (static/tutorial.js) */
-.tour-box h2 { margin-top: 0; }
-.tour-box ul { padding-left: 1.2em; }
-.tour-dots { display: flex; gap: 6px; justify-content: center; margin: 14px 0 10px; }
-.tour-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
-.tour-dot.on { background: var(--accent); }
-.tour-buttons { gap: 8px; }
 .btn.link { background: none; border-color: transparent; color: var(--muted); text-decoration: underline; padding-left: 0; }
 
 /* What's new (static/updates.js) */
@@ -253,3 +246,47 @@ label.btn { cursor: pointer; }
 /* Species taken out of a deck for having no usable photos (deck page) */
 .no-photos { margin: 10px 0; }
 .no-photos summary { cursor: pointer; }
+
+/* Guided tour (static/tutorial.js): a highlight around the real button, and a bubble next to it */
+.guide-spot { position: fixed; z-index: 3000; border-radius: 12px; pointer-events: none; display: none;
+  box-shadow: 0 0 0 4px var(--accent), 0 0 0 9999px rgba(0, 0, 0, 0.45); transition: all .2s ease; }
+.guide-bubble { position: fixed; z-index: 3001; width: min(360px, calc(100vw - 16px)); display: none;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3); }
+.guide-bubble h3 { margin: 0 0 6px; }
+.guide-bubble p { margin: 0 0 10px; }
+.guide-count { margin-bottom: 2px !important; }
+
+/* Quiz: answers in a row */
+.streak { color: var(--accent); font-weight: 600; margin-left: 6px; }
+
+/* ---- phones and tablets (v0.5) ---- */
+@media (max-width: 800px) {
+  /* Answers straight under the photo, so nobody has to scroll past the map to play. */
+  .quiz .side { display: flex; flex-direction: column; }
+  .quiz .side .choices { order: 1; }
+  .quiz .side #reveal { order: 2; }
+  .quiz .side .meta { order: 3; }
+  .quiz .side .map { order: 4; height: 200px; }
+  .main-photo { height: 42vh; }
+  .thumbs img { width: 52px; height: 52px; }
+  .choice { min-height: 48px; }
+}
+@media (max-width: 600px) {
+  /* Menu becomes a tab bar along the bottom, easy to reach with a thumb. */
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .topbar { justify-content: center; }
+  .topbar nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2000; display: flex; justify-content: space-around;
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+  .topbar nav a { margin: 0; padding: 10px 4px; font-size: 0.85rem; text-align: center; flex: 1; }
+  .topbar nav a.active { font-weight: 700; }
+  .quiz-head { gap: 6px; }
+  .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+/* Touch screens: no keyboard, so hide keyboard hints. */
+@media (hover: none) and (pointer: coarse) {
+  #nav-help, #help-btn, .choice kbd, .rating kbd { display: none; }
+}
+/* Checkbox rows in forms: box beside its text, not stacked above it */
+.form label.check { flex-direction: row; align-items: flex-start; font-weight: 400; }
+.form label.check input { width: auto; flex: none; margin-top: .3rem; }

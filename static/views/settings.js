@@ -66,8 +66,11 @@ async function SettingsView() {
 
     <section class="card">
       <h2>Getting started</h2>
-      <p class="small">A one-minute tour of how Second Nature works.</p>
-      <button class="btn" id="tour">Show the tour</button>
+      <p class="small">Short guided tours: one through your first question, one through making a deck.</p>
+      <div class="row wrap">
+        <button class="btn" id="tour">Show the tour</button>
+        <button class="btn" id="deck-tour">Show the New deck tour</button>
+      </div>
     </section>
 
     <section class="card">
@@ -95,7 +98,8 @@ async function SettingsView() {
     showUsage();
   };
 
-  document.getElementById("tour").onclick = () => Tutorial.start();
+  document.getElementById("tour").onclick = () => Tutorial.start("intro");
+  document.getElementById("deck-tour").onclick = () => Tutorial.start("newDeck");
 
   document.getElementById("backup").onclick = () => {
     const blob = new Blob([JSON.stringify(IQ.store.exportData())], { type: "application/json" });

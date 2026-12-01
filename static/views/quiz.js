@@ -17,7 +17,8 @@ function QuizView(deckId) {
     <div id="warmup" class="warmup muted small hidden"></div>
     <div id="quiz" class="quiz"><p class="loading">Fetching a question from iNaturalist…</p></div>`;
 
-  const session = { right: 0, total: 0 };
+  const session = { right: 0, total: 0, streak: 0 };
+  const narrow = () => window.matchMedia("(max-width: 800px)").matches;
   let current = null, result = null, startedAt = 0, answered = false, map = null;
   let practice = false, photoIndex = 0, alive = true;
   let ahead = [];   // promises for questions prepared in advance
@@ -122,6 +123,7 @@ function QuizView(deckId) {
     quiz.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => answer(+b.dataset.id)));
     drawMap(loc);
     showSharp(0);
+    if (narrow() && window.scrollY > 0) window.scrollTo({ top: 0, behavior: "smooth" });
     startedAt = performance.now();
     fillAhead();
   }
@@ -195,7 +197,9 @@ function QuizView(deckId) {
     const r = result;
 
     session.total++; if (r.correct) session.right++;
-    document.getElementById("score").textContent = `${session.right} / ${session.total} this session`;
+    session.streak = r.correct ? session.streak + 1 : 0;
+    document.getElementById("score").innerHTML = `${session.right} / ${session.total} this session` +
+      (session.streak >= 3 ? `<span class="streak">${session.streak} in a row!</span>` : "");
 
     document.querySelectorAll(".choice").forEach((b) => {
       const id = +b.dataset.id;
@@ -224,7 +228,9 @@ function QuizView(deckId) {
         </div>
       </div>`;
     document.querySelectorAll(".rating").forEach((b) => b.addEventListener("click", () => rateAndNext(+b.dataset.r)));
-    document.querySelector(".rating.suggested").focus();
+    document.querySelector(".rating.suggested").focus({ preventScroll: true });
+    // On a phone the answer is below the photo: bring it into view.
+    if (narrow()) document.getElementById("reveal").scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
   async function rateAndNext(rating) {

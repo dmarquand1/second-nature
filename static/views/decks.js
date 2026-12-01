@@ -3,17 +3,36 @@ async function DecksView() {
   const app = document.getElementById("app");
   app.innerHTML = `<h1>Your decks</h1><div id="deck-list" class="grid">Loading…</div>`;
   const here = stillHere();
-  let decks;
-  try { decks = await api.get("/api/decks"); } catch (e) { toast(e.message, true); return; }
+  let decks, starter = null;
+  try {
+    decks = await api.get("/api/decks");
+    // First visit: make the starter deck, so there's something to play straight away.
+    if (!decks.length && typeof Starter !== "undefined") {
+      starter = await Starter.maybeCreate(decks).catch(() => null);
+      if (starter) decks = await api.get("/api/decks");
+    }
+  } catch (e) { toast(e.message, true); return; }
   if (!here()) return;
   const list = document.getElementById("deck-list");
+  if (typeof Tutorial !== "undefined") Tutorial.maybeStart(decks.length > 0, !!starter);
   if (!decks.length) {
     list.innerHTML = `<div class="empty">No decks yet. <a href="#/new" class="btn primary">Create your first deck</a>
       <p class="small"><a href="#" id="start-tour">New here? Take the quick tour</a></p></div>`;
     document.getElementById("start-tour").onclick = (e) => { e.preventDefault(); Tutorial.start(); };
-    if (typeof Tutorial !== "undefined") Tutorial.maybeStart(false);
     return;
   }
+  renderDecks(list, decks);
+  // While a deck is still finding its species (e.g. the starter deck), refresh the list now and then.
+  while (decks.some((d) => d.building)) {
+    await new Promise((r) => setTimeout(r, 2000));
+    if (!here()) return;
+    try { decks = await api.get("/api/decks"); } catch { return; }
+    if (!here()) return;
+    renderDecks(list, decks);
+  }
+}
+
+function renderDecks(list, decks) {
   list.innerHTML = decks.map((d) => `
     <div class="card deck">
       <h2>${esc(d.name)}</h2>
@@ -21,7 +40,7 @@ async function DecksView() {
       <p class="queue-line"><span class="pill due">${d.queue.due} due</span> <span class="pill new">${d.queue.new_available} new</span></p>
       <p class="muted">${d.num_reviews ? `${d.num_reviews} answers · ${Math.round(d.accuracy * 100)}% correct` : "Not studied yet"}</p>
       <div class="row">
-        <a class="btn primary" href="#/quiz/${d.id}">${d.queue.due + d.queue.new_available ? "Study" : "Practice"}</a>
+        <a class="btn primary" href="#/quiz/${d.id}">${d.queue.due + d.queue.new_available || d.building ? "Study" : "Practice"}</a>
         <a class="btn" href="#/deck/${d.id}">Species</a>
         <a class="btn" href="#/deck/${d.id}/edit">Edit</a>
       </div>

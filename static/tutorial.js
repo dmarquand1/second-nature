@@ -1,128 +1,263 @@
-// A short welcome tour for new players (shared by the local app and the website).
+// The guided tour for new players (shared by the local app and the website).
 //
-// It opens by itself on the Decks page when there are no decks yet and the player
-// hasn't finished or skipped it before. It can be skipped at any point (Skip button,
-// Esc, or clicking outside it), and opened again from the "?" help or Settings.
-// Whether it has been seen is remembered in this browser only (localStorage).
+// Instead of pages of text, it walks the player through their first real question:
+// it highlights one thing at a time on the actual screen (Study button, photo, answers,
+// ratings, menu) and waits for them to do it before moving on. Then it lets them go.
+//
+// There are two tours:
+//   intro   - starts by itself for a first-time player (straight after the starter deck
+//             is made) and walks through a first question;
+//   newDeck - starts the first time the player opens the New deck page, and walks
+//             through the form.
+// Both can be skipped at any step (Skip, or Esc) and replayed from the "?" help or
+// Settings. Where the player is in a tour, and which tours they've seen, is remembered
+// in this browser only (localStorage), so it survives moving between pages.
 const Tutorial = (() => {
-  const KEY = "sn.tutorialSeen";
+  const SEEN = "sn.tutorialSeen", STEP = "sn.tourStep", TOUR = "sn.tour", DECK_SEEN = "sn.deckTourSeen";
   const website = () => typeof IQ !== "undefined" && !!IQ.router;
+  const onQuiz = () => /^#\/quiz\//.test(location.hash);
+  const onDecks = () => /^#?\/?$/.test(location.hash) || location.hash === "";
+  const navLink = (href) => [...document.querySelectorAll(".topbar nav a")].find((a) => a.getAttribute("href") === href);
 
-  const STEPS = () => [
+  // Each step: where it applies, what to highlight, what to say, and how it moves on:
+  //   next: true      - a "Next" button
+  //   done: () => ... - moves on by itself once this is true (the player did the thing)
+  const INTRO = [
     {
-      title: "Welcome to Second Nature",
-      body: `<p>Learn to identify species until it's second nature, with quick-fire quizzes on real photos from
-        <a href="https://www.inaturalist.org" target="_blank" rel="noopener">iNaturalist</a>.</p>
-        <p>This quick tour takes about a minute. You can skip it at any point.</p>`,
+      when: onDecks,
+      target: () => document.querySelector(".deck .btn.primary") || navLink("#/new"),
+      title: "Welcome to Second Nature!",
+      text: () => document.querySelector(".deck")
+        ? "We've made you a starter deck of twelve familiar species, to warm up. Tap the green button to start."
+        : "Start by making a deck: the species you want to learn. Tap <b>New deck</b>.",
+      done: () => onQuiz() || location.hash === "#/new",
     },
     {
-      title: "1. Make a deck",
-      body: `<p>A deck is the set of species you want to learn. Make one in three ways:</p>
-        <ul><li><b>A species list</b>: type or paste names (common or scientific).</li>
-        <li><b>A group</b>: the most-seen species in a group, such as thrushes or fungi.</li>
-        <li><b>A place</b>: the common species where you live or are visiting.</li></ul>
-        <p>Adding a place also means photos and wrong answers come from that area.</p>`,
+      when: onQuiz,
+      target: () => document.querySelector(".main-photo"),
+      title: "A real wildlife photo",
+      text: () => "This is someone's photo from iNaturalist. Tap it to zoom in" +
+        (document.querySelector(".thumbs") ? ", and use the small photos below to see more." : "."),
+      next: true,
     },
     {
-      title: "2. Name the species",
-      body: `<p>Each question shows photos of a real observation, with a map of where it was seen.
-        Pick the right name from the choices. The wrong answers are lookalikes, so you learn the real differences.</p>
-        <p>Press <kbd>Z</kbd> or click a photo to zoom in. Keys <kbd>1</kbd>–<kbd>6</kbd> pick an answer.</p>`,
+      when: onQuiz,
+      target: () => document.querySelector(".choices"),
+      title: "What is it?",
+      text: () => "Pick the species you think it is. Have a go: you learn from mistakes too.",
+      done: () => !!document.querySelector(".ratings"),
     },
     {
-      title: "3. It remembers for you",
-      body: `<p>After each answer, say how well you knew it: <b>Again</b>, <b>Hard</b>, <b>Good</b> or <b>Easy</b>.
-        A rating is suggested for you; press <kbd>Enter</kbd> to keep it.</p>
-        <p>Species you find hard come back soon. Ones you know well come back after longer and longer gaps.
-        This is called spaced repetition, and it's the quickest way to make names stick.</p>`,
+      when: onQuiz,
+      target: () => document.querySelector(".reveal"),
+      title: "How well did you know it?",
+      text: () => document.querySelector(".reveal.ok")
+        ? "Well done! Now say how easy it was. We've picked a rating for you: tap it (or another) to carry on."
+        : "Not this time, but now you know. Tap <b>Again</b> and it will come back soon.",
+      done: () => !document.querySelector(".ratings") && !!document.querySelector(".choices, .card.done"),
     },
     {
-      title: "4. A little every day",
-      body: `<p>Each deck shows how many species are <span class="pill due">due</span> for review and how many are
-        <span class="pill new">new</span> today. A few minutes a day works better than one long session.</p>
-        <p>When nothing is due, <b>Practice</b> lets you keep going anyway. <b>Stats</b> shows your progress and the
-        species you mix up most.</p>`,
+      when: onQuiz,
+      target: () => document.getElementById("queue"),
+      title: "It remembers for you",
+      text: () => "<b>New</b> species are ones you haven't met yet; <b>due</b> ones are ready to review. Species you find hard come back sooner, and ones you know come back after longer gaps. A few minutes a day is plenty.",
+      next: true,
     },
     {
-      title: "5. Your progress",
-      body: website()
-        ? `<p>There's no account. Your progress is saved <b>in this browser on this device only</b>.</p>
-          <p>Use <b>Settings → Download backup</b> now and then, to keep a copy or move to another device.</p>`
-        : `<p>Your progress is saved on this computer, in the app's <code>data</code> folder.</p>`,
-      last: true,
+      target: () => navLink("#/new"),
+      title: "Make your own decks",
+      text: () => "When you're ready, make a deck of your own: paste a list of species, pick a group (like thrushes or fungi), or choose a place.",
+      next: true,
+    },
+    {
+      target: () => website() ? navLink("#/settings") : navLink("#/stats"),
+      title: website() ? "Your progress stays with you" : "Watch yourself improve",
+      text: () => website()
+        ? "There's no account: your progress is saved in this browser. Back it up now and then from <b>Settings</b>. That's it, enjoy!"
+        : "<b>Stats</b> shows your progress and the species you mix up most. That's it, enjoy!",
+      next: true, last: true,
     },
   ];
 
-  let el = null, step = 0, steps = [];
+  // The New deck page, the first time it's opened.
+  const onNew = () => location.hash === "#/new";
+  const source = () => (document.querySelector("input[name=source_type]:checked") || {}).value || "list";
+  const NEW_DECK = [
+    {
+      when: onNew,
+      target: () => document.querySelector("#deck-form input[name=name]"),
+      title: "Make your own deck",
+      text: () => "Let's make a deck of the species you want to learn. First, give it a name.",
+      next: true,
+    },
+    {
+      when: onNew,
+      target: () => document.querySelector("#deck-form fieldset.tabs"),
+      title: "Where do the species come from?",
+      text: () => "<b>A species list</b>: type or paste the names you want. <b>A group</b>: the most-seen species in, say, thrushes or fungi. <b>A place</b>: the common species where you live or are going.",
+      next: true,
+    },
+    {
+      when: onNew,
+      target: () => document.querySelector(source() === "list" ? "#deck-form textarea[name=species]"
+        : source() === "taxon" ? "#taxon-q" : "#place-q"),
+      title: () => source() === "list" ? "Add your species" : source() === "taxon" ? "Pick a group" : "Pick a place",
+      text: () => source() === "list"
+        ? "One name per line: common names (Song Thrush) or scientific names (Turdus philomelos) both work. You can also load a file."
+        : source() === "taxon" ? "Start typing a group, like <i>Turdus</i>, <i>Odonata</i> or <i>Fungi</i>, and pick it from the list."
+        : "Start typing a place, like <i>United Kingdom</i> or a national park, and pick it from the list.",
+      next: true,
+    },
+    {
+      when: () => onNew() && source() !== "place",
+      target: () => document.getElementById("place-q"),
+      title: "Optional: focus on a place",
+      text: () => "Add a place and the photos and wrong answers come from there, so you learn what you'll really see. Leave it empty for the whole world.",
+      next: true,
+      skipIf: () => source() === "place",
+    },
+    {
+      when: onNew,
+      target: () => document.querySelector("#deck-form .row.wrap"),
+      title: "Fine-tune it (or don't)",
+      text: () => "How many new species a day, how many answers to choose from, and more. The defaults are fine to start, and you can change them any time under <b>Edit</b>.",
+      next: true,
+    },
+    {
+      when: onNew,
+      target: () => document.querySelector("#deck-form button[type=submit]"),
+      title: "Create it",
+      text: () => "Tap <b>Create deck</b>. Species are found in the background, so you can start studying straight away.",
+      done: () => /^#\/deck\//.test(location.hash),
+      next: true, nextLabel: "Got it", last: true,
+    },
+  ];
 
-  function seen() { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } }
-  function markSeen() { try { localStorage.setItem(KEY, "1"); } catch {} }
-  const isOpen = () => !!el;
+  const TOURS = { intro: { steps: INTRO, seen: SEEN }, newDeck: { steps: NEW_DECK, seen: DECK_SEEN } };
+  let tour = "intro", STEPS = INTRO;
 
-  function render() {
-    const s = steps[step];
-    el.querySelector(".tour-body").innerHTML = `<h2 id="tour-title">${s.title}</h2>${s.body}`;
-    el.querySelector(".tour-dots").innerHTML = steps.map((_, i) =>
-      `<span class="tour-dot${i === step ? " on" : ""}"></span>`).join("");
-    el.querySelector("[data-back]").classList.toggle("hidden", step === 0);
-    el.querySelector("[data-skip]").classList.toggle("hidden", !!s.last);
-    el.querySelector("[data-next]").textContent = step === 0 ? "Show me" : s.last ? "Make my first deck" : "Next";
-    el.querySelector("[data-done]").classList.toggle("hidden", !s.last);
-    el.querySelector("[data-next]").focus();
+  let step = -1, spot = null, bubble = null, timer = null, shownStep = -1;
+
+  const seenKey = (k) => { try { return localStorage.getItem(k) === "1"; } catch { return true; } };
+  const seen = () => seenKey(SEEN);
+  const save = () => { try { localStorage.setItem(STEP, String(step)); localStorage.setItem(TOUR, tour); } catch {} };
+  function use(name) { tour = name; STEPS = TOURS[name].steps; }
+  const isOpen = () => step >= 0;
+
+  function finish() {
+    try { localStorage.setItem(TOURS[tour].seen, "1"); localStorage.removeItem(STEP); localStorage.removeItem(TOUR); } catch {}
+    if (tour === "intro" && typeof Updates !== "undefined") Updates.markSeen();   // new players don't need the list of changes
+    step = -1; shownStep = -1;
+    clearInterval(timer); timer = null;
+    spot?.remove(); bubble?.remove(); spot = bubble = null;
+    window.removeEventListener("keydown", onKey, true);
   }
 
-  function close(goNew = false) {
-    if (!el) return;
-    markSeen();
-    if (typeof Updates !== "undefined") Updates.markSeen();   // new players don't need the list of changes
-    el.remove(); el = null;
-    window.removeEventListener("keydown", onKey, true);
-    if (goNew) location.hash = "#/new";
+  function go(n) { step = n; save(); shownStep = -1; tick(); }
+  function next() {
+    if (STEPS[step].last) return finish();
+    let n = step + 1;
+    while (STEPS[n] && STEPS[n].skipIf && STEPS[n].skipIf()) n++;
+    if (n >= STEPS.length) finish(); else go(n);
   }
 
   function onKey(e) {
-    if (!el) return;
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); next(); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); if (step > 0) { step--; render(); } }
-    else if (e.key === "?") { e.stopPropagation(); }              // don't open the shortcuts behind the tour
+    if (e.key === "Escape" && isOpen()) { e.preventDefault(); e.stopPropagation(); finish(); }
   }
 
-  function next() {
-    if (steps[step].last) return close(true);
-    step++; render();
-  }
-
-  function start() {
-    if (el) return;
-    steps = STEPS(); step = 0;
-    el = document.createElement("div");
-    el.className = "modal tour";
-    el.innerHTML = `<div class="card modal-box tour-box" role="dialog" aria-modal="true" aria-labelledby="tour-title">
-        <div class="tour-body"></div>
-        <div class="tour-dots" aria-hidden="true"></div>
-        <div class="row between tour-buttons">
-          <button class="btn link" data-skip>Skip tutorial</button>
-          <div class="row">
-            <button class="btn" data-back>Back</button>
-            <button class="btn" data-done>Close</button>
-            <button class="btn primary" data-next>Next</button>
-          </div>
-        </div>
-      </div>`;
-    el.addEventListener("click", (e) => {
+  function build() {
+    if (spot) return;
+    spot = document.createElement("div");
+    spot.className = "guide-spot";
+    bubble = document.createElement("div");
+    bubble.className = "guide-bubble card";
+    bubble.setAttribute("role", "dialog");
+    bubble.setAttribute("aria-live", "polite");
+    bubble.addEventListener("click", (e) => {
       const b = e.target.closest("button");
-      if (e.target === el || (b && (b.dataset.skip !== undefined || b.dataset.done !== undefined))) close();
-      else if (b && b.dataset.back !== undefined) { step--; render(); }
-      else if (b && b.dataset.next !== undefined) next();
+      if (!b) return;
+      if (b.dataset.skip !== undefined) finish();
+      else if (b.dataset.next !== undefined) next();
     });
+    document.body.append(spot, bubble);
     window.addEventListener("keydown", onKey, true);
-    document.body.appendChild(el);
-    render();
   }
 
-  // Called by the Decks page: open the tour for someone with no decks who hasn't seen it.
-  function maybeStart(hasDecks) { if (!hasDecks && !seen()) start(); }
+  // Runs a few times a second: moves on when the player has done the step, and keeps
+  // the highlight on its target as the page changes, scrolls or resizes.
+  function tick() {
+    if (!isOpen()) return;
+    const s = STEPS[step];
+    if (s.done && shownStep === step && s.done()) return next();
+    if (tour === "newDeck" && !onNew()) return finish();      // left the page: that's the same as skipping
+    if (s.when && !s.when()) { spot.style.display = bubble.style.display = "none"; return; }
+    const el = s.target();
+    if (!el || !el.getClientRects().length) { spot.style.display = bubble.style.display = "none"; return; }
+    if (shownStep !== step) {
+      shownStep = step;
+      bubble.innerHTML = `
+        <p class="guide-count muted small">Step ${step + 1} of ${STEPS.length}</p>
+        <h3>${typeof s.title === "function" ? s.title() : s.title}</h3><p>${s.text()}</p>
+        <div class="row between">
+          ${s.last ? "<span></span>" : `<button class="btn link" data-skip>Skip tour</button>`}
+          ${s.next ? `<button class="btn primary" data-next>${s.nextLabel || (s.last ? "Let's go" : "Next")}</button>` : ""}
+        </div>`;
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+    } else {
+      // Keep the words up to date (e.g. right/wrong after answering, or a different deck source).
+      const h = bubble.querySelector("h3"), p = bubble.querySelector("p:not(.guide-count)");
+      const title = typeof s.title === "function" ? s.title() : s.title, t = s.text();
+      if (h && h.innerHTML !== title) h.innerHTML = title;
+      if (p && p.innerHTML !== t) p.innerHTML = t;
+    }
+    place(el);
+  }
 
-  return { start, maybeStart, close, isOpen, seen, KEY };
+  function place(el) {
+    const r = el.getBoundingClientRect(), pad = 6;
+    Object.assign(spot.style, { display: "block", top: `${r.top - pad}px`, left: `${r.left - pad}px`,
+                                width: `${r.width + pad * 2}px`, height: `${r.height + pad * 2}px` });
+    bubble.style.display = "block";
+    const bw = bubble.offsetWidth, bh = bubble.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    let top = r.bottom + pad + 10;                         // below the target if it fits...
+    if (top + bh > vh - 8) top = r.top - pad - 10 - bh;    // ...otherwise above...
+    if (top < 8) top = Math.max(8, vh - bh - 8 - (window.innerWidth <= 600 ? 64 : 0));   // ...or at the bottom
+    const left = Math.min(Math.max(8, r.left + r.width / 2 - bw / 2), vw - bw - 8);
+    Object.assign(bubble.style, { top: `${top}px`, left: `${left}px` });
+  }
+
+  function run() {
+    build();
+    clearInterval(timer);
+    timer = setInterval(tick, 250);
+    tick();
+  }
+
+  // Start (or replay) a tour from the beginning: the intro on the Decks page,
+  // the New deck tour on the New deck page.
+  function start(name = "intro") {
+    if (isOpen()) finish();
+    use(name);
+    const home = name === "intro" ? "#/" : "#/new";
+    if (location.hash !== home && !(name === "intro" && !location.hash)) location.hash = home;
+    step = 0; save(); shownStep = -1;
+    run();
+  }
+
+  // On page load: carry on a tour that was under way (e.g. after a reload).
+  function resume() {
+    let n = -1, name = "intro";
+    try { n = parseInt(localStorage.getItem(STEP), 10); name = localStorage.getItem(TOUR) || "intro"; } catch {}
+    if (!TOURS[name]) return;
+    use(name);
+    if (n >= 0 && n < STEPS.length && !seenKey(TOURS[name].seen)) { step = n; shownStep = -1; run(); }
+  }
+
+  // Called by the Decks page for a first-time player.
+  function maybeStart(hasDecks, firstVisit) { if (!seen() && !isOpen() && (firstVisit || !hasDecks)) start("intro"); }
+  // Called by the New deck page: the first time it's opened (and no other tour is running).
+  function maybeStartNewDeck() { if (!seenKey(DECK_SEEN) && !isOpen()) start("newDeck"); }
+
+  return { start, resume, maybeStart, maybeStartNewDeck, finish, close: finish, isOpen, seen,
+           KEY: SEEN, DECK_KEY: DECK_SEEN, TOURS };
 })();

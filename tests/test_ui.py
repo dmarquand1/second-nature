@@ -62,6 +62,14 @@ def page(server):
         except Exception as exc:   # browser not downloaded
             pytest.skip(f"Chromium for Playwright not installed: {exc}")
         pg = browser.new_page(viewport={"width": 1280, "height": 900})
+        # Most tests play as a returning player: no starter deck and no tours in the way.
+        # (fresh_player() below starts as a first-time player instead.)
+        pg.add_init_script("""if (!localStorage.getItem('sn.testInit')) {
+            for (const k of ['sn.tutorialSeen', 'sn.deckTourSeen', 'sn.starterMade', 'sn.testInit']) localStorage.setItem(k, '1');
+        }""")
+        # The starter deck uses species the fake iNaturalist knows.
+        pg.add_init_script("""window.SN_STARTER_SPECIES = ["Turdus merula", "Song Thrush", "Redwing", "European Robin",
+                                                             "Common Nightingale"];""")
         pg.route("**/*", lambda r: r.abort() if ("cdnjs" in r.request.url or "openstreetmap" in r.request.url)
                  else r.continue_())
         errors = []
@@ -82,6 +90,13 @@ class _stop_when_done:
 
     def __exit__(self, *exc):
         self.pw.stop()
+
+
+def fresh_player(page, path="/#/"):
+    """Open the app as someone who has never been here before."""
+    page.goto(page.base + "/static/style.css")           # same site, but the app isn't running
+    page.evaluate("localStorage.clear(); localStorage.setItem('sn.testInit', '1')")
+    page.goto(page.base + path)
 
 
 def _make_deck(page, names="Turdus merula\nSong Thrush\nRedwing\nNotabird"):
@@ -161,16 +176,15 @@ def test_stats_page_and_shortcuts_help(page):
     assert page.locator(".modal:not(.hidden)").count() == 1
 
 
-def test_welcome_tour_local_app(page):
-    """The local app shows the same tour to a new player, worded for the local app."""
-    page.goto(page.base + "/#/")
-    page.wait_for_selector(".tour", timeout=10000)
-    for _ in range(5):
-        page.click(".tour [data-next]")
-    assert "data" in page.inner_text(".tour") and "browser" not in page.inner_text(".tour")
-    page.click(".tour [data-done]")
-    assert page.locator(".tour").count() == 0
+def test_starter_deck_and_tour_local_app(page):
+    """A first-time player gets the starter deck and the guided tour, worded for the local app."""
+    fresh_player(page)
+    page.wait_for_selector(".guide-bubble", state="visible", timeout=10000)
+    assert "Welcome to Second Nature" in page.inner_text(".guide-bubble")
+    page.wait_for_selector("text=Starter: familiar wildlife")
+    page.click(".guide-bubble [data-skip]")
+    assert page.locator(".guide-bubble").count() == 0
     # "?" help has a button to see it again.
     page.keyboard.press("?")
     page.click("[data-tour]")
-    page.wait_for_selector(".tour")
+    page.wait_for_selector(".guide-bubble", state="visible")

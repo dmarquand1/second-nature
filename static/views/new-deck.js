@@ -73,6 +73,8 @@ function NewDeckView() {
       <button class="btn primary" type="submit">Create deck</button>
       <p id="form-status" class="muted"></p>
     </form>`;
+  // The first time someone opens this page, walk them through the form (skippable).
+  if (typeof Tutorial !== "undefined") setTimeout(() => Tutorial.maybeStartNewDeck(), 0);
 
   const form = document.getElementById("deck-form");
   let taxon = null, place = null;
