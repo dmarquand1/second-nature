@@ -82,9 +82,8 @@ python run.py --no-browser    # don't open a browser tab
 
 ## Step 7. Make your first deck and study
 
-The first time you open the app, you get a small **starter deck** of twelve
-well-known species, and a **guided tour** walks you through your first question
-step by step. Click **Skip tour** if you don't need it. The first time you open
+The first time you open the app, you get a small **starter deck** (big cats of the world),
+and a **guided tour** walks you through your first question step by step. Click **Skip tour** if you don't need it. The first time you open
 **New deck**, a second short tour explains the form. You can see both again from
 **Settings → Getting started** (or the welcome tour from the **?** help).
 

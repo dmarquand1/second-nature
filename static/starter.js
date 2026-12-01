@@ -1,8 +1,9 @@
 // The starter deck: a first-time player gets a small, easy deck straight away,
 // so they can start playing instead of facing an empty page (local app and website).
 //
-// Twelve well-known, very different species (a fox, a ladybird, a mushroom...), and the
-// wrong answers come only from these twelve, so it's easy and quick to get hooked.
+// Big cats of the world: twelve striking wild cats from every continent they live on,
+// and the wrong answers come only from these twelve, so it's fun and quick to get hooked
+// (with a few look-alikes, like leopard, jaguar and cheetah, to keep it interesting).
 // It's made once per browser; deleting it doesn't bring it back.
 //
 // So the first photo is ready by the time the player taps Study, the deck is built at
@@ -10,20 +11,20 @@
 // soon as the first species is in. The quiz screen then picks that question up.
 const Starter = (() => {
   const KEY = "sn.starterMade";
-  const NAME = "Starter: familiar wildlife";
+  const NAME = "Starter: big cats of the world";
   const SPECIES = [
-    "Vulpes vulpes",              // Red Fox
-    "Erinaceus europaeus",        // European Hedgehog
-    "Sciurus vulgaris",           // Eurasian Red Squirrel
-    "Erithacus rubecula",         // European Robin
-    "Anas platyrhynchos",         // Mallard
-    "Cygnus olor",                // Mute Swan
-    "Coccinella septempunctata",  // Seven-spot Ladybird
-    "Apis mellifera",             // Western Honey Bee
-    "Vanessa atalanta",           // Red Admiral
-    "Rana temporaria",            // Common Frog
-    "Amanita muscaria",           // Fly Agaric
-    "Bellis perennis",            // Common Daisy
+    "Panthera leo",               // Lion
+    "Panthera tigris",            // Tiger
+    "Panthera pardus",            // Leopard
+    "Panthera onca",              // Jaguar
+    "Panthera uncia",             // Snow Leopard
+    "Acinonyx jubatus",           // Cheetah
+    "Puma concolor",              // Puma (cougar, mountain lion)
+    "Neofelis nebulosa",          // Clouded Leopard
+    "Lynx lynx",                  // Eurasian Lynx
+    "Caracal caracal",            // Caracal
+    "Leptailurus serval",         // Serval
+    "Leopardus pardalis",         // Ocelot
   ];
 
   let first = null;   // { deckId, promise } for the first question, prepared ahead
@@ -38,7 +39,7 @@ const Starter = (() => {
     const deck = await api.post("/api/decks", {
       name: NAME, source_type: "list",
       species: window.SN_STARTER_SPECIES || SPECIES,     // tests swap in species their fake iNaturalist knows
-      description: "An easy warm-up: twelve well-known animals, plants and fungi. Delete it whenever you like.",
+      description: "A warm-up: twelve big and wild cats from around the world. Can you tell a leopard from a jaguar? Delete it whenever you like.",
       num_choices: 4, new_per_day: 12, answer_source: "deck", new_order: "added",
       quick: true,                                         // a small deck: build it at normal speed
     });

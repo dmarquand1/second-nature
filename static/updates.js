@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.5.3", date: "1 December 2026", items: [
+      "New players' starter deck is now <b>big cats of the world</b>: can you tell a leopard from a jaguar?",
+    ],
+  },
+  {
     version: "0.5.2", date: "1 December 2026", items: [
       "The welcome tour shows you the photo first again, before asking what it is.",
     ],

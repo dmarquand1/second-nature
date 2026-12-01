@@ -181,7 +181,7 @@ def test_starter_deck_and_tour_local_app(page):
     fresh_player(page)
     page.wait_for_selector(".guide-bubble", state="visible", timeout=10000)
     assert "Welcome to Second Nature" in page.inner_text(".guide-bubble")
-    page.wait_for_selector("text=Starter: familiar wildlife")
+    page.wait_for_selector("text=Starter: big cats of the world")
     page.click(".guide-bubble [data-skip]")
     assert page.locator(".guide-bubble").count() == 0
     # "?" help has a button to see it again.

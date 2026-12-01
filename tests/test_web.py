@@ -102,7 +102,7 @@ def test_starter_deck_and_guided_tour(page):
                lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
     fresh_player(page, "/play/#/")
     _bubble(page, "Welcome to Second Nature")
-    assert "Starter: familiar wildlife" in page.inner_text("#deck-list")
+    assert "Starter: big cats of the world" in page.inner_text("#deck-list")
     assert page.evaluate("IQ.store.all('decks')[0].answer_source") == "deck"      # easy: answers from the deck only
     # The first question is prepared in the background before the player taps anything.
     page.wait_for_function("IQ.store.all('questions').length >= 1", timeout=20000)

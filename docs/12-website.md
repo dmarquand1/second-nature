@@ -144,7 +144,7 @@ licences' and OpenStreetMap's rules, and the few things only you can decide.
 | `static/local/taxa.js`, `decks.js`, `distractors.js`, `quiz.js`, `warmup.js`, `stats.js`, `jobs.js` | Same as the Python modules with the same names |
 | `static/local/router.js` | Answers the screens' `/api/...` requests |
 | `static/updates.js` | What's new page (add an entry for each version players would notice) |
-| `static/starter.js` | The starter deck a first-time player gets (twelve easy species) |
+| `static/starter.js` | The starter deck a first-time player gets (big cats of the world, twelve species) |
 | `static/tutorial.js` | Guided tours (welcome tour, New deck tour): highlights each part of the screen and waits for each step (shared with the local app) |
 | `static/manifest.webmanifest`, `static/icon*.png`, `static/icon.svg` | Lets players add the website to their home screen |
 | `static/views/settings.js` | Settings page: backup, restore, privacy, requests today, free up space, delete everything |

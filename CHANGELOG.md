@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3 (2026-12-01) - a more exciting starter deck
+
+- The starter deck is now **"Starter: big cats of the world"**: lion, tiger, leopard, jaguar, snow leopard,
+  cheetah, puma, clouded leopard, Eurasian lynx, caracal, serval and ocelot. Wrong answers still come only from
+  these twelve. Players who already have the old starter deck keep it.
+
 ## 0.5.2 (2026-12-01) - tour photo step back, test fix
 
 - The welcome tour's photo step is back (without the zoom tip): it highlights the photo and explains it's a real

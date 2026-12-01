@@ -28,7 +28,7 @@ const Tutorial = (() => {
       target: () => document.querySelector(".deck .btn.primary") || navLink("#/new"),
       title: "Welcome to Second Nature!",
       text: () => document.querySelector(".deck")
-        ? "We've made you a starter deck of twelve familiar species, to warm up. Tap the green button to start."
+        ? "We've made you a starter deck to warm up: big cats of the world. Tap the green button to start."
         : "Start by making a deck: the species you want to learn. Tap <b>New deck</b>.",
       done: () => onQuiz() || location.hash === "#/new",
     },
