@@ -233,15 +233,11 @@ class InatClient:
         return [r for r in results if r.get("taxon", {}).get("rank") == "species"]
 
     def _observations_by_faves(self, params: dict) -> list[dict]:
-        """Most-favourited observations first (order_by=votes), so the photo pool
-        includes the photos people rated best. Falls back to iNat's default order
-        if iNaturalist ever stops accepting that option."""
-        try:
-            return self.get("/observations", {**params, "order_by": "votes"}, "observations")["results"]
-        except InatError as exc:
-            if " returned 4" not in str(exc):
-                raise
-            return self.get("/observations", params, "observations")["results"]
+        """Photo pools in iNaturalist's default order (newest first): typical field photos.
+        Until 0.6.3 they were most-favourited first (order_by=votes), but favourites are
+        often unusual individuals (leucistic, melanistic), so even "Any" showed oddities.
+        (The name is kept so older code and tests still find it.)"""
+        return self.get("/observations", params, "observations")["results"]
 
     def observations(self, taxon_id: int, place_id=None, per_page: int = 50) -> list[dict]:
         params = {

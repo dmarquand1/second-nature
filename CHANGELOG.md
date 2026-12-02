@@ -9,6 +9,12 @@
   group and place decks "common" now means most seen *in that place* (the order they were added), not worldwide.
   Existing decks keep their setting.
 - The New deck page is centred on wide screens, like the meet card.
+- **Typical photos, properly this time**: each species' photos were still *fetched* most-favourited first
+  (`order_by=votes`), so even with Which photos set to Any, the photos to choose from were mostly favourites,
+  such as a leucistic Moorhen. Photos are now fetched in iNaturalist's normal order (newest first), and the
+  photos saved before are retired once (kept for old questions, never shown again), so fresh ones are fetched
+  as you go. Database upgrade (local app): migration 12 (`observations.retired`). "Mixed" and "Best first"
+  still prefer favourites, among those photos.
 
 ## 0.6.2 (2026-12-02) - leave out introduced species and rare visitors
 

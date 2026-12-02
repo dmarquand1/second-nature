@@ -297,7 +297,7 @@ test("dead organisms: hidden by default, can be shown", async () => {
 test("photo choice: best first, any by default, asks iNat for favourites", async () => {
   const d = await listDeck(["Turdus merula"]);
   eq(d.photo_choice, "any");
-  ok(FakeInat.calls("/observations").every((c) => c.params.order_by === "votes"), "asked for most-favourited first");
+  ok(FakeInat.calls("/observations").every((c) => c.params.order_by == null), "default order, not most-favourited first");
   eq(IQ.store.get("observations", 1005).faves, 12);
   await api2("PATCH", `/api/decks/${d.id}`, { photo_choice: "best" });
   const first = await api2("GET", `/api/decks/${d.id}/next?practice=true`);
@@ -307,6 +307,18 @@ test("photo choice: best first, any by default, asks iNat for favourites", async
     const [a, b] = [IQ.quiz.obsKey(row(i, 10), "mixed"), IQ.quiz.obsKey(row(i, 0), "mixed")];
     ok(a[1] < b[1], "favourites tilt mixed");
   }
+});
+
+test("photo pools fetched most-favourited first (before 0.6.3) are retired once", async () => {
+  const d = await listDeck(["Turdus merula"]);
+  await api2("GET", `/api/decks/${d.id}/next?practice=true`);
+  localStorage.removeItem("sn.pools063");
+  await IQ.quiz.retireFavouritePoolsOnce();
+  ok(IQ.store.all("observations").every((r) => r.retired), "all retired");
+  const before = FakeInat.calls("/observations").length;
+  ok(!(await api2("GET", `/api/decks/${d.id}/next?practice=true`)).done, "still gets a question");
+  ok(IQ.store.all("observations").some((r) => !r.retired), "a fresh pool was stored");
+  ok(FakeInat.calls("/observations").length >= before, "asked again (or from the cache)");
 });
 
 test("wrong answers from: anywhere by default, only this deck, mostly this deck", async () => {
@@ -563,8 +575,7 @@ test.live("open-licence photos come from the open-data server", async () => {
   ok(photos.some((p) => IQ.config.OPEN_LICENCES.includes(p.license_code)), "no open-licence photos");
   ok(photos.some((p) => p.url.includes("inaturalist-open-data")), "photos not on the open-data server");
   ok(obs.every((o) => Array.isArray(o.annotations)), "observations don't include annotations (needed to hide dead ones)");
-  ok(obs.every((o, i) => i === 0 || (obs[i - 1].faves_count ?? 0) >= (o.faves_count ?? 0)), "not sorted by favourites");
-  ok((obs[0].faves_count ?? 0) > 0, "the top observation should have favourites");
+  ok(obs.every((o) => o.faves_count !== undefined), "observations don't say how many favourites they have");
 });
 
 test.live("look-alike lookups work", async () => {

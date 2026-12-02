@@ -77,7 +77,7 @@ def _store_observations(conn, taxon_id: int, results: list[dict], pool_place_id)
                     faves)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(id) DO UPDATE SET photos = excluded.photos, fetched_at = excluded.fetched_at,
-                   dead = excluded.dead, faves = excluded.faves,
+                   dead = excluded.dead, faves = excluded.faves, retired = 0,
                    pool_place_id = COALESCE(excluded.pool_place_id, observations.pool_place_id)""",
             (o["id"], taxon_id, (o.get("taxon") or {}).get("id"), json.dumps(photos), lat, lng,
              1 if o.get("obscured") else 0, o.get("positional_accuracy"), o.get("place_guess"),
@@ -91,7 +91,7 @@ def observation_pool(taxon_id: int, place_id: int | None) -> list:
     """All stored observations to quiz on for this species, fetching from iNat if needed.
     Prefers the deck's place; falls back to worldwide if it has too few."""
     with get_conn() as conn:
-        rows = conn.execute("SELECT * FROM observations WHERE taxon_id = ?", (taxon_id,)).fetchall()
+        rows = conn.execute("SELECT * FROM observations WHERE taxon_id = ? AND retired = 0", (taxon_id,)).fetchall()
     client = get_client()
     # Photos saved before version 0.4.1 don't say whether the organism is dead yet:
     # look them up again once (usually straight from the cache).
@@ -104,7 +104,7 @@ def observation_pool(taxon_id: int, place_id: int | None) -> list:
         with get_conn() as conn:
             conn.execute("UPDATE observations SET dead = COALESCE(dead, 0), faves = COALESCE(faves, 0) "
                          "WHERE taxon_id = ?", (taxon_id,))
-            rows = conn.execute("SELECT * FROM observations WHERE taxon_id = ?", (taxon_id,)).fetchall()
+            rows = conn.execute("SELECT * FROM observations WHERE taxon_id = ? AND retired = 0", (taxon_id,)).fetchall()
     local = [r for r in rows if place_id and r["pool_place_id"] == place_id]
     fetched = False
     if place_id and not local:
@@ -121,7 +121,7 @@ def observation_pool(taxon_id: int, place_id: int | None) -> list:
         fetched = True
     if fetched:
         with get_conn() as conn:
-            rows = conn.execute("SELECT * FROM observations WHERE taxon_id = ?", (taxon_id,)).fetchall()
+            rows = conn.execute("SELECT * FROM observations WHERE taxon_id = ? AND retired = 0", (taxon_id,)).fetchall()
         local = [r for r in rows if place_id and r["pool_place_id"] == place_id]
     return local or rows
 
@@ -133,7 +133,7 @@ def fill_pools_batched(taxon_ids: list[int], place_id: int | None, group: int = 
     Returns the number of species whose pool was filled."""
     with get_conn() as conn:
         have = {r[0] for r in conn.execute(
-            "SELECT DISTINCT taxon_id FROM observations WHERE pool_place_id IS ?", (place_id,)).fetchall()}
+            "SELECT DISTINCT taxon_id FROM observations WHERE pool_place_id IS ? AND retired = 0", (place_id,)).fetchall()}
     todo = [t for t in dict.fromkeys(taxon_ids) if t not in have]
     filled = 0
     client = get_client()

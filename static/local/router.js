@@ -10,7 +10,8 @@ IQ.ready = (async () => {
   try { if (navigator.storage && navigator.storage.persist) IQ.persisted = await navigator.storage.persist(); } catch {}
   await IQ.jobs.markInterrupted();          // jobs only run while the page is open
   await IQ.scheduler.replayOnce().catch(() => {});   // undo intervals inflated by practice (before 0.5.4)
-  await IQ.decks.photosAnyOnce().catch(() => {});      // old default favoured favourited photos (before 0.6.1)
+  await IQ.decks.photosAnyOnce().catch(() => {});
+  await IQ.quiz.retireFavouritePoolsOnce().catch(() => {});  // photo pools were most-favourited first (before 0.6.3)      // old default favoured favourited photos (before 0.6.1)
   // Keep what's saved small: tidy away anything that isn't progress (see store.compact).
   await IQ.store.compact(IQ.config.QUESTIONS_KEPT_DAYS).catch(() => {});
   IQ.store.trimCache(IQ.config.CACHE_MAX_AGE_DAYS, IQ.config.CACHE_MAX_ENTRIES).catch(() => {});

@@ -8,6 +8,7 @@ const UPDATES = [
     version: "0.6.3", date: "2 December 2026", items: [
       "New decks start with the <b>most common species</b> first, so rarities only turn up once you know the common ones. (Leaving out rare visitors couldn't tell them apart from scarce local species, so it's gone.) Change the order under <b>Edit</b>.",
       "The New deck page is centred on wide screens.",
+      "Photos are now fetched as typical field photos rather than most-favourited first, so you shouldn't see white Moorhens and Sparrows as first examples any more. Photos saved earlier are swapped for new ones as you study.",
     ],
   },
   {

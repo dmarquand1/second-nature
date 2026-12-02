@@ -214,6 +214,12 @@ MIGRATIONS = [
     """
     UPDATE decks SET photo_choice = 'any' WHERE photo_choice = 'mixed';
     """,
+    # 12: photo pools were fetched most-favourited first; retire them so typical photos are fetched (0.6.3).
+    # Retired observations stay for old questions but are never shown again.
+    """
+    ALTER TABLE observations ADD COLUMN retired INTEGER NOT NULL DEFAULT 0;
+    UPDATE observations SET retired = 1;
+    """,
 ]
 
 

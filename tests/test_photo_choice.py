@@ -78,16 +78,30 @@ def test_older_photos_get_their_favourites(fake):
     assert _shown(d["id"], 1) == [1005]
 
 
-def test_client_asks_for_most_favourited_and_falls_back(monkeypatch):
+def test_client_asks_in_default_order(monkeypatch):
+    # Not most-favourited first (0.6.3): favourites are often unusual individuals.
     c = InatClient(min_interval=0)
     asked = []
 
     def fake_get(path, params, ttl_kind="default"):
         asked.append(params.get("order_by"))
-        if params.get("order_by"):
-            raise InatError("iNaturalist returned 422 for /observations: bad order_by")
         return {"results": [{"id": 1}]}
 
     monkeypatch.setattr(c, "get", fake_get)
     assert c.observations(1) == [{"id": 1}]
-    assert asked == ["votes", None]
+    assert c.observations_many([1, 2]) == [{"id": 1}]
+    assert asked == [None, None]
+
+
+def test_old_favourite_pools_are_retired(fake):
+    from app import db, quiz
+    d = make_deck(species=("Turdus merula",))
+    quiz.next_observation(1, None)
+    with db.get_conn() as conn:
+        conn.execute("UPDATE observations SET retired = 1")          # as migration 12 does
+    before = len([c for c in fake.calls if c[0] == "observations"])
+    assert quiz.next_observation(1, None)                              # a fresh pool is fetched
+    assert len([c for c in fake.calls if c[0] == "observations"]) == before + 1
+    with db.get_conn() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM observations WHERE retired = 0").fetchone()[0] > 0
+    assert d["id"]

@@ -46,13 +46,22 @@ IQ.quiz = (() => {
         observed_on: o.observed_on ?? null, observer: (o.user || {}).login ?? null,
         pool_place_id: poolPlaceId ?? old?.pool_place_id ?? null, dead: isDead(o) ? 1 : 0,
         faves: Number(o.faves_count) || 0,
-        times_shown: old?.times_shown ?? 0, last_shown: old?.last_shown ?? null,
+        times_shown: old?.times_shown ?? 0, last_shown: old?.last_shown ?? null, retired: 0,
       });
     }
     await S.putMany("observations", recs);
   }
 
-  const storedFor = (taxonId) => S.where("observations", (r) => r.taxon_id === taxonId && usablePhotos(r).length > 0);
+  // Retired observations (pools fetched most-favourited first, before 0.6.3) are kept only
+  // for old questions: they're never shown again, and a fresh pool is fetched instead.
+  const storedFor = (taxonId) => S.where("observations", (r) => r.taxon_id === taxonId && !r.retired && usablePhotos(r).length > 0);
+  async function retireFavouritePoolsOnce() {
+    const KEY = "sn.pools063";
+    try { if (localStorage.getItem(KEY) === "1") return; } catch { return; }
+    const old = S.all("observations").filter((r) => !r.retired).map((r) => ({ ...r, retired: 1 }));
+    if (old.length) await S.putMany("observations", old);
+    try { localStorage.setItem(KEY, "1"); } catch {}
+  }
 
   // Observations to quiz on for this species, fetching from iNat if needed.
   // Prefers the deck's place; falls back to worldwide if it has too few.
@@ -65,7 +74,7 @@ IQ.quiz = (() => {
       await storeObservations(taxonId, await IQ.inat.observations(taxonId, pid, cfg.OBSERVATIONS_PER_TAXON, o), pid);
     }
     if (unchecked.size) {
-      const left = S.where("observations", (r) => r.taxon_id === taxonId && (r.dead == null || r.faves == null))
+      const left = S.where("observations", (r) => r.taxon_id === taxonId && !r.retired && (r.dead == null || r.faves == null))
         .map((r) => ({ ...r, dead: r.dead ?? 0, faves: r.faves ?? 0 }));
       await S.putMany("observations", left);
       rows = storedFor(taxonId);
@@ -86,7 +95,7 @@ IQ.quiz = (() => {
 
   // Photo pools for many species with one request per 10 species.
   async function fillPoolsBatched(taxonIds, placeId, group = 10, minEach = 5, o = {}) {
-    const have = new Set(S.where("observations", (r) => (r.pool_place_id ?? null) === (placeId ?? null)).map((r) => r.taxon_id));
+    const have = new Set(S.where("observations", (r) => !r.retired && (r.pool_place_id ?? null) === (placeId ?? null)).map((r) => r.taxon_id));
     const todo = U.unique(taxonIds).filter((t) => !have.has(t));
     let filled = 0;
     for (let i = 0; i < todo.length; i += group) {
@@ -305,6 +314,6 @@ IQ.quiz = (() => {
     return { rating, due: after.due, state: after.state, previous_state: review.card_before.state };
   }
 
-  return { isDead, obsKey, minObs, licenceInfo, photoUrl, photoSizes, usablePhotos, storeObservations, observationPool, fillPoolsBatched,
+  return { isDead, obsKey, minObs, licenceInfo, photoUrl, photoSizes, usablePhotos, storeObservations, retireFavouritePoolsOnce, observationPool, fillPoolsBatched,
            nextObservation, nextQuestion, buildIntro, answer, rate, ratingPreviews, fmtSeconds };
 })();

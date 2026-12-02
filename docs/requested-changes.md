@@ -99,6 +99,13 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 36. Still shown unusual individuals first
+*Requested 2026-12-02.* Status: **Done (0.6.3)**.
+
+A leucistic Moorhen came up as a first photo even with Which photos on Any: the photos were
+still fetched most-favourited first. Now fetched in iNaturalist's normal order, and old saved
+photos retired.
+
 ### 35. Centre the New deck page
 *Requested 2026-12-02.* Status: **Done (0.6.3)**.
 

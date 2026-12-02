@@ -121,6 +121,11 @@ melanistic adder), which make poor first examples of a species. Each deck has a
 | **Mixed** | Favourited photos are likelier to come up first, but ordinary field photos still appear. (The default before 0.6.1. Decks still on it were moved to Any once, in 0.6.1; change it back under Edit if you prefer it.) |
 | **Best first** | Most-favourited photos first, until you've seen them all. |
 
+Each species' photos are fetched in iNaturalist's normal order (newest first), so they're a
+typical sample; the setting only changes which of those come first. (Until 0.6.3 they were
+fetched most-favourited first, so even **Any** mostly showed favourites; those saved
+photos were retired once, in 0.6.3.)
+
 Whatever you choose, a photo you've seen fewer times always comes before one you've
 seen more, so you work through all of a species' photos. Many good photos have no
 favourites at all, especially for less popular species, so favourites are a
