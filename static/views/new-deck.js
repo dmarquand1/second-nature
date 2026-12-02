@@ -3,6 +3,7 @@ function NewDeckView() {
   const app = document.getElementById("app");
   app.innerHTML = `
     <div class="page-narrow"><h1>New deck</h1>
+    <p class="muted">Or pick a <a href="#/gallery">ready-made deck</a>: garden birds, safari mammals, reef fish and more.</p>
     <form id="deck-form" class="card form">
       <label>Deck name <input name="name" required placeholder="e.g. UK thrushes"></label>
 

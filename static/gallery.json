@@ -1,0 +1,355 @@
+{
+ "_about": "Ready-made decks for the gallery (#/gallery). Each one is a group (taxon) and optionally a place, given by NAME and looked up on iNaturalist when you add it. 'taxon' is the scientific name; 'place' must match the start of an iNaturalist place name. tests/test_live.py checks they all exist. 'kind' (Animals, Plants or Fungi) is shown on the card and used by the filter.",
+ "sections": [
+  {
+   "title": "Britain and Europe",
+   "blurb": "Start with what's outside the window.",
+   "decks": [
+    {
+     "id": "uk-birds",
+     "icon": "🐦",
+     "name": "Garden and countryside birds of Britain",
+     "taxon": "Aves",
+     "place": "United Kingdom",
+     "limit": 40,
+     "blurb": "The 40 birds people in the UK see most, from Robins to Red Kites.",
+     "kind": "Animals"
+    },
+    {
+     "id": "uk-butterflies",
+     "icon": "🦋",
+     "name": "British butterflies",
+     "taxon": "Papilionoidea",
+     "place": "United Kingdom",
+     "limit": 30,
+     "blurb": "The 30 most-seen butterflies in the UK.",
+     "kind": "Animals"
+    },
+    {
+     "id": "uk-fungi",
+     "icon": "🍄",
+     "name": "Fungi of Britain",
+     "taxon": "Fungi",
+     "place": "United Kingdom",
+     "limit": 40,
+     "blurb": "Mushrooms, brackets and more. For learning, never for picking!",
+     "kind": "Fungi"
+    },
+    {
+     "id": "uk-wildflowers",
+     "icon": "🌼",
+     "name": "Wildflowers of Britain",
+     "taxon": "Magnoliopsida",
+     "place": "United Kingdom",
+     "limit": 40,
+     "blurb": "Daisies, buttercups, bluebells and the rest of the verge.",
+     "kind": "Plants"
+    },
+    {
+     "id": "uk-spiders",
+     "icon": "🕷️",
+     "name": "Spiders of Britain",
+     "taxon": "Araneae",
+     "place": "United Kingdom",
+     "limit": 25,
+     "blurb": "Garden spiders, wolf spiders, jumping spiders.",
+     "kind": "Animals"
+    },
+    {
+     "id": "eu-dragonflies",
+     "icon": "🐉",
+     "name": "Dragonflies and damselflies of Europe",
+     "taxon": "Odonata",
+     "place": "Europe",
+     "limit": 40,
+     "blurb": "Hawkers, darters, chasers and demoiselles.",
+     "kind": "Animals"
+    },
+    {
+     "id": "eu-bumblebees",
+     "icon": "🐝",
+     "name": "Bumblebees of Europe",
+     "taxon": "Bombus",
+     "place": "Europe",
+     "limit": 20,
+     "blurb": "Tell your buff-tails from your white-tails.",
+     "kind": "Animals"
+    },
+    {
+     "id": "eu-orchids",
+     "icon": "🌸",
+     "name": "Wild orchids of Europe",
+     "taxon": "Orchidaceae",
+     "place": "Europe",
+     "limit": 30,
+     "blurb": "Bee orchids, spotted orchids, helleborines and more.",
+     "kind": "Plants"
+    },
+    {
+     "id": "uk-lichens",
+     "icon": "🪨",
+     "name": "Lichens of Britain",
+     "taxon": "Lecanoromycetes",
+     "place": "United Kingdom",
+     "limit": 25,
+     "blurb": "The crusts and frills on every wall, roof and tree.",
+     "kind": "Fungi"
+    }
+   ]
+  },
+  {
+   "title": "Further afield",
+   "blurb": "Getting ready for a trip, or just dreaming of one.",
+   "decks": [
+    {
+     "id": "cr-birds",
+     "icon": "🦜",
+     "name": "Rainforest birds of Costa Rica",
+     "taxon": "Aves",
+     "place": "Costa Rica",
+     "limit": 40,
+     "blurb": "Toucans, motmots, tanagers and hummingbirds.",
+     "kind": "Animals"
+    },
+    {
+     "id": "ke-mammals",
+     "icon": "🦓",
+     "name": "Safari mammals of Kenya",
+     "taxon": "Mammalia",
+     "place": "Kenya",
+     "limit": 30,
+     "blurb": "The big five and everything else you'll see from the truck.",
+     "kind": "Animals"
+    },
+    {
+     "id": "mg-mammals",
+     "icon": "🐒",
+     "name": "Mammals of Madagascar",
+     "taxon": "Mammalia",
+     "place": "Madagascar",
+     "limit": 25,
+     "blurb": "Lemurs, tenrecs and the fossa.",
+     "kind": "Animals"
+    },
+    {
+     "id": "au-birds",
+     "icon": "🦘",
+     "name": "Birds of Australia",
+     "taxon": "Aves",
+     "place": "Australia",
+     "limit": 50,
+     "blurb": "Cockatoos, fairywrens, honeyeaters and kookaburras.",
+     "kind": "Animals"
+    },
+    {
+     "id": "au-reptiles",
+     "icon": "🦎",
+     "name": "Reptiles of Australia",
+     "taxon": "Reptilia",
+     "place": "Australia",
+     "limit": 40,
+     "blurb": "Skinks, dragons, goannas and snakes.",
+     "kind": "Animals"
+    },
+    {
+     "id": "us-birds",
+     "icon": "🦅",
+     "name": "Birds of the United States",
+     "taxon": "Aves",
+     "place": "United States",
+     "limit": 50,
+     "blurb": "From backyard feeders to the Everglades.",
+     "kind": "Animals"
+    },
+    {
+     "id": "ec-frogs",
+     "icon": "🐸",
+     "name": "Frogs of Ecuador",
+     "taxon": "Anura",
+     "place": "Ecuador",
+     "limit": 30,
+     "blurb": "Glass frogs, poison frogs and tree frogs from the Andes to the Amazon.",
+     "kind": "Animals"
+    },
+    {
+     "id": "mx-cacti",
+     "icon": "🌵",
+     "name": "Cacti of Mexico",
+     "taxon": "Cactaceae",
+     "place": "Mexico",
+     "limit": 30,
+     "blurb": "Prickly pears, barrels and giant columns.",
+     "kind": "Plants"
+    },
+    {
+     "id": "jp-birds",
+     "icon": "🏯",
+     "name": "Birds of Japan",
+     "taxon": "Aves",
+     "place": "Japan",
+     "limit": 40,
+     "blurb": "From city crows to red-crowned cranes.",
+     "kind": "Animals"
+    },
+    {
+     "id": "hi-fish",
+     "icon": "🐠",
+     "name": "Reef fish of Hawaii",
+     "taxon": "Actinopterygii",
+     "place": "Hawaii",
+     "limit": 40,
+     "blurb": "Butterflyfish, wrasses, tangs and triggerfish.",
+     "kind": "Animals"
+    },
+    {
+     "id": "za-proteas",
+     "icon": "🌺",
+     "name": "Proteas of South Africa",
+     "taxon": "Proteaceae",
+     "place": "South Africa",
+     "limit": 25,
+     "blurb": "Sugarbushes, pincushions and the king protea of the Cape.",
+     "kind": "Plants"
+    },
+    {
+     "id": "in-birds",
+     "icon": "🦚",
+     "name": "Birds of India",
+     "taxon": "Aves",
+     "place": "India",
+     "limit": 40,
+     "blurb": "Peafowl, bee-eaters, mynas and kingfishers.",
+     "kind": "Animals"
+    },
+    {
+     "id": "nz-birds",
+     "icon": "🥝",
+     "name": "Birds of New Zealand",
+     "taxon": "Aves",
+     "place": "New Zealand",
+     "limit": 30,
+     "blurb": "Tūī, kererū, fantails and the cheeky kea.",
+     "kind": "Animals"
+    },
+    {
+     "id": "br-butterflies",
+     "icon": "🦋",
+     "name": "Butterflies of Brazil",
+     "taxon": "Papilionoidea",
+     "place": "Brazil",
+     "limit": 40,
+     "blurb": "Morphos, heliconians and clearwings.",
+     "kind": "Animals"
+    },
+    {
+     "id": "us-fungi",
+     "icon": "🍄",
+     "name": "Mushrooms of North America",
+     "taxon": "Fungi",
+     "place": "United States",
+     "limit": 40,
+     "blurb": "Chanterelles, boletes, amanitas and more. Never for picking!",
+     "kind": "Fungi"
+    },
+    {
+     "id": "ca-wildflowers",
+     "icon": "🌻",
+     "name": "Wildflowers of California",
+     "taxon": "Magnoliopsida",
+     "place": "California",
+     "limit": 40,
+     "blurb": "Poppies, lupines and the spring superbloom.",
+     "kind": "Plants"
+    },
+    {
+     "id": "au-eucalypts",
+     "icon": "🐨",
+     "name": "Gum trees of Australia",
+     "taxon": "Eucalyptus",
+     "place": "Australia",
+     "limit": 30,
+     "blurb": "Learn the eucalypts by bark, leaf and flower.",
+     "kind": "Plants"
+    }
+   ]
+  },
+  {
+   "title": "Whole groups, worldwide",
+   "blurb": "A whole group, wherever it lives.",
+   "decks": [
+    {
+     "id": "w-hummingbirds",
+     "icon": "🌺",
+     "name": "Hummingbirds",
+     "taxon": "Trochilidae",
+     "limit": 40,
+     "blurb": "The most-seen hummingbirds of the Americas.",
+     "kind": "Animals"
+    },
+    {
+     "id": "w-owls",
+     "icon": "🦉",
+     "name": "Owls of the world",
+     "taxon": "Strigiformes",
+     "limit": 40,
+     "blurb": "From the Little Owl to the Great Grey.",
+     "kind": "Animals"
+    },
+    {
+     "id": "w-sharks",
+     "icon": "🦈",
+     "name": "Sharks and rays",
+     "taxon": "Elasmobranchii",
+     "limit": 30,
+     "blurb": "The ones divers and snorkellers see most.",
+     "kind": "Animals"
+    },
+    {
+     "id": "w-whales",
+     "icon": "🐋",
+     "name": "Whales and dolphins",
+     "taxon": "Cetacea",
+     "limit": 30,
+     "blurb": "For whale-watching trips anywhere.",
+     "kind": "Animals"
+    },
+    {
+     "id": "w-penguins",
+     "icon": "🐧",
+     "name": "Penguins",
+     "taxon": "Spheniscidae",
+     "limit": 18,
+     "blurb": "Every penguin people photograph, from the Galápagos to Antarctica.",
+     "kind": "Animals"
+    },
+    {
+     "id": "w-nudibranchs",
+     "icon": "🐚",
+     "name": "Sea slugs",
+     "taxon": "Nudibranchia",
+     "limit": 30,
+     "blurb": "The most colourful animals on the reef.",
+     "kind": "Animals"
+    },
+    {
+     "id": "w-conifers",
+     "icon": "🌲",
+     "name": "Conifers of the world",
+     "taxon": "Pinopsida",
+     "limit": 30,
+     "blurb": "Pines, firs, spruces, cedars and redwoods.",
+     "kind": "Plants"
+    },
+    {
+     "id": "w-ferns",
+     "icon": "🌿",
+     "name": "Ferns",
+     "taxon": "Polypodiopsida",
+     "limit": 30,
+     "blurb": "The most-seen ferns, from bracken to tree ferns.",
+     "kind": "Plants"
+    }
+   ]
+  }
+ ]
+}

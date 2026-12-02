@@ -88,7 +88,7 @@ const Tutorial = (() => {
     {
       target: () => navLink("#/new"),
       title: "Make your own decks",
-      text: () => "When you're ready, make a deck of your own: pick a group (like thrushes or fungi), paste a list of species, or choose a place. Tap <b>New deck</b> to try it now, or carry on studying. Enjoy!",
+      text: () => "When you're ready, make a deck of your own: pick a group (like thrushes or fungi), paste a list of species, or choose a place. Tap <b>New deck</b> to try it now, or browse the <b>Gallery</b> of ready-made decks. Enjoy!",
       next: true, last: true,
     },
   ];

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.0 (2026-12-02) - ready-made deck gallery
+
+- **Gallery**: about 30 ready-made decks, to show you can learn any group of species, anywhere in the world:
+  animals, plants and fungi, from Britain to Kenya, Costa Rica, Japan, Australia and New Zealand, plus whole
+  groups worldwide (penguins, owls, sea slugs, ferns). Filter by Animals, Plants or Fungi. One tap adds one;
+  it's built like any group deck. Linked from the menu, Your decks and New deck. List in `static/gallery.json`.
+  See [09 Decks](docs/09-decks.md#ready-made-decks-gallery). Local app and website.
+- Tests: new `tests/test_gallery.py` (file checks and browser), and a live check (`pytest -m live`) that every
+  gallery deck's group and place can be found on iNaturalist.
+
 ## 0.7.0 (2026-12-02) - compare after a mix-up
 
 - **Compare after a mix-up**: after a wrong answer, typical photos of the right answer and your pick appear side by

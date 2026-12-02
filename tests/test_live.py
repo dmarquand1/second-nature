@@ -95,3 +95,20 @@ def test_introduced_species_can_be_left_out(live):
     pid, place = parakeet[0]["id"], uk[0]["id"]
     assert live.species_counts(taxon_id=pid, place_id=place, per_page=5), "no parakeet records in the UK?"
     assert not live.species_counts(taxon_id=pid, place_id=place, per_page=5, skip_introduced=True)
+
+
+def test_every_gallery_deck_exists(live):
+    """Every ready-made deck's group and place can be found by name (0.8.0). About 40 requests."""
+    import json
+    from pathlib import Path
+    gallery = json.loads((Path(__file__).parent.parent / "static" / "gallery.json").read_text(encoding="utf-8"))
+    missing = []
+    for g in (g for s in gallery["sections"] for g in s["decks"]):
+        if not any(t["name"].lower() == g["taxon"].lower() for t in live.autocomplete_taxa(g["taxon"])):
+            missing.append(f"{g['id']}: group {g['taxon']}")
+        if g.get("place"):
+            names = [(p.get("display_name") or p.get("name") or "").lower() for p in live.autocomplete_places(g["place"])]
+            want = g["place"].lower()
+            if not any(n == want or n.split(",")[0].strip() == want for n in names):
+                missing.append(f"{g['id']}: place {g['place']} (found {names[:3]})")
+    assert not missing, missing

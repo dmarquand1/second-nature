@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.8.0", date: "2 December 2026", items: [
+      "<b>Gallery</b>: about 30 ready-made decks, from garden birds and British fungi to safari mammals, proteas and reef fish. One tap adds one. Find it in the menu.",
+    ],
+  },
+  {
     version: "0.7.0", date: "2 December 2026", items: [
       "<b>Compare after a mix-up</b>: get one wrong and you'll see the right answer and your pick side by side, straight away.",
     ],

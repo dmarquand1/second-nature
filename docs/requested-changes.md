@@ -99,6 +99,12 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 41. Ready-made deck gallery
+*Requested 2026-12-02.* Status: **Done (0.8.0)**.
+
+A range from garden birds to exotic places, covering animals, plants and fungi, to show that
+you can learn any group of species anywhere in the world.
+
 ### 40. Compare after a mix-up
 *Requested 2026-12-02.* Status: **Done (0.7.0)**.
 
@@ -304,6 +310,7 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 | A group by default on New deck | 0.6.4 |
 | Tested sooner after meeting new species; no double meet cards | 0.6.5 |
 | Compare after a mix-up | 0.7.0 |
+| Ready-made deck gallery | 0.8.0 |
 | Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |
 | Interrupted builds carry on, wait for 4 species, practice no longer stretches intervals | 0.5.4 |

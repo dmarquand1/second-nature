@@ -52,6 +52,20 @@ When it finishes, the deck page reports:
 If you stop the app while a list is being looked up, the job is marked
 "interrupted"; add the missing names again from **Edit deck**.
 
+## Ready-made decks (Gallery)
+
+**Gallery** (in the menu, and linked from Your decks and New deck) offers about 30 ready-made
+decks, to show that you can learn any group of species, anywhere: birds, butterflies and fungi
+of Britain, safari mammals of Kenya, rainforest birds of Costa Rica, proteas of South Africa,
+reef fish of Hawaii, penguins, sea slugs, ferns and more. Each is labelled **Animals**,
+**Plants** or **Fungi**, and the buttons at the top filter by that.
+
+Tap **Add this deck** and it's built like any group deck: the species people see most in that
+group and place. The list is `static/gallery.json`, by *name* (the group's scientific name and
+the place's name); adding one looks them up on iNaturalist first (two quick searches). A deck
+you've added shows **Added: open it**. To add or change one, edit `static/gallery.json`, then
+run `pytest -m live` to check every group and place can still be found.
+
 ## The deck page
 
 Search box, sort (A–Z, most mistakes, due soonest, new first) and "Show more"

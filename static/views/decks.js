@@ -1,7 +1,9 @@
 // Home page: list of decks.
 async function DecksView() {
   const app = document.getElementById("app");
-  app.innerHTML = `<h1>Your decks</h1><div id="deck-list" class="grid">Loading…</div>`;
+  app.innerHTML = `<div class="row between"><h1>Your decks</h1>
+    <span><a class="btn" href="#/gallery">Browse ready-made decks</a> <a class="btn" href="#/new">New deck</a></span></div>
+    <div id="deck-list" class="grid">Loading…</div>`;
   const here = stillHere();
   let decks, starter = null;
   try {

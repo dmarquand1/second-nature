@@ -41,7 +41,10 @@ class FakeClient:
 
     def autocomplete_taxa(self, q, per_page=10):
         self._log("autocomplete_taxa", q=q)
-        return [taxon_obj(t) for t in SPECIES if q.lower() in SPECIES[t][0].lower() or q.lower() in SPECIES[t][1].lower()]
+        out = [taxon_obj(t) for t in SPECIES if q.lower() in SPECIES[t][0].lower() or q.lower() in SPECIES[t][1].lower()]
+        if q.lower() == "turdus":       # the genus itself, for group decks (e.g. the gallery test)
+            out.insert(0, {"id": GENUS, "name": "Turdus", "preferred_common_name": "Thrushes", "rank": "genus"})
+        return out
 
     def search_taxa(self, q, rank=None, per_page=10):
         self._log("search_taxa", q=q)

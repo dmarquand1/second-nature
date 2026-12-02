@@ -341,3 +341,19 @@ label.btn { cursor: pointer; }
 .compare .cmp-pick img { border-color: var(--wrong); }
 .compare figcaption { font-size: .85rem; margin-top: 4px; line-height: 1.3; }
 .compare .credit { font-size: .75rem; }
+
+/* Ready-made deck gallery (0.8.0) */
+.gallery-head { max-width: 760px; }
+.gallery-head .lead { font-size: 1.1rem; }
+.gallery-section { margin: 22px 0; }
+.gallery-section h2 { margin-bottom: 2px; }
+.gallery-card { display: flex; flex-direction: column; gap: 4px; }
+.gallery-card h3 { margin: 0; }
+.gallery-card p { margin: 0; }
+.gallery-card .btn { margin-top: auto; align-self: flex-start; }
+.gallery-icon { font-size: 2rem; line-height: 1; }
+.gallery-filter { gap: 6px; margin: 4px 0 6px; }
+.pill-btn { font: inherit; font-size: .9rem; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.pill-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.gallery-card[hidden], .gallery-section[hidden] { display: none; }
+.kind { font-weight: 600; }

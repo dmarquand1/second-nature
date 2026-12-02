@@ -8,6 +8,7 @@ const NEW_ORDER_OPTIONS = [["common", "Common species first"], ["random", "Mixed
 const routes = [
   [/^#?\/?$/, () => DecksView()],
   [/^#\/new$/, () => NewDeckView()],
+  [/^#\/gallery$/, () => GalleryView()],
   [/^#\/deck\/(\d+)$/, (m) => DeckDetailView(+m[1])],
   [/^#\/deck\/(\d+)\/edit$/, (m) => EditDeckView(+m[1])],
   [/^#\/quiz\/(\d+)$/, (m) => QuizView(+m[1])],
