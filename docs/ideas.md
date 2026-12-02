@@ -6,8 +6,6 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 
 ## Now, one at a time
 
-- [ ] **Compare after a mix-up**: after a wrong answer, show your pick next to the right
-  answer. Must be instant (photos prepared with the question, no waiting).
 - [ ] **Ready-made deck gallery**: one-tap decks, from garden birds to things on the other
   side of the world, to show off that you can learn any group of species, anywhere.
 - [ ] **Share a deck as a link**: the link carries the deck (name, species, settings);
@@ -45,3 +43,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] More options on the New deck page, 4 choices by default (0.5.5)
 - [x] Meet new species first: photos, Wikipedia description, iNaturalist link, lookalikes side by side (0.6.0); the answer straight after it is a warm-up that doesn't count, and it shows a typical mix of photos (0.6.1)
 - [x] Leave out introduced species from group and place decks (0.6.2); new decks start with common species (0.6.3)
+- [x] Compare after a mix-up: the right answer and your pick side by side, instantly (0.7.0)

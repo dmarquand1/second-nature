@@ -29,6 +29,7 @@ function QuizView(deckId) {
     if (!q || q.done) return;
     const urls = q.photos.map((p) => p.url);
     if (q.intro) urls.push(...q.intro.photos.map((p) => p.url), ...q.intro.lookalikes.map((l) => l.photo_url));
+    urls.push(...q.choices.filter((c) => c.photo).map((c) => c.photo.url));   // for "compare after a mix-up"
     urls.forEach((u) => { const im = new Image(); im.src = u; });
   }
 
@@ -263,6 +264,7 @@ function QuizView(deckId) {
       <div class="reveal ${r.correct ? "ok" : "bad"}">
         <h3>${r.correct ? "Correct!" : "Not quite."}</h3>
         <p>It's ${taxonLabel(r.answer)}</p>
+        ${r.correct ? "" : compareHtml(r.answer.id, taxonId)}
         <p class="small">
           <a href="${esc(o.uri)}" target="_blank" rel="noopener">View observation on iNaturalist</a> ·
           <a href="${esc(r.answer.url)}" target="_blank" rel="noopener">About this species</a>
@@ -288,6 +290,21 @@ function QuizView(deckId) {
     (document.querySelector(".rating.suggested") || go).focus({ preventScroll: true });
     // On a phone the answer is below the photo: bring it into view.
     if (narrow()) document.getElementById("reveal").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  // After a mix-up: typical photos of the right answer and your pick, side by side. The
+  // photos came with the question and were downloaded with it, so this shows at once.
+  function compareHtml(rightId, pickId) {
+    const right = current.choices.find((c) => c.id === rightId), pick = current.choices.find((c) => c.id === pickId);
+    if (!right || !pick || (!right.photo && !pick.photo)) return "";
+    const fig = (c, label, cls) => `
+      <figure class="${cls}">
+        <a href="https://www.inaturalist.org/taxa/${c.id}" target="_blank" rel="noopener">${c.photo
+          ? `<img src="${esc(c.photo.url)}" alt="${esc(c.common_name || c.name)}">` : `<span class="no-photo">No photo</span>`}</a>
+        <figcaption><b>${label}</b><br>${taxonLabel(c)}${c.photo ? `<br><span class="muted credit">${esc(c.photo.attribution || "")}${c.photo.license_url
+          ? ` · <a href="${esc(c.photo.license_url)}" target="_blank" rel="noopener">${esc(c.photo.license_name)}</a>` : ""}</span>` : ""}</figcaption>
+      </figure>`;
+    return `<div class="compare">${fig(right, "Right answer", "cmp-right")}${fig(pick, "Your pick", "cmp-pick")}</div>`;
   }
 
   async function rateAndNext(rating) {

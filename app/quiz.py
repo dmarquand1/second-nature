@@ -301,7 +301,11 @@ def next_question(deck_id: int, rng: random.Random | None = None, practice: bool
         choices = []
         for tid in choice_ids:
             t = get_taxon(conn, tid)
-            choices.append({"id": tid, "name": t["name"], "common_name": t.get("common_name")})
+            # A typical photo of each choice, so after a mix-up your pick and the right answer
+            # can be compared side by side at once (the page downloads these with the question).
+            photo = ({"url": photo_sizes(t["photo_url"])["url"], "attribution": t.get("photo_attribution"),
+                      **licence_info(t.get("photo_license"))} if t.get("photo_url") else None)
+            choices.append({"id": tid, "name": t["name"], "common_name": t.get("common_name"), "photo": photo})
 
     photos = json.loads(obs["photos"])[: config.MAX_PHOTOS_PER_QUESTION]
     return {

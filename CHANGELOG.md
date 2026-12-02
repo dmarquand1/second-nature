@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 (2026-12-02) - compare after a mix-up
+
+- **Compare after a mix-up**: after a wrong answer, typical photos of the right answer and your pick appear side by
+  side in the answer panel, with links to iNaturalist and photo credits. Instant: each choice comes with its photo
+  and the page downloads them with the question, before you answer. See
+  [06 Wrong answers](docs/06-distractors.md#compare-after-a-mix-up). Local app and website.
+- Tests: new `tests/test_compare.py` (API and browser), and the website's question test checks the photos.
+
 ## 0.6.5 (2026-12-02) - tested sooner, meet each species once
 
 - **Tested sooner**: a new deck no longer shows you a block of 20 new species with the answers before testing

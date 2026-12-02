@@ -157,6 +157,8 @@ test("question: 4 choices (the default) incl. the answer, photos straight from i
   ok(q.photos[0].large.endsWith("/large.jpg") && q.photos[0].original.endsWith("/original.jpg"));
   ok(!JSON.stringify(q).includes("/api/img"), "no local photo cache in the website version");
   eq(q.location.lat, 51.75); eq(q.is_new, true);
+  // Compare after a mix-up (0.7.0): every choice has a typical photo, with credit.
+  ok(q.choices.every((c) => c.photo && c.photo.url && c.photo.license_name), JSON.stringify(q.choices));
 });
 
 test("look-alikes: a thrush gets other thrushes", async () => {

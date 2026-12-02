@@ -229,7 +229,14 @@ IQ.quiz = (() => {
     const q = await S.insert("questions", { deck_id: deckId, card_id: card.id, observation_id: obs.id, choices: choiceIds,
                                            created_at: U.now(), answered: 0, ...(intro ? { introduced: 1 } : {}) });
     await S.update("observations", obs.id, { times_shown: (obs.times_shown || 0) + 1, last_shown: U.now() });
-    const choices = choiceIds.map((id) => { const t = S.get("taxa", id); return { id, name: t.name, common_name: t.common_name ?? null }; });
+    // Each choice comes with a typical photo of it (its iNaturalist photo), so after a mix-up
+    // your pick and the right answer can be compared side by side at once: the page
+    // downloads these with the question.
+    const choices = choiceIds.map((id) => {
+      const t = S.get("taxa", id), p = T.photoFor(t);
+      return { id, name: t.name, common_name: t.common_name ?? null,
+               photo: p ? { url: photoSizes(p).url, attribution: t.photo_attribution ?? null, ...licenceInfo(t.photo_license) } : null };
+    });
     return {
       question_id: q.id, deck_id: deckId,
       // Photographer and licence go with each photo (shown under it), as the licences require.

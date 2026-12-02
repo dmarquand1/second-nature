@@ -99,6 +99,12 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 40. Compare after a mix-up
+*Requested 2026-12-02.* Status: **Done (0.7.0)**.
+
+After a wrong answer, show your pick next to the right answer. It must be instant, with no
+waiting for photos: they're prepared and downloaded with the question.
+
 ### 39. Test sooner after meeting new species
 *Requested 2026-12-02.* Status: **Done (0.6.5)**.
 
@@ -295,6 +301,9 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 | Meet card centred on wide screens | 0.6.1 |
 | Leave out introduced species (rare visitors tried, removed in 0.6.3) | 0.6.2 |
 | New decks: common species first | 0.6.3 |
+| A group by default on New deck | 0.6.4 |
+| Tested sooner after meeting new species; no double meet cards | 0.6.5 |
+| Compare after a mix-up | 0.7.0 |
 | Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |
 | Interrupted builds carry on, wait for 4 species, practice no longer stretches intervals | 0.5.4 |
