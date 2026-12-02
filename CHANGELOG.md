@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.3 (2026-12-02) - common species first
+
+- **Leave out rare visitors** (0.6.2) is gone. Tried on UK birds, it couldn't tell vagrants from scarce natives
+  (it dropped Scottish Crossbill, Capercaillie and Honey-buzzard along with Red-eyed Vireo), and it needs to work
+  for every group and place. Leave out introduced species stays.
+- New decks now introduce **common species first**, so new players aren't thrown rarities straight away. For
+  group and place decks "common" now means most seen *in that place* (the order they were added), not worldwide.
+  Existing decks keep their setting.
+- The New deck page is centred on wide screens, like the meet card.
+
 ## 0.6.2 (2026-12-02) - leave out introduced species and rare visitors
 
 - Group and place decks have two new settings under **More options**, both on by default:

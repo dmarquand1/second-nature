@@ -29,7 +29,7 @@ def _start(deck_id, taxon_id, difficulty):
 
 def test_default_and_setting(fake):
     d = make_deck(species=ALL)
-    assert d["new_order"] == "random"
+    assert d["new_order"] == "common"       # since 0.6.3, so new players meet common species first
     c = TestClient(app)
     assert c.patch(f"/api/decks/{d['id']}", json={"new_order": "rare"}).json()["new_order"] == "rare"
     assert c.patch(f"/api/decks/{d['id']}", json={"new_order": "nonsense"}).status_code == 422
@@ -41,6 +41,19 @@ def test_added_common_rare(fake):
     assert _order(d["id"], "common") == [1, 2, 3, 4, 5, 6, 7]
     assert _order(d["id"], "rare") == [7, 6, 5, 4, 3, 2, 1]
     assert sorted(_order(d["id"], "random")) == [1, 2, 3, 4, 5, 6, 7]
+
+
+def test_place_decks_use_the_places_own_counts(fake):
+    # Added most-seen-in-the-place first; worldwide counts say otherwise (a vagrant here can
+    # be common elsewhere), so "common" keeps the place's order.
+    from app import decks
+    d = decks.create_deck("UK birds", "place", {"place_id": 6857})
+    assert jobs.wait_idle(10)
+    with db.get_conn() as conn:
+        conn.execute("UPDATE taxa SET obs_count = 1000000 - obs_count")      # reverse worldwide counts
+    added = _order(d["id"], "added")
+    assert _order(d["id"], "common") == added
+    assert _order(d["id"], "rare") == added[::-1]
 
 
 def test_counts_filled_in_for_older_species(fake):

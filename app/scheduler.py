@@ -149,6 +149,11 @@ def order_new(conn, deck_id: int, new_rows: list[dict], order: str, rng: random.
         "SELECT t.* FROM taxa t JOIN cards c ON c.taxon_id = t.id WHERE c.deck_id = ?", (deck_id,))}
     tx = lambda r: taxa.get(r["taxon_id"], {})        # noqa: E731
     if order in ("common", "rare"):
+        # Group and place decks were added most-seen-in-the-place first, which beats
+        # worldwide counts (a vagrant can be common somewhere else).
+        src = conn.execute("SELECT source_type FROM decks WHERE id = ?", (deck_id,)).fetchone()
+        if src and src["source_type"] in ("taxon", "place"):
+            return sorted(rows, key=lambda r: r["id"] * (1 if order == "common" else -1))
         sign = -1 if order == "common" else 1
         # Species whose count we don't know yet go last.
         return sorted(rows, key=lambda r: (tx(r).get("obs_count") is None, sign * (tx(r).get("obs_count") or 0)))

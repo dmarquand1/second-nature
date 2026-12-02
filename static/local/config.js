@@ -24,10 +24,6 @@ IQ.config = {
   QUESTIONS_KEPT_DAYS: 2,            // prepared questions older than this are deleted (answers are kept)
   DEFAULT_NUM_CHOICES: 4,
   MIN_SPECIES_TO_STUDY: 4,
-    // Leaving out rare visitors (vagrants) from place decks: under this share of all the
-    // deck's records there. Never fewer than MIN_SPECIES_AFTER_FILTER species are kept.
-    RARE_VISITOR_SHARE: 0.00005,
-    MIN_SPECIES_AFTER_FILTER: 10,
   MET_AGAIN_SECONDS: 180,         // a species you've just met comes back for real after this
   INTRO_PHOTOS: 3,                // "meet a new species": photos of it
   INTRO_LOOKALIKES: 3,            // ...and species it's often confused with        // while a deck is still finding species, wait until it has this many

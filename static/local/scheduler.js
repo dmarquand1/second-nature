@@ -114,6 +114,11 @@ IQ.scheduler = (() => {
     if (order === "added") return rows.sort((a, b) => a.id - b.id);
     const tx = (r) => S.get("taxa", r.taxon_id) || {};
     if (order === "common" || order === "rare") {
+      // Group and place decks were added most-seen-in-the-place first, which beats
+      // worldwide counts (a vagrant can be common somewhere else).
+      if (["taxon", "place"].includes((S.get("decks", deckId) || {}).source_type)) {
+        return rows.sort((a, b) => (order === "common" ? a.id - b.id : b.id - a.id));
+      }
       const sign = order === "common" ? -1 : 1;
       return rows.sort(by((r) => [tx(r).obs_count == null ? 1 : 0, sign * (tx(r).obs_count || 0)]));
     }

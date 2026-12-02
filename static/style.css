@@ -69,6 +69,7 @@ h2 { font-size: 1.15rem; margin: 0 0 0.25rem; }
 .btn:disabled { opacity: 0.6; cursor: wait; }
 
 .form { display: flex; flex-direction: column; gap: 14px; max-width: 700px; }
+.page-narrow { max-width: 700px; margin: 0 auto; }
 .form label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; position: relative; }
 .form input, .form textarea, .form select, details textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); width: 100%; }
 fieldset.tabs { border: 1px solid var(--border); border-radius: 8px; display: flex; gap: 18px; flex-wrap: wrap; }

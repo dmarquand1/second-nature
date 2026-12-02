@@ -111,7 +111,6 @@ function jobResultHtml(job) {
   if (r.guessed?.length) parts.push(`<details><summary>${r.guessed.length} matched by best guess (check these)</summary><ul class="small">${r.guessed.map((g) =>
     `<li>“${esc(g.input)}” → ${taxonLabel({ name: g.name, common_name: g.common_name })}</li>`).join("")}</ul></details>`);
   if (r.skipped_introduced) parts.push(`<span class="muted small">Introduced species left out.</span>`);
-  if (r.rare_visitors?.length) parts.push(`<details><summary>${r.rare_visitors.length} rare visitors left out</summary><p class="small">${r.rare_visitors.map(esc).join(", ")}</p></details>`);
   if (r.not_species?.length) parts.push(`<details><summary>${r.not_species.length} skipped (not a species)</summary><p class="small">${r.not_species.map(esc).join(", ")}</p></details>`);
   return `<div class="job ok">${parts.join(" ")}</div>`;
 }

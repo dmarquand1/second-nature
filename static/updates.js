@@ -5,6 +5,12 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.6.3", date: "2 December 2026", items: [
+      "New decks start with the <b>most common species</b> first, so rarities only turn up once you know the common ones. (Leaving out rare visitors couldn't tell them apart from scarce local species, so it's gone.) Change the order under <b>Edit</b>.",
+      "The New deck page is centred on wide screens.",
+    ],
+  },
+  {
     version: "0.6.2", date: "2 December 2026", items: [
       "Decks made from a group or a place now leave out <b>introduced species</b> and <b>rare visitors</b> (vagrants) by default, so a Europe birds deck isn't full of rarities. Both can be turned off under <b>More options</b> on the New deck page.",
     ],

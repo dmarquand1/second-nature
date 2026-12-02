@@ -12,28 +12,23 @@
 
 Up to **5,000 species** per deck (`MAX_DECK_SPECIES` in `app/config.py`).
 
-### Introduced species and rare visitors
+### Introduced species, and rare visitors
 
-Group and place decks take the most-observed species, which in a big place like Europe can
-include introduced species and rare visitors (vagrants that birders flock to photograph).
-Two settings under **More options**, both on by default, leave them out. They decide which
-species go in when the deck is built, so they aren't on the Edit page (add or remove species
-there instead).
+Group and place decks take the most-observed species. **Leave out introduced species**
+(under **More options**, on by default) asks iNaturalist only for observations of species
+that aren't marked *introduced* where they were seen (its place checklists record whether a
+species is native, endemic or introduced). Species with no status recorded stay in, which is
+why this is "leave out introduced" rather than "native only": in many places most species
+have no status recorded yet. It decides which species go in when the deck is built, so it
+isn't on the Edit page. Lists you type in are never filtered.
 
-* **Leave out introduced species**: iNaturalist is asked only for observations of species
-  that aren't marked *introduced* where they were seen (its place checklists record whether
-  a species is native, endemic or introduced). Species with no status recorded stay in, which
-  is why this is "leave out introduced" rather than "native only": in many places most
-  species have no status recorded yet.
-* **Leave out rare visitors** (decks with a place): vagrants are usually native *somewhere*,
-  so the first setting doesn't catch them. Instead, a species is a rare visitor if it has
-  under 0.005% of all the records the deck found there (`RARE_VISITOR_SHARE`). That scales
-  with the place: about 100 records for birds in the UK, 2 or 3 in a small nature reserve,
-  so a small place doesn't lose its species. And a deck is never cut below 10 species
-  (`MIN_SPECIES_AFTER_FILTER`). Genuinely rare residents with very few records can be
-  caught by this too; turn it off for a deck if that matters.
-
-Lists you type in are never filtered: you get exactly the species you asked for.
+A big deck (say all the birds of Europe) still includes rare visitors (vagrants). There's no
+reliable way to spot them for every group and place: in 0.6.2 we tried leaving out species
+with very few records there, but on UK birds it also dropped scarce natives like Scottish
+Crossbill and Capercaillie, and checklists are too patchy to rescue them everywhere. So
+instead new decks introduce the **most-observed species first** (see
+[New species order](#new-species-order)): rarities only come up once you've learned the
+common ones, and you can remove any you don't want under **Edit**.
 
 ### Big lists take a while
 
@@ -52,8 +47,7 @@ When it finishes, the deck page reports:
 - **not found on iNaturalist**: check the spelling
 - **matched by best guess**: no exact name match, so iNat's top result was used. Check these.
 - **skipped (not a species)**: e.g. a genus name
-- group and place decks: whether introduced species were left out, and which **rare visitors**
-  were left out
+- group and place decks: whether introduced species were left out
 
 If you stop the app while a list is being looked up, the job is marked
 "interrupted"; add the missing names again from **Edit deck**.
@@ -145,10 +139,10 @@ Due reviews always come first; this only changes which *new* species comes next.
 
 | Setting | Order |
 |---|---|
-| **Mixed up** (default) | Random |
-| **In the order added** | As added. Group and place decks add the most-seen species first |
-| **Common species first** | Most observations on iNaturalist first (worldwide) |
-| **Rare species first** | Fewest observations first |
+| **Common species first** (default since 0.6.3) | Group and place decks: most seen in that group and place first (the order they were added). Species lists: most observations on iNaturalist worldwide first |
+| **Mixed up** (default before 0.6.3) | Random |
+| **In the order added** | As added |
+| **Rare species first** | The reverse of Common species first |
 | **Relatives of the ones you find hardest** | Species in the same genus (then family, then order) as the ones you find hardest, by FSRS difficulty. Tackles the tricky groups head on |
 | **Relatives of the ones you know best** | Builds out from what you already know |
 | **One group at a time** | Finishes the genus and family you've started, then moves on, genus by genus |

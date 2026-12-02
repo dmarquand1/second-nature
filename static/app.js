@@ -1,6 +1,6 @@
 // Choices for the deck setting "New species order" (New deck and Edit pages).
-const NEW_ORDER_OPTIONS = [["random", "Mixed up (random)"], ["added", "In the order added (groups and places: most seen first)"],
-    ["common", "Common species first"], ["rare", "Rare species first"],
+const NEW_ORDER_OPTIONS = [["common", "Common species first"], ["random", "Mixed up (random)"],
+    ["added", "In the order added"], ["rare", "Rare species first"],
     ["hard", "Relatives of the ones you find hardest"], ["easy", "Relatives of the ones you know best"],
     ["grouped", "One group at a time (genus by genus)"], ["varied", "Variety first (unlike any you've started)"]];
 

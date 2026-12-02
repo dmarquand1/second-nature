@@ -108,25 +108,16 @@ test("taxon deck: most-observed species in a genus", async () => {
   eq((await api2("GET", `/api/decks/${d.id}`)).num_cards, 5);
 });
 
-test("place deck: introduced species and rare visitors left out by default", async () => {
+test("place deck: introduced species left out by default, can be kept", async () => {
   const d = await api2("POST", "/api/decks", { name: "UK", source_type: "place", place_id: 6857, place_name: "UK" });
   await IQ.jobs.waitIdle();
   eq(FakeInat.calls("/observations/species_counts")[0].params.introduced, "false");
-  const r = (await api2("GET", `/api/decks/${d.id}`)).jobs.find((j) => j.kind === "build").result;
-  ok(r.skipped_introduced); eq(r.rare_visitors, []);
-  // The rare-visitor cut-off scales with the place, and never leaves too few species.
-  const c = (...ns) => ns.map((n, i) => ({ count: n, taxon: { id: i + 1, name: `S${i + 1}` } }));
-  const [kept, rare] = IQ.decks.dropRareVisitors(c(600000, 399000, 900, 60, 30, 10, 9, 8, 7, 6, 5, 4));
-  eq(kept.length, 10); eq(rare.length, 2);
-  eq(IQ.decks.dropRareVisitors(c(30, 12, 5, 2, 1))[1], []);
-  const [k2] = IQ.decks.dropRareVisitors(c(...Array(20).fill(1), 1e9));
-  eq(k2.length, 10);
-});
-
-test("place deck: both filters can be turned off", async () => {
-  await api2("POST", "/api/decks", { name: "UK", source_type: "place", place_id: 6857, skip_introduced: false, skip_rare_visitors: false });
+  const deck = await api2("GET", `/api/decks/${d.id}`);
+  ok(deck.jobs.find((j) => j.kind === "build").result.skipped_introduced);
+  eq(deck.new_order, "common");                       // new decks: most-seen species first
+  await api2("POST", "/api/decks", { name: "UK", source_type: "place", place_id: 6857, skip_introduced: false });
   await IQ.jobs.waitIdle();
-  eq(FakeInat.calls("/observations/species_counts")[0].params.introduced ?? null, null);
+  eq(FakeInat.calls("/observations/species_counts").at(-1).params.introduced ?? null, null);
 });
 
 test("deck errors are readable", async () => {
@@ -342,7 +333,7 @@ test("wrong answers from: anywhere by default, only this deck, mostly this deck"
 test("new species order: added, common, rare, relatives, grouped, variety", async () => {
   const all = ["Turdus merula", "Song Thrush", "Mistle Thrush", "Redwing", "Fieldfare", "European Robin", "Common Nightingale"];
   const d = await listDeck(all);
-  eq(d.new_order, "random");
+  eq(d.new_order, "common");
   const order = (o) => IQ.scheduler.orderNew(d.id, IQ.store.where("cards", (c) => c.deck_id === d.id && c.state === 0), o)
     .map((c) => c.taxon_id);
   eq(order("added"), [1, 2, 3, 4, 5, 6, 7]);

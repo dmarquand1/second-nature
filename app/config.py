@@ -53,13 +53,6 @@ IMAGE_HOSTS = (
 ALIVE_OR_DEAD_TERM = 17
 DEAD_VALUE = 19
 
-# Leaving out rare visitors (deck setting "skip_rare_visitors", groups and places only):
-# a species with under this share of all the deck's records in the place is a rare visitor
-# (a vagrant). It scales with the place: about 100 records for UK birds, 2 or 3 in a small
-# nature reserve. The filter never leaves fewer than MIN_SPECIES_AFTER_FILTER species.
-RARE_VISITOR_SHARE = 0.00005
-MIN_SPECIES_AFTER_FILTER = 10
-
 # Which photo to show next for a species (deck setting "photo_choice"):
 #   any   - favourites make no difference (default since 0.6.1: favourites are often
 #           unusual individuals, such as a white sparrow, so they make poor first examples)

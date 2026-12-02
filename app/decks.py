@@ -169,28 +169,13 @@ def _build_job(job_id: int, deck_id: int, params: dict, progress) -> dict:
                 limit, progress=lambda n: progress(n, limit, f"Found {n} species"),
                 taxon_id=params.get("taxon_id"), place_id=params.get("place_id"),
                 skip_introduced=skip_introduced)
-        counts = counts[:limit]
         result["skipped_introduced"] = bool(skip_introduced)
-        if params.get("skip_rare_visitors", True) and (params.get("place_id") or params.get("lat") is not None):
-            counts, rare = drop_rare_visitors(counts)
-            result["rare_visitors"] = [c["taxon"].get("preferred_common_name") or c["taxon"]["name"] for c in rare]
-        add([c["taxon"] for c in counts])
+        add([c["taxon"] for c in counts[:limit]])
         progress(limit, limit, force=True)
 
     # Get photos and look-alikes ready for studying.
     jobs.submit("warmup", deck_id, {}, dedupe=True)
     return result
-
-
-def drop_rare_visitors(counts: list[dict]) -> tuple[list[dict], list[dict]]:
-    """Split species counts (most-observed first) into (kept, rare visitors).
-    A rare visitor has under RARE_VISITOR_SHARE of all the records listed, so the cut-off
-    scales with the size of the place. At least MIN_SPECIES_AFTER_FILTER are always kept."""
-    counts = sorted(counts, key=lambda c: -(c.get("count") or 0))
-    cut = sum(c.get("count") or 0 for c in counts) * config.RARE_VISITOR_SHARE
-    n = sum(1 for c in counts if (c.get("count") or 0) >= cut)
-    n = max(n, min(config.MIN_SPECIES_AFTER_FILTER, len(counts)))
-    return counts[:n], counts[n:]
 
 
 def _validate_source(source_type: str, params: dict) -> None:
@@ -210,7 +195,7 @@ def _validate_source(source_type: str, params: dict) -> None:
 def create_deck(name: str, source_type: str, params: dict, num_choices: int = config.DEFAULT_NUM_CHOICES,
                 description: str | None = None, new_per_day: int = config.DEFAULT_NEW_PER_DAY,
                 hide_dead: bool = True, photo_choice: str = "any", answer_source: str = "anywhere",
-                new_order: str = "random", introduce_new: bool = True) -> dict:
+                new_order: str = "common", introduce_new: bool = True) -> dict:
     """Create the deck straight away and find its species in the background."""
     _validate_source(source_type, params)
     num_choices = max(4, min(int(num_choices), 6))
@@ -227,7 +212,7 @@ def create_deck(name: str, source_type: str, params: dict, num_choices: int = co
              params.get("place_id"), params.get("place_name"), num_choices, int(new_per_day),
              1 if hide_dead else 0, photo_choice if photo_choice in config.PHOTO_CHOICES else "any",
              answer_source if answer_source in config.ANSWER_SOURCES else "anywhere",
-             new_order if new_order in config.NEW_ORDERS else "random", 1 if introduce_new else 0, time.time()),
+             new_order if new_order in config.NEW_ORDERS else "common", 1 if introduce_new else 0, time.time()),
         )
         deck_id = cur.lastrowid
     job_id = jobs.submit("build", deck_id, {"source_type": source_type, **params})

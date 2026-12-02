@@ -44,4 +44,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] Re-running a failed publish works (0.5.4)
 - [x] More options on the New deck page, 4 choices by default (0.5.5)
 - [x] Meet new species first: photos, Wikipedia description, iNaturalist link, lookalikes side by side (0.6.0); the answer straight after it is a warm-up that doesn't count, and it shows a typical mix of photos (0.6.1)
-- [x] Leave out introduced species and rare visitors from group and place decks (0.6.2)
+- [x] Leave out introduced species from group and place decks (0.6.2); new decks start with common species (0.6.3)

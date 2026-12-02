@@ -125,30 +125,13 @@ IQ.decks = (() => {
         counts = await IQ.inat.speciesCountsMany(limit, (n) => progress(n, limit, `Found ${n} species`),
           { taxon_id: params.taxon_id ?? null, place_id: params.place_id ?? null, skip_introduced }, o);
       }
-      counts = counts.slice(0, limit);
       result.skipped_introduced = skip_introduced;
-      if (params.skip_rare_visitors !== false && (params.place_id || params.lat != null)) {
-        const [kept, rare] = dropRareVisitors(counts);
-        counts = kept;
-        result.rare_visitors = rare.map((c) => c.taxon.preferred_common_name || c.taxon.name);
-      }
-      await add(counts.map((c) => c.taxon));
+      await add(counts.slice(0, limit).map((c) => c.taxon));
       progress(limit, limit, null, true);
     }
     if (S.get("decks", deckId)) await J.submit("warmup", deckId, params.quick ? { quick: true } : {}, true);
     return result;
   });
-
-  // Split species counts (most-observed first) into [kept, rare visitors]. A rare visitor (a
-  // vagrant) has under RARE_VISITOR_SHARE of all the records listed, so the cut-off scales
-  // with the place. At least MIN_SPECIES_AFTER_FILTER are always kept.
-  function dropRareVisitors(counts) {
-    counts = [...counts].sort((a, b) => (b.count || 0) - (a.count || 0));
-    const cut = counts.reduce((s, c) => s + (c.count || 0), 0) * cfg.RARE_VISITOR_SHARE;
-    let n = counts.filter((c) => (c.count || 0) >= cut).length;
-    n = Math.max(n, Math.min(cfg.MIN_SPECIES_AFTER_FILTER, counts.length));
-    return [counts.slice(0, n), counts.slice(n)];
-  }
 
   function validateSource(type, p) {
     if (type === "list") { if (!cleanNames(p.species || []).length) throw U.error("Add at least one species name."); }
@@ -161,7 +144,7 @@ IQ.decks = (() => {
 
   async function create(body) {
     const { name = "", source_type, num_choices, new_per_day, description = null, hide_dead = true, photo_choice = "any",
-            answer_source = "anywhere", new_order = "random", introduce_new = true, ...rest } = body || {};
+            answer_source = "anywhere", new_order = "common", introduce_new = true, ...rest } = body || {};
     const params = Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null));
     validateSource(source_type, params);
     const stored = { ...params }; delete stored.species; delete stored.quick;
@@ -174,7 +157,7 @@ IQ.decks = (() => {
       new_per_day: clampInt(new_per_day, 0, 500, cfg.DEFAULT_NEW_PER_DAY), hide_dead: hide_dead !== false,
       photo_choice: ["mixed", "best", "any"].includes(photo_choice) ? photo_choice : "any",
       answer_source: cfg.ANSWER_SOURCES.includes(answer_source) ? answer_source : "anywhere",
-      new_order: cfg.NEW_ORDERS.includes(new_order) ? new_order : "random",
+      new_order: cfg.NEW_ORDERS.includes(new_order) ? new_order : "common",
       introduce_new: introduce_new !== false,
       created_at: U.now(),
     });
@@ -294,5 +277,5 @@ IQ.decks = (() => {
     return d;
   }
 
-  return { cleanNames, resolveName, dropNoPhotoSpecies, create, addSpecies, addTaxaIds, removeCards, updateSettings, photosAnyOnce, dropRareVisitors, remove, list, get: getDeck };
+  return { cleanNames, resolveName, dropNoPhotoSpecies, create, addSpecies, addTaxaIds, removeCards, updateSettings, photosAnyOnce, remove, list, get: getDeck };
 })();
