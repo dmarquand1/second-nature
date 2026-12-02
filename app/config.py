@@ -26,6 +26,7 @@ CACHE_TTL = {
 
 # Quiz defaults
 DEFAULT_NUM_CHOICES = 5          # allowed range 4-6
+MIN_SPECIES_TO_STUDY = 4         # while a deck is still finding species, wait until it has this many
 MAX_PHOTOS_PER_QUESTION = 4
 OBSERVATIONS_PER_TAXON = 50      # size of the photo pool fetched per species
 NEARBY_RADIUS_KM = 100           # "co-occurring in the region" radius

@@ -4,7 +4,7 @@
 // Their iNaturalist requests use background priority, so the question you're
 // looking at always goes first.
 // Jobs only run while the page is open. If you close the tab, the job is
-// marked "interrupted" next time and you can add the rest from Edit.
+// marked "interrupted" next time, and a deck build carries on where it got to.
 IQ.jobs = (() => {
   const S = IQ.store, U = IQ.util;
   const handlers = {};
@@ -14,9 +14,30 @@ IQ.jobs = (() => {
 
   const handler = (kind, fn) => { handlers[kind] = fn; };
 
+  // On page load: jobs left over from last time were stopped when the page closed (phones
+  // often close a tab in the background). Mark them interrupted, and carry on any deck
+  // build from where it got to, so the deck still gets all its species.
   async function markInterrupted() {
-    for (const j of S.where("jobs", (j) => j.status === "queued" || j.status === "running")) {
-      await S.update("jobs", j.id, { status: "interrupted", finished_at: U.now() });
+    const left = S.where("jobs", (j) => j.status === "queued" || j.status === "running");
+    for (const j of left) await S.update("jobs", j.id, { status: "interrupted", finished_at: U.now() });
+    // Each deck's latest build, if it didn't finish (including ones stopped before this
+    // version, which didn't carry on by themselves).
+    const latest = new Map();
+    for (const j of S.where("jobs", (j) => j.kind === "build")) {
+      if (!latest.has(j.deck_id) || j.id > latest.get(j.deck_id).id) latest.set(j.deck_id, j);
+    }
+    for (const j of latest.values()) {
+      if (j.status !== "interrupted" || !S.get("decks", j.deck_id)) continue;
+      if (U.now() - (j.created_at || 0) > 7 * 86400) continue;   // long ago: you may have sorted it out yourself
+      const params = { ...(j.params || {}), resumed: true };
+      if (params.source_type === "list" && Array.isArray(params.species)) {
+        // Same order the build works in: ids first, then names.
+        const all = IQ.decks.cleanNames(params.species);
+        const ordered = all.filter((n) => /^\d+$/.test(n)).concat(all.filter((n) => !/^\d+$/.test(n)));
+        params.species = ordered.slice(j.resume_from || 0);
+        if (!params.species.length) { await submit("warmup", j.deck_id, params.quick ? { quick: true } : {}, true); continue; }
+      }
+      await submit("build", j.deck_id, params);
     }
   }
 

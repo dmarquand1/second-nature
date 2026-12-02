@@ -131,7 +131,14 @@ IQ.quiz = (() => {
   async function nextQuestion(deckId, { practice = false } = {}) {
     const deck = S.get("decks", deckId);
     if (!deck) throw U.error("Deck not found.", 404);
-    if (!S.where("cards", (c) => c.deck_id === deckId).length) throw U.error("This deck has no species yet.");
+    const have = S.where("cards", (c) => c.deck_id === deckId).length;
+    if (!have) throw U.error("This deck has no species yet.");
+    // Don't start on a deck that's still finding its species with only one or two in
+    // (you'd see the same species over and over): wait for a few more.
+    if (have < cfg.MIN_SPECIES_TO_STUDY &&
+        S.where("jobs", (j) => j.deck_id === deckId && j.kind === "build" && ["queued", "running"].includes(j.status)).length) {
+      throw U.error(`This deck is still finding its species (${have} so far).`);
+    }
     let card = Sch.pickNextCard(deckId, { practice });
     let counts = Sch.queueCounts(deckId);
     // A species with no research-grade photos we can use is taken out of the deck
@@ -179,7 +186,7 @@ IQ.quiz = (() => {
   function ratingPreviews(before, reviewedAt) {
     if (!before || before.stability === undefined) return {};   // old answers keep only the state
     const out = {};
-    for (const r of [1, 2, 3, 4]) out[r] = fmtSeconds(Sch.fsrs.review(before, r, reviewedAt).due - reviewedAt);
+    for (const r of [1, 2, 3, 4]) out[r] = fmtSeconds(Sch.schedule(before, r, reviewedAt).due - reviewedAt);
     return out;
   }
 
@@ -222,7 +229,7 @@ IQ.quiz = (() => {
     if (S.where("reviews", (r) => r.card_id === review.card_id && r.id > review.id).length) {
       throw U.error("This species has been reviewed again since, so this rating can't change.");
     }
-    const after = Sch.fsrs.review(review.card_before, rating, review.reviewed_at);
+    const after = Sch.schedule(review.card_before, rating, review.reviewed_at);
     await Sch.saveState(review.card_id, after);
     await S.update("reviews", review.id, { rating });
     return { rating, due: after.due, state: after.state, previous_state: review.card_before.state };

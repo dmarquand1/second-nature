@@ -78,9 +78,10 @@ function QuizView(deckId) {
     let q0;
     try { q0 = await (promise || nextFromQueue()); } catch (e) {
       if (!alive) return;
-      if (/no species yet/i.test(e.message) && alive) {
-        // The deck is still being built in the background: wait for its first species.
-        quiz.innerHTML = `<p class="loading">Finding the first species for this deck on iNaturalist…</p>`;
+      if (/no species yet|still finding its species/i.test(e.message) && alive) {
+        // The deck is still being built in the background: wait for its first few species.
+        const n = (e.message.match(/\((\d+) so far\)/) || [])[1];
+        quiz.innerHTML = `<p class="loading">Finding the species for this deck on iNaturalist${n ? ` (${n} so far)` : ""}…</p>`;
         setTimeout(() => alive && show(loadQuestion()), 1000);
         return;
       }

@@ -23,6 +23,7 @@ IQ.config = {
   CACHE_MAX_ENTRIES: 1500,           // and only the newest this many are kept
   QUESTIONS_KEPT_DAYS: 2,            // prepared questions older than this are deleted (answers are kept)
   DEFAULT_NUM_CHOICES: 5,
+  MIN_SPECIES_TO_STUDY: 4,        // while a deck is still finding species, wait until it has this many
   MAX_PHOTOS_PER_QUESTION: 4,
   OBSERVATIONS_PER_TAXON: 12,       // observations kept per species (50 in the local app; smaller here to save space)
   PHOTOS_KEPT_PER_OBSERVATION: 4,   // photos kept per observation (a question shows at most 4)

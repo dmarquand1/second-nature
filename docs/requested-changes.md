@@ -99,6 +99,16 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 26. Starter deck stuck on lions on an Android phone
+*Noted 2026-12-01.* Status: **Fixed (0.5.4)**.
+
+A tester's starter deck had only the lion ("Finding species was interrupted... 2 of
+12 names"), so it kept showing lions, with "next review in 2259 days". Interrupted
+builds now carry on, decks still finding species wait for at least 4 before
+studying, and practice answers no longer stretch the interval. Also checked for
+similar bugs (dropped connections while finding species, starter deck marked as
+made too early, re-running the publish workflow).
+
 ### 25. Starter deck: no wait for the first photo, shorter tour
 *Noted 2026-12-01.* Status: **Done (0.5.1)**.
 
@@ -211,6 +221,7 @@ delete saved progress. Show the result in Settings.
 
 | Change | Version |
 |---|---|
+| Interrupted builds carry on, wait for 4 species, practice no longer stretches intervals | 0.5.4 |
 | Starter deck is now big cats of the world | 0.5.3 |
 | Tour photo step back (no zoom tip), Windows timing test fix | 0.5.2 |
 | Starter deck first photo prepared in the background, zoom step removed from the tour, New deck tour after tapping New deck, tour out of the way on phones | 0.5.1 |

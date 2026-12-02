@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.5.4 (2026-12-01) - phones closing the tab, tiny decks, practice
+
+A tester on Android got a starter deck with only the lion in it, so it kept showing lions, and
+"next review in 2259 days". Three causes, all fixed, plus similar ones found while checking:
+
+- **Deck builds carry on.** Phones often close a tab in the background; the starter deck's build stopped after
+  2 of 12 names and only said "You can add the rest from Edit". Now, next time the site (or local app) opens,
+  each deck's unfinished build carries on from where it got to (builds from more than a week ago are left alone).
+- **No studying a deck that's still finding its species with fewer than 4 in.** The quiz says "Finding the
+  species for this deck (N so far)" and starts as soon as there are a few. A deck that's finished building is
+  never held back, even if it's small.
+- **Practice no longer pushes species years away.** Answering a species right before it's due (e.g. "Keep
+  practising" on a tiny deck) used to count as a review each time, and same-day reviews multiply the interval:
+  six Easys in a row gave over 2000 days. Now a right answer to a species that isn't due is just practice and
+  leaves its schedule alone (wrong answers still count). On the website, intervals already inflated this way are
+  put right once, by re-running each species' answers with the new rule.
+- Similar fixes: a dropped connection while finding species (a phone waking up) is retried twice before a name
+  is reported as not found; the starter deck is only marked as made once it really has been (a tab closed at
+  the wrong moment could mean a new player never got one).
+- Website publishing: re-running a failed "Publish website" run now works (each attempt's package gets its own
+  name), and `actions/checkout` is updated to v5.
+- Tests: `tests/test_tiny_decks.py` (5 tests) and two more browser tests (interrupted build carries on, inflated
+  intervals put right).
+
 ## 0.5.3 (2026-12-01) - a more exciting starter deck
 
 - The starter deck is now **"Starter: big cats of the world"**: lion, tiger, leopard, jaguar, snow leopard,

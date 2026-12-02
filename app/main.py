@@ -10,12 +10,13 @@ from . import config, decks, images, jobs, quiz, stats, warmup
 from .db import init_db
 from .inat_client import InatError, get_client
 
-__version__ = "0.5.3"
+__version__ = "0.5.4"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    decks.resume_interrupted_builds()   # carry on finding species for decks interrupted last time
     images.trim_cache()
     yield
 

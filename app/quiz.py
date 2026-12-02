@@ -9,8 +9,8 @@ from .db import get_conn
 from .distractors import pick_distractors
 from .inat_client import get_client
 from .fsrs import CardState
-from .scheduler import (apply_rating, fsrs, pick_next_card, queue_counts, rating_from_answer,
-                        restore_state, save_state, state_json, to_state)
+from .scheduler import (apply_rating, pick_next_card, queue_counts, rating_from_answer,
+                        restore_state, save_state, schedule, state_json, to_state)
 from .images import local_url
 from .taxa import get_taxon, public
 
@@ -187,8 +187,15 @@ def next_question(deck_id: int, rng: random.Random | None = None, practice: bool
         deck = conn.execute("SELECT * FROM decks WHERE id = ?", (deck_id,)).fetchone()
         if not deck:
             raise QuizError("Deck not found.")
-        if not conn.execute("SELECT 1 FROM cards WHERE deck_id = ?", (deck_id,)).fetchone():
+        have = conn.execute("SELECT COUNT(*) FROM cards WHERE deck_id = ?", (deck_id,)).fetchone()[0]
+        if not have:
             raise QuizError("This deck has no species yet.")
+        # Don't start on a deck that's still finding its species with only one or two in
+        # (you'd see the same species over and over): wait for a few more.
+        building = conn.execute("SELECT 1 FROM jobs WHERE deck_id = ? AND kind = 'build' AND status IN ('queued', 'running')",
+                                (deck_id,)).fetchone()
+        if have < config.MIN_SPECIES_TO_STUDY and building:
+            raise QuizError(f"This deck is still finding its species ({have} so far).")
         card = pick_next_card(conn, deck_id, rng, practice=practice)
         counts = queue_counts(conn, deck_id)
     # A species with no research-grade photos we can use is taken out of the deck
@@ -308,7 +315,7 @@ def rating_previews(before_json: str, reviewed_at: float) -> dict:
         return {}
     before = CardState(**json.loads(before_json))
     return {
-        str(r): _fmt_seconds(fsrs.review(before, r, reviewed_at).due - reviewed_at)
+        str(r): _fmt_seconds(schedule(before, r, reviewed_at).due - reviewed_at)
         for r in (1, 2, 3, 4)
     }
 
@@ -332,7 +339,7 @@ def rate_question(question_id: int, rating: int) -> dict:
             raise QuizError("This species has been reviewed again since, so this rating can't change.")
         restored = restore_state(conn, review["card_id"], review["card_before"])
         card = dict(conn.execute("SELECT * FROM cards WHERE id = ?", (review["card_id"],)).fetchone())
-        after = fsrs.review(to_state(card), rating, review["reviewed_at"])
+        after = schedule(to_state(card), rating, review["reviewed_at"])
         save_state(conn, card["id"], after)
         conn.execute("UPDATE reviews SET rating = ?, card_after = ? WHERE id = ?",
                      (rating, state_json(after), review["id"]))

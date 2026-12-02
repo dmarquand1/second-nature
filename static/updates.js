@@ -5,6 +5,13 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.5.4", date: "1 December 2026", items: [
+      "If your phone closes the page while a deck is still finding its species, it now carries on next time you open Second Nature.",
+      "A new deck waits until it has a few species before you start, so you don't see the same one over and over.",
+      "Fixed: practising a species again and again could push its next review years away. Practice now leaves the schedule alone, and any species affected have been put right.",
+    ],
+  },
+  {
     version: "0.5.3", date: "1 December 2026", items: [
       "New players' starter deck is now <b>big cats of the world</b>: can you tell a leopard from a jaguar?",
     ],

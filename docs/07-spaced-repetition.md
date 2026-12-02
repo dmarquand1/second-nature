@@ -49,8 +49,14 @@ e.g. *Again 1 min · Hard 5 min · Good 3 days · Easy 16 days* for a new card.
 2. **New species**, up to the deck's *new species per day* (default 20,
    change it under **Settings** on the deck page). A "day" starts at 4 am.
 3. Learning cards due within the next 20 minutes.
-4. Then **All done for now**. You can **Keep practising**: extra reviews
-   still update FSRS, but because the card wasn't due yet they count for little.
+4. Then **All done for now**. You can **Keep practising**. A right answer to a
+   species that isn't due yet is just practice and doesn't change when it comes
+   back. (Before 0.5.4 it counted as a review, and FSRS multiplies the interval
+   for each review on the same day, so a few Easys in a row on a tiny deck could
+   push a species years away.) A wrong answer still counts, so it comes back soon.
+
+While a deck is still finding its species, studying waits until it has at least
+4 (`MIN_SPECIES_TO_STUDY`), so you don't see the same one over and over.
 
 The same species never appears twice in a row when there's another option.
 

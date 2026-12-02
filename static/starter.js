@@ -27,15 +27,16 @@ const Starter = (() => {
     "Leopardus pardalis",         // Ocelot
   ];
 
-  let first = null;   // { deckId, promise } for the first question, prepared ahead
+  let first = null;       // { deckId, promise } for the first question, prepared ahead
+  let creating = false;   // making it right now (so it's only made once)
 
   function made() { try { return localStorage.getItem(KEY) === "1"; } catch { return true; } }
   function markMade() { try { localStorage.setItem(KEY, "1"); } catch {} }
 
   // Make the starter deck if this is a first visit (no decks, never made one, tour not seen).
   async function maybeCreate(decks) {
-    if (decks.length || made() || (typeof Tutorial !== "undefined" && Tutorial.seen())) return null;
-    markMade();
+    if (creating || decks.length || made() || (typeof Tutorial !== "undefined" && Tutorial.seen())) return null;
+    creating = true;
     const deck = await api.post("/api/decks", {
       name: NAME, source_type: "list",
       species: window.SN_STARTER_SPECIES || SPECIES,     // tests swap in species their fake iNaturalist knows
@@ -43,17 +44,18 @@ const Starter = (() => {
       num_choices: 4, new_per_day: 12, answer_source: "deck", new_order: "added",
       quick: true,                                         // a small deck: build it at normal speed
     });
+    markMade();                                            // only once it's really made
     if (deck && deck.id) prepareFirst(deck.id);
     return deck;
   }
 
-  // Wait (up to a minute) for the first species to be in, then prepare the first question
+  // Wait (up to a minute) for the first few species to be in, then prepare the first question
   // and start downloading its photos.
   async function prepareFirst(deckId) {
     for (let i = 0; i < 120; i++) {
       let d = null;
       try { d = await api.get(`/api/decks/${deckId}`); } catch { return; }
-      if (d && d.num_cards > 0) {
+      if (d && (d.num_cards >= 4 || (d.num_cards > 0 && !d.building))) {
         const promise = api.get(`/api/decks/${deckId}/next`);
         promise.then((q) => (q.photos || []).slice(0, 1).forEach((p) => { const im = new Image(); im.src = p.url; }), () => {});
         first = { deckId, promise };

@@ -64,10 +64,12 @@ IQ.decks = (() => {
     const source = params.source_type || "list";
     const room = cfg.MAX_DECK_SPECIES - cardCount(deckId);
     const result = { added: 0, not_found: [], guessed: [], not_species: [] };
-    const add = async (taxa) => {
+    const add = async (taxa, upTo) => {
       const species = taxa.filter((t) => t.rank === "species");
       result.not_species.push(...taxa.filter((t) => t.rank !== "species").map((t) => `${t.name} (${t.rank})`));
       if (S.get("decks", deckId)) result.added += await addTaxa(deckId, species);
+      // Remember how far we got, so an interrupted build can carry on from here (see jobs.js).
+      if (upTo != null && S.get("jobs", jobId)) await S.update("jobs", jobId, { resume_from: upTo });
     };
 
     if (source === "list") {
@@ -81,16 +83,23 @@ IQ.decks = (() => {
         const found = await IQ.inat.taxaByIds(ids.map(Number), o);
         const foundIds = new Set(found.map((t) => String(t.id)));
         result.not_found.push(...ids.filter((i) => !foundIds.has(i)));
-        await add(found);
         done += ids.length;
+        await add(found, done);
         progress(done, total, null, true);
       }
       let batch = [];
       for (const name of words) {
         if (!S.get("decks", deckId)) break;       // deck deleted while building
         let taxon = null, exact = true;
-        try { [taxon, exact] = await resolveName(name, o); }
-        catch (e) { result.not_found.push(`${name} (error: ${e.message})`); taxon = undefined; }
+        // A dropped connection (e.g. a phone waking up) or "too many requests" is worth
+        // another go (the requests wait for the back-off) before giving up on a name.
+        for (let attempt = 1; ; attempt++) {
+          try { [taxon, exact] = await resolveName(name, o); break; }
+          catch (e) {
+            if (e.status === 502 && attempt < 3 && S.get("decks", deckId)) continue;
+            result.not_found.push(`${name} (error: ${e.message})`); taxon = undefined; break;
+          }
+        }
         if (taxon === null) result.not_found.push(name);
         else if (taxon) {
           if (!exact) result.guessed.push({ input: name, name: taxon.name, common_name: taxon.preferred_common_name ?? null });
@@ -98,10 +107,10 @@ IQ.decks = (() => {
         }
         done++;
         // The very first species goes in at once (so studying can start), then in tens.
-        if (batch.length >= (result.added === 0 ? 1 : 10)) { await add(batch); batch = []; }
+        if (batch.length >= (result.added === 0 ? 1 : 10)) { await add(batch, done); batch = []; }
         progress(done, total, `Looked up ${done} of ${total} names`);
       }
-      await add(batch);
+      await add(batch, done);
       progress(total, total, null, true);
     } else {
       const limit = Math.max(2, Math.min(Number(params.limit) || 30, room));

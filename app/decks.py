@@ -131,11 +131,16 @@ def _build_job(job_id: int, deck_id: int, params: dict, progress) -> dict:
             progress(done, total, force=True)
         batch = []
         for name in words:
-            try:
-                taxon, exact = resolve_name(name)
-            except InatError as exc:
-                result["not_found"].append(f"{name} (error: {exc})")
-                taxon, exact = None, True
+            # A dropped connection or "too many requests" is worth another go before giving up.
+            for attempt in (1, 2, 3):
+                try:
+                    taxon, exact = resolve_name(name)
+                    break
+                except InatError as exc:
+                    if attempt < 3:
+                        continue
+                    result["not_found"].append(f"{name} (error: {exc})")
+                    taxon, exact = None, True
             if taxon is None:
                 result["not_found"].append(name)
             else:
@@ -344,3 +349,19 @@ def get_deck(deck_id: int) -> dict | None:
         ]
     d["jobs"] = jobs.deck_jobs(deck_id)
     return d
+
+
+def resume_interrupted_builds() -> int:
+    """When the app starts: carry on each deck's latest build if it was stopped part way
+    (the app was closed while finding species). Species already in the deck are skipped.
+    Builds from more than a week ago are left alone. Returns how many were restarted."""
+    restarted = 0
+    with get_conn() as conn:
+        rows = conn.execute(
+            """SELECT j.* FROM jobs j JOIN decks d ON d.id = j.deck_id
+               WHERE j.kind = 'build' AND j.id = (SELECT MAX(id) FROM jobs WHERE kind = 'build' AND deck_id = j.deck_id)
+                 AND j.status = 'interrupted' AND j.created_at > ?""", (time.time() - 7 * 86400,)).fetchall()
+    for r in rows:
+        jobs.submit("build", r["deck_id"], json.loads(r["params"] or "{}"))
+        restarted += 1
+    return restarted

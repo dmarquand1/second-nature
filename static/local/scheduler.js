@@ -33,10 +33,41 @@ IQ.scheduler = (() => {
     for (const k of STATE_FIELDS) fields[k] = s[k];
     await S.update("cards", cardId, fields);
   }
+  // FSRS for one answer, except that a right answer to a species that isn't due yet
+  // (practice) leaves its schedule alone. Otherwise answering the same species again and
+  // again on one day (e.g. "Keep practising" with a tiny deck) multiplies its interval
+  // each time: six Easys in a row gave over 2000 days. Wrong answers always count.
+  function schedule(before, rating, now) {
+    if (before.state === F.REVIEW && before.due != null && before.due > now && rating !== F.AGAIN) return { ...before };
+    return fsrs.review(before, rating, now);
+  }
+  // Once (v0.5.4): re-run every species' answers with the rule above, to undo intervals
+  // that practice had pushed years away. Species without early practice come out the same.
+  async function replayOnce() {
+    const KEY = "sn.replayed054";
+    try { if (localStorage.getItem(KEY) === "1") return 0; } catch { return 0; }
+    const byCard = new Map();
+    for (const r of S.all("reviews")) {
+      if (!byCard.has(r.card_id)) byCard.set(r.card_id, []);
+      byCard.get(r.card_id).push(r);
+    }
+    let fixed = 0;
+    for (const [cardId, revs] of byCard) {
+      const card = S.get("cards", cardId);
+      if (!card || revs.some((r) => !r.rating || !r.reviewed_at)) continue;
+      revs.sort((a, b) => (a.reviewed_at - b.reviewed_at) || (a.id - b.id));
+      let st = F.newCard();
+      for (const r of revs) st = schedule(st, r.rating, r.reviewed_at);
+      if (card.due != null && st.due != null && st.due < card.due - 60) { await saveState(cardId, st); fixed++; }
+    }
+    try { localStorage.setItem(KEY, "1"); } catch {}
+    return fixed;
+  }
+
   async function applyRating(card, rating, now) {
     now = now ?? U.now();
     const before = toState(card);
-    const after = fsrs.review(before, rating, now);
+    const after = schedule(before, rating, now);
     await saveState(card.id, after);
     return [before, after];
   }
@@ -135,6 +166,6 @@ IQ.scheduler = (() => {
     return card;
   }
 
-  return { fsrs, LEARN_AHEAD_SECONDS, ratingFromAnswer, dayStart, toState, saveState, applyRating,
+  return { fsrs, schedule, replayOnce, LEARN_AHEAD_SECONDS, ratingFromAnswer, dayStart, toState, saveState, applyRating,
            queueCounts, orderNew, pickNextCard };
 })();

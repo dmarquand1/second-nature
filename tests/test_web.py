@@ -174,6 +174,60 @@ def test_tour_bubble_stays_out_of_the_way_on_a_phone(page):
     assert b["y"] >= 0 and b["y"] + b["height"] <= nav["y"] + 1, "bubble on screen, above the menu"
 
 
+def test_interrupted_deck_build_carries_on(page):
+    """A phone closed the tab while the deck was being built: next time, it carries on."""
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    page.goto(page.base + "/play/#/")
+    page.wait_for_selector("#app")
+    page.evaluate("""async () => {
+      const S = IQ.store;
+      await api.get('/api/decks');                                   // start the website's backend
+      const d = await S.insert('decks', { name: 'Thrushes', source_type: 'list', source_params: {}, num_choices: 4,
+                                          new_per_day: 20, created_at: IQ.util.now() });
+      const t = { id: 12716, name: 'Turdus merula', rank: 'species' };
+      await IQ.taxa.upsert(t);
+      await S.insert('cards', { deck_id: d.id, taxon_id: 12716, added_at: IQ.util.now(), ...IQ.fsrs.newCard() });
+      await S.insert('jobs', { kind: 'build', deck_id: d.id, status: 'running', resume_from: 1,
+        params: { source_type: 'list', species: ['Turdus merula', 'Song Thrush', 'Redwing'] },
+        done: 1, total: 3, created_at: IQ.util.now() });
+    }""")
+    page.reload()                                             # like opening the site again
+    page.wait_for_selector(".deck")
+    page.wait_for_function("IQ.store.where('cards', () => true).length === 3", timeout=15000)
+    jobs = page.evaluate("IQ.store.all('jobs').filter(j => j.kind === 'build').map(j => [j.status, j.params.species.length])")
+    assert jobs[-1] == ["done", 2]                            # only the names it hadn't got to
+
+
+def test_intervals_inflated_by_practice_are_put_right(page):
+    """Before 0.5.4, answering one species Easy again and again (tiny deck, practice) pushed it
+    years away. Opening the site again re-runs its answers with the new rule."""
+    page.goto(page.base + "/play/#/")
+    page.wait_for_selector("#app")
+    days = page.evaluate("""async () => {
+      const S = IQ.store, F = IQ.fsrs, f = F.make();
+      await api.get('/api/decks');
+      const d = await S.insert('decks', { name: 'Lions', source_type: 'list', source_params: {}, num_choices: 4,
+                                          new_per_day: 20, created_at: IQ.util.now() });
+      let st = F.newCard(), t = IQ.util.now() - 3600;
+      const c = await S.insert('cards', { deck_id: d.id, taxon_id: 41964, added_at: t, ...st });
+      for (let i = 0; i < 6; i++, t += 120) {               // the old way: every Easy counted
+        await S.insert('reviews', { deck_id: d.id, card_id: c.id, question_id: 1000 + i, correct: 1, rating: 4,
+                                    reviewed_at: t, card_before: { state: st.state } });
+        st = f.review(st, 4, t);
+      }
+      await S.update('cards', c.id, st);
+      localStorage.removeItem('sn.replayed054');
+      return (st.due - IQ.util.now()) / 86400;
+    }""")
+    assert days > 1000
+    page.reload()
+    page.wait_for_selector("#app")
+    page.wait_for_function("IQ.ready && IQ.store.all('cards').length === 1")
+    page.evaluate("IQ.ready")
+    after = page.evaluate("(IQ.store.all('cards')[0].due - IQ.util.now()) / 86400")
+    assert after < 20                                         # back to what one Easy gives
+
+
 def test_new_deck_tour(page):
     """The first visit to New deck walks through the form; it can be skipped."""
     page.route("https://api.inaturalist.org/**", _fake_inat)

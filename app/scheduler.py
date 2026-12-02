@@ -7,7 +7,8 @@ Queue order, like Anki:
      deck asks for (see order_new),
   3. learning cards that will be due within 20 minutes ("learn ahead"),
   4. nothing: you're done for now. Practice mode keeps going with the
-     cards that are due soonest (FSRS handles early reviews correctly).
+     cards that are due soonest. A right answer to a species that isn't due yet
+     is practice: it doesn't change when the species comes back (see schedule).
 """
 import datetime as dt
 import json
@@ -15,12 +16,23 @@ import random
 import time
 
 from . import config
-from .fsrs import AGAIN, EASY, FSRS, GOOD, HARD, LEARNING, NEW, RELEARNING, CardState
+from .fsrs import AGAIN, EASY, FSRS, GOOD, HARD, LEARNING, NEW, RELEARNING, REVIEW, CardState
 
 RATING_AGAIN, RATING_HARD, RATING_GOOD, RATING_EASY = AGAIN, HARD, GOOD, EASY
 LEARN_AHEAD_SECONDS = 20 * 60
 
 fsrs = FSRS(desired_retention=config.DESIRED_RETENTION)
+
+
+def schedule(before: CardState, rating: int, now: float) -> CardState:
+    """FSRS for one answer, except that a right answer to a species that isn't due
+    yet (practice) leaves its schedule alone. Otherwise answering the same species
+    again and again on one day (e.g. "Keep practising" with a tiny deck) multiplies
+    its interval each time: six Easys in a row gave over 2000 days. Wrong answers
+    always count."""
+    if before.state == REVIEW and before.due is not None and before.due > now and rating != AGAIN:
+        return CardState(**vars(before))
+    return fsrs.review(before, rating, now)
 
 
 def rating_from_answer(correct: bool, response_ms: int | None = None) -> int:
@@ -70,7 +82,7 @@ def apply_rating(conn, card: dict, rating: int, now: float | None = None) -> tup
     """Run FSRS for one answer and save it. Returns (state_before, state_after) as JSON."""
     now = now or time.time()
     before = to_state(card)
-    after = fsrs.review(before, rating, now)
+    after = schedule(before, rating, now)
     save_state(conn, card["id"], after)
     return state_json(before), state_json(after)
 
