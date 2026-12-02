@@ -55,6 +55,12 @@ IQ.warmup = (() => {
                                        deck.num_choices - 1, o);
           if (i <= cfg.WARMUP_IMAGES_FOR_NEXT) {
             preload(Q.usablePhotos(obs).slice(0, cfg.MAX_PHOTOS_PER_QUESTION).map((p) => Q.photoUrl(p.url, "medium")));
+            // A new species gets a "meet" card first: get its photos and lookalikes ready too
+            // (the lookalikes list is the cached "similar species" the wrong answers used).
+            if (card.state === 0 && deck.introduce_new !== false) {
+              const intro = await Q.buildIntro(card, deck, obs, o).catch(() => null);
+              if (intro) preload([...intro.photos.map((p) => p.url), ...intro.lookalikes.map((l) => l.photo_url)]);
+            }
           }
         }
       } catch (e) {

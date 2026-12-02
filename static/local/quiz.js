@@ -128,6 +128,47 @@ IQ.quiz = (() => {
     return c.length ? minObs(c, photoChoice) : null;
   }
 
+  // "Meet a new species" card, shown before its first question: a few photos (from other
+  // observations than the question's), a short description, a link to iNaturalist, and
+  // the species it's most often confused with (iNaturalist's "similar species", which
+  // comes from real misidentifications), each with a photo. Everything comes from what
+  // the question needed anyway or is cached, so it's ready as fast as the question.
+  // Nothing here may stop the question: any part that fails is just left out.
+  async function buildIntro(card, deck, quizObs, o = {}) {
+    const t = S.get("taxa", card.taxon_id) || {};
+    const intro = {
+      taxon: { id: card.taxon_id, name: t.name, common_name: t.common_name ?? null,
+               url: `https://www.inaturalist.org/taxa/${card.taxon_id}`,
+               wikipedia_url: t.wikipedia_url ?? null, summary: t.summary ?? null },
+      photos: [], lookalikes: [],
+    };
+    try {
+      const pool = (await observationPool(card.taxon_id, deck.place_id, o)).filter((r) => r.id !== quizObs.id && !r.dead);
+      pool.sort((a, b) => (b.faves || 0) - (a.faves || 0) || a.id - b.id);
+      for (const r of pool) {
+        const p = usablePhotos(r)[0];
+        if (p) intro.photos.push({ ...photoSizes(p.url), attribution: p.attribution, ...licenceInfo(p.license) });
+        if (intro.photos.length >= cfg.INTRO_PHOTOS) break;
+      }
+    } catch (e) { if (e.status !== 502) console.warn(e); }
+    try {
+      const similar = await IQ.inat.similarSpecies(card.taxon_id, deck.place_id, o);
+      for (const r of similar) {
+        if (!r.taxon || r.taxon.id === card.taxon_id) continue;
+        // Photo and credit straight from the answer (saved species may predate credits).
+        const dp = r.taxon.default_photo || {};
+        const photo = dp.medium_url || dp.square_url || dp.url;
+        if (!photo || (IQ.settings.openLicenceOnly() && !isOpen(dp.license_code))) continue;   // side by side needs a photo
+        const rec = S.get("taxa", r.taxon.id) || await T.upsert(r.taxon);
+        intro.lookalikes.push({ id: rec.id, name: rec.name, common_name: rec.common_name ?? r.taxon.preferred_common_name ?? null,
+                                photo_url: photoUrl(photo, "medium"), attribution: dp.attribution ?? null,
+                                ...licenceInfo(dp.license_code), url: `https://www.inaturalist.org/taxa/${rec.id}` });
+        if (intro.lookalikes.length >= cfg.INTRO_LOOKALIKES) break;
+      }
+    } catch (e) { if (e.status !== 502) console.warn(e); }
+    return intro;
+  }
+
   async function nextQuestion(deckId, { practice = false } = {}) {
     const deck = S.get("decks", deckId);
     if (!deck) throw U.error("Deck not found.", 404);
@@ -171,6 +212,7 @@ IQ.quiz = (() => {
       location: { lat: obs.latitude, lng: obs.longitude, obscured: !!obs.obscured, accuracy_m: obs.positional_accuracy,
                   place_guess: obs.place_guess },
       observed_on: obs.observed_on, choices, is_new: card.state === F.NEW, counts,
+      intro: card.state === F.NEW && deck.introduce_new !== false ? await buildIntro(card, deck, obs) : null,
     };
   }
 
@@ -236,5 +278,5 @@ IQ.quiz = (() => {
   }
 
   return { isDead, obsKey, minObs, licenceInfo, photoUrl, photoSizes, usablePhotos, storeObservations, observationPool, fillPoolsBatched,
-           nextObservation, nextQuestion, answer, rate, ratingPreviews, fmtSeconds };
+           nextObservation, nextQuestion, buildIntro, answer, rate, ratingPreviews, fmtSeconds };
 })();

@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.6.0", date: "2 December 2026", items: [
+      "<b>Meet new species first</b>: before you're quizzed on a species you haven't seen, you meet it: photos, a short description, a link to iNaturalist, and the species it's most often confused with, side by side. Turn it off under <b>Edit</b> on any deck.",
+    ],
+  },
+  {
     version: "0.5.5", date: "2 December 2026", items: [
       "A simpler <b>New deck</b> page: the extra settings are tucked under <b>More options</b>.",
       "New decks have <b>4 choices</b> per question by default (change it under More options or Edit).",

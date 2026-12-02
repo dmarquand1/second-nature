@@ -18,7 +18,7 @@ import pytest
 pytest.importorskip("playwright.sync_api")
 
 from tests.conftest import FakeClient  # noqa: E402
-from tests.test_ui import PNG, fresh_player, page, server  # noqa: E402,F401  (fixtures)
+from tests.test_ui import PNG, fresh_player, page, quiz_ready, server  # noqa: E402,F401  (fixtures)
 
 
 def test_browser_unit_tests(page):
@@ -70,7 +70,7 @@ def test_website_end_to_end(page):
     page.click("button[type=submit]")
     page.wait_for_url("**/#/deck/*")
     page.goto(page.base + "/play/#/quiz/1")
-    page.wait_for_selector(".choice", timeout=20000)
+    quiz_ready(page, ".choice")
     img = page.get_attribute("#main-img", "src")
     assert img.startswith("https://inaturalist-open-data.s3.amazonaws.com/"), img
     assert all("photo_license=" in c for c in calls if "/observations?" in c)
@@ -108,6 +108,9 @@ def test_starter_deck_and_guided_tour(page):
     page.wait_for_function("IQ.store.all('questions').length >= 1", timeout=20000)
     first = page.evaluate("IQ.store.all('questions')[0].id")
     page.click(".deck .btn.primary")                         # the tour waits for the player to do it
+    _bubble(page, "Meet a new species")                      # it meets the species first
+    assert page.locator(".intro-card").count() == 1
+    page.click("#intro-go")
     page.wait_for_selector(".choice", timeout=20000)
     _bubble(page, "A real wildlife photo")
     page.click(".guide-bubble [data-next]")
@@ -228,6 +231,30 @@ def test_intervals_inflated_by_practice_are_put_right(page):
     assert after < 20                                         # back to what one Easy gives
 
 
+def test_meet_a_new_species_first(page):
+    """A new species is shown (photos, description, lookalikes side by side) before its first question."""
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    page.route("https://inaturalist-open-data.s3.amazonaws.com/**",
+               lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
+    page.goto(page.base + "/play/#/new")
+    page.fill("input[name=name]", "Thrushes")
+    page.fill("textarea[name=species]", "Turdus merula\nSong Thrush\nRedwing\nFieldfare")
+    page.click("button[type=submit]")
+    page.wait_for_url("**/#/deck/*")
+    page.goto(page.base + "/play/#/quiz/1")
+    page.wait_for_selector(".intro-card", timeout=20000)
+    card = page.inner_text(".intro-card")
+    assert "New species" in card and "is a bird" in card and "Often confused with" in card
+    assert page.locator(".intro-photos img").count() >= 1
+    assert page.locator(".lookalikes figure").count() >= 2                 # this one + at least one lookalike
+    assert page.get_attribute(".intro-card a[href*='inaturalist.org/taxa/']", "target") == "_blank"
+    page.keyboard.press("1")                                              # answer keys do nothing yet
+    assert page.locator(".ratings").count() == 0
+    page.keyboard.press("Enter")                                          # "Got it, quiz me"
+    page.wait_for_selector(".choice", timeout=5000)
+    assert page.locator(".intro-card").count() == 0
+
+
 def test_new_deck_tour(page):
     """The first visit to New deck walks through the form; it can be skipped."""
     page.route("https://api.inaturalist.org/**", _fake_inat)
@@ -274,7 +301,7 @@ def test_phone_layout(page):
     page.click("button[type=submit]")
     page.wait_for_url("**/#/deck/*")
     page.goto(page.base + "/play/#/quiz/1")
-    page.wait_for_selector(".choice", timeout=20000)
+    quiz_ready(page, ".choice")
     choices, mapbox = page.locator(".choices").bounding_box(), page.locator("#map").bounding_box()
     assert choices["y"] < mapbox["y"], "answers before the map"
     nav = page.locator(".topbar nav").bounding_box()

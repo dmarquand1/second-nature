@@ -22,6 +22,8 @@ const Tutorial = (() => {
   // Each step: where it applies, what to highlight, what to say, and how it moves on:
   //   next: true      - a "Next" button
   //   done: () => ... - moves on by itself once this is true (the player did the thing)
+//   doneEarly       - ...even if the step was never shown (e.g. its target never appeared)
+//   noDim           - highlight without darkening the rest of the page
   const INTRO = [
     {
       when: onDecks,
@@ -31,6 +33,16 @@ const Tutorial = (() => {
         ? "We've made you a starter deck to warm up: big cats of the world. Tap the green button to start."
         : "Start by making a deck: the species you want to learn. Tap <b>New deck</b>.",
       done: () => onQuiz() || location.hash === "#/new",
+    },
+    {
+      // Only when the first species is new to them (the deck setting is on): otherwise this
+      // step finishes straight away, before it's shown.
+      when: onQuiz,
+      target: () => document.getElementById("intro-go"),
+      title: "Meet a new species",
+      text: () => "Before you're quizzed on a species you haven't seen, you meet it: photos, a short description, and the species it's most often confused with. Have a look, then tap <b>Got it, quiz me</b>.",
+      done: () => !!document.querySelector(".main-photo"),
+      doneEarly: true, noDim: true,
     },
     {
       when: onQuiz,
@@ -54,7 +66,7 @@ const Tutorial = (() => {
       text: () => document.querySelector(".reveal.ok")
         ? "Well done! Now say how easy it was. We've picked a rating for you: tap it (or another) to carry on."
         : "Not this time, but now you know. Tap <b>Again</b> and it will come back soon.",
-      done: () => !document.querySelector(".ratings") && !!document.querySelector(".choices, .card.done"),
+      done: () => !document.querySelector(".ratings") && !!document.querySelector(".choices, .card.done, .intro-card"),
     },
     {
       when: onQuiz,
@@ -195,13 +207,14 @@ const Tutorial = (() => {
       return;
     }
     const s = STEPS[step];
-    if (s.done && shownStep === step && s.done()) return next();
+    if (s.done && (shownStep === step || s.doneEarly) && s.done()) return next();
     if (tour === "newDeck" && !onNew()) return finish();      // left the page: that's the same as skipping
     if (s.when && !s.when()) { spot.style.display = bubble.style.display = "none"; return; }
     const el = s.target();
     if (!el || !el.getClientRects().length) { spot.style.display = bubble.style.display = "none"; return; }
     if (shownStep !== step) {
       shownStep = step;
+      spot.classList.toggle("no-dim", !!s.noDim);     // e.g. so the whole "meet" card can be read
       bubble.innerHTML = `
         <p class="guide-count muted small">Step ${step + 1} of ${STEPS.length}</p>
         <h3>${typeof s.title === "function" ? s.title() : s.title}</h3><p>${s.text()}</p>

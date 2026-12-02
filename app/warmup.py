@@ -16,7 +16,7 @@ from . import config, images, jobs
 from .db import get_conn
 from .distractors import prepare_candidates
 from .inat_client import InatError
-from .quiz import _photo_url, fill_pools_batched, next_observation
+from .quiz import _photo_url, build_intro, fill_pools_batched, next_observation
 from .taxa import ensure_details, ensure_details_many, ensure_obs_counts
 
 
@@ -76,6 +76,10 @@ def warmup_deck(job_id: int, deck_id: int, params: dict, progress) -> dict:
                 if i <= config.WARMUP_IMAGES_FOR_NEXT:
                     photos = json.loads(obs["photos"])[: config.MAX_PHOTOS_PER_QUESTION]
                     images.prefetch([_photo_url(p["url"], "medium") for p in photos])
+                    # A new species gets a "meet" card first: download its photos and lookalikes too.
+                    if card["state"] == 0 and deck["introduce_new"]:
+                        intro = build_intro(card, deck, obs, raw_urls=True)
+                        images.prefetch([p["url"] for p in intro["photos"]] + [x["photo_url"] for x in intro["lookalikes"]])
         except InatError:
             failed += 1
         progress(i, total, f"Ready: {i} of {total} species")

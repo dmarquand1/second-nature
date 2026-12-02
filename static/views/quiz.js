@@ -27,7 +27,9 @@ function QuizView(deckId) {
 
   function preloadPhotos(q) {
     if (!q || q.done) return;
-    q.photos.forEach((p) => { const im = new Image(); im.src = p.url; });
+    const urls = q.photos.map((p) => p.url);
+    if (q.intro) urls.push(...q.intro.photos.map((p) => p.url), ...q.intro.lookalikes.map((l) => l.photo_url));
+    urls.forEach((u) => { const im = new Image(); im.src = u; });
   }
 
   // Keep AHEAD questions in preparation. Stop at the first "done".
@@ -93,6 +95,7 @@ function QuizView(deckId) {
     current = q0;
     showQueue(current.counts);
     if (current.done) return showDone(current.counts);
+    if (current.intro && !current.met) return showIntro(current);
 
     answered = false; result = null; photoIndex = 0;
     const q = current;
@@ -127,6 +130,45 @@ function QuizView(deckId) {
     if (narrow() && window.scrollY > 0) window.scrollTo({ top: 0, behavior: "smooth" });
     startedAt = performance.now();
     fillAhead();
+  }
+
+  // "Meet a new species": before its first question, show the species itself.
+  let meeting = false;
+  function showIntro(q) {
+    meeting = true;
+    const i = q.intro, t = i.taxon;
+    const credit = (p) => `<figcaption class="muted small">${esc(p.attribution || "")}${p.license_url
+      ? ` · <a href="${esc(p.license_url)}" target="_blank" rel="noopener">${esc(p.license_name)}</a>` : ""}</figcaption>`;
+    const me = i.photos[0];
+    document.getElementById("quiz").innerHTML = `
+      <section class="card intro-card">
+        <p><span class="pill new">New species</span></p>
+        <h2>${taxonLabel(t)}</h2>
+        ${i.photos.length ? `<div class="intro-photos">${i.photos.map((p) =>
+          `<figure><img src="${esc(p.url)}" alt="${esc(t.common_name || t.name)}" loading="eager">${credit(p)}</figure>`).join("")}</div>` : ""}
+        ${t.summary ? `<p class="intro-summary">${esc(t.summary)}${t.wikipedia_url
+          ? ` <a href="${esc(t.wikipedia_url)}" target="_blank" rel="noopener" class="small">Wikipedia</a>` : ""}</p>` : ""}
+        <p><a href="${esc(t.url)}" target="_blank" rel="noopener">See it on iNaturalist ↗</a></p>
+        ${i.lookalikes.length ? `
+          <h3>Often confused with</h3>
+          <p class="muted small">People on iNaturalist mix these up most. Compare them side by side.</p>
+          <div class="lookalikes">
+            ${me ? `<figure class="this-one"><img src="${esc(me.url)}" alt=""><figcaption><b>This one:</b> ${taxonLabel(t)}</figcaption></figure>` : ""}
+            ${i.lookalikes.map((l) => `<figure><a href="${esc(l.url)}" target="_blank" rel="noopener"><img src="${esc(l.photo_url)}" alt="${esc(l.common_name || l.name)}"></a>
+              <figcaption>${taxonLabel(l)}<br><span class="muted small">${esc(l.attribution || "")}${l.license_url
+                ? ` · <a href="${esc(l.license_url)}" target="_blank" rel="noopener">${esc(l.license_name)}</a>` : ""}</span></figcaption></figure>`).join("")}
+          </div>` : ""}
+        <div class="row intro-go-row"><button class="btn primary" id="intro-go">Got it, quiz me <kbd>Enter</kbd></button></div>
+      </section>`;
+    document.getElementById("intro-go").onclick = startAfterIntro;
+    if (narrow() && window.scrollY > 0) window.scrollTo({ top: 0, behavior: "smooth" });
+    fillAhead();
+  }
+  function startAfterIntro() {
+    if (!meeting || !current) return;
+    meeting = false;
+    current.met = true;
+    show(Promise.resolve(current));
   }
 
   // Show the medium photo straight away, then swap in the large one once it has loaded.
@@ -170,7 +212,7 @@ function QuizView(deckId) {
           <a class="btn" href="#/deck/${deckId}">Deck settings</a>
           <a class="btn" href="#/">All decks</a>
         </div>
-        <p class="muted small">Practice still updates the schedule. FSRS knows the card wasn't due yet, so early reviews only count a little.</p>
+        <p class="muted small">Practice doesn't change when species come back, unless you get one wrong.</p>
       </div>`;
     document.getElementById("practice-btn").onclick = () => { practice = true; ahead = []; show(loadQuestion()); };
   }
@@ -249,6 +291,7 @@ function QuizView(deckId) {
 
   function onKey(e) {
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (meeting) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); startAfterIntro(); } return; }
     if (current && !current.done && (e.key === "z" || e.key === "Z")) { openZoom(); return; }
     if (current && !current.done && e.key === "ArrowLeft") { setPhoto(photoIndex - 1); return; }
     if (current && !current.done && e.key === "ArrowRight") { setPhoto(photoIndex + 1); return; }

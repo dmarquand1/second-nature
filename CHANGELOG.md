@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.6.0 (2026-12-02) - meet new species first
+
+- **Meet a new species**: before a species' first question, a card shows it: up to 3 photos (not the question's
+  photo), a short description from the start of its Wikipedia article (when it has one), a link to its
+  iNaturalist page, and **Often confused with**: up to 3 species people on iNaturalist most often mix it up with,
+  side by side with it, each with a photo and credit. **Got it, quiz me** (or Enter) shows the question; on phones
+  the button stays in reach as you scroll. See [09 Decks](docs/09-decks.md#meeting-new-species).
+- Fast: the card comes with the question, which is prepared ahead as before; its photos are downloaded with the
+  question's, and the warm-up prepares the cards (and downloads their photos) for the next new species.
+- Deck setting **Meet each new species before it's quizzed** (on by default), under More options and Edit.
+  Database upgrade: migration 9 (`decks.introduce_new`, `taxa.summary`, `taxa.photo_attribution`,
+  `taxa.photo_license`).
+- The welcome tour has a step for the meet card.
+- The "Keep practising" note now says practice doesn't change when species come back (since 0.5.4).
+- New **[ideas list](docs/ideas.md)**, kept up to date as features ship. The "Open" ideas moved there from
+  requested-changes.md and the roadmap.
+- Tests: `tests/test_meet_species.py` (4 tests) and one more browser test; browser tests carry on past meet cards.
+
 ## 0.5.5 (2026-12-02) - a simpler New deck page
 
 - **More options**: the New deck page now shows just the name, where the species come from, the species (or group

@@ -1,5 +1,7 @@
 """Store and look up taxa locally (names, photos, genus/family/order ids)."""
+import html
 import json
+import re
 import time
 
 from .db import get_conn
@@ -11,13 +13,26 @@ def _photo(t: dict) -> str | None:
     return p.get("medium_url") or p.get("square_url") or p.get("url")
 
 
+def short_summary(text: str | None) -> str | None:
+    """The start of a Wikipedia summary as plain text: tags and [1]-style notes removed, cut
+    at a sentence end before about 450 characters. Same as IQ.util.shortSummary (website)."""
+    t = re.sub(r"</?(p|br|div|li)[^>]*>", " ", str(text or ""), flags=re.I)
+    t = html.unescape(re.sub(r"<[^>]*>", "", t))
+    t = re.sub(r"\s+", " ", re.sub(r"\[\d+\]", "", t)).strip()
+    if len(t) <= 450:
+        return t or None
+    cut = t[:450]
+    end = cut.rfind(". ")
+    return cut[: end + 1] if end > 150 else re.sub(r"\s+\S*$", "", cut) + "…"
+
+
 def upsert_taxon(conn, t: dict) -> None:
     """Save the basic fields of an iNat taxon object (from any endpoint)."""
     conn.execute(
         """
         INSERT INTO taxa (id, name, common_name, rank, iconic_taxon_name, ancestor_ids,
-                          photo_url, wikipedia_url, obs_count, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                          photo_url, wikipedia_url, obs_count, summary, photo_attribution, photo_license, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
             name = excluded.name,
             common_name = COALESCE(excluded.common_name, taxa.common_name),
@@ -27,13 +42,18 @@ def upsert_taxon(conn, t: dict) -> None:
             photo_url = COALESCE(excluded.photo_url, taxa.photo_url),
             wikipedia_url = COALESCE(excluded.wikipedia_url, taxa.wikipedia_url),
             obs_count = COALESCE(excluded.obs_count, taxa.obs_count),
+            summary = COALESCE(excluded.summary, taxa.summary),
+            photo_attribution = CASE WHEN excluded.photo_url IS NOT NULL THEN excluded.photo_attribution ELSE taxa.photo_attribution END,
+            photo_license = CASE WHEN excluded.photo_url IS NOT NULL THEN excluded.photo_license ELSE taxa.photo_license END,
             updated_at = excluded.updated_at
         """,
         (
             t["id"], t["name"], t.get("preferred_common_name"), t.get("rank"),
             t.get("iconic_taxon_name"),
             json.dumps(t["ancestor_ids"]) if t.get("ancestor_ids") else None,
-            _photo(t), t.get("wikipedia_url"), t.get("observations_count"), time.time(),
+            _photo(t), t.get("wikipedia_url"), t.get("observations_count"),
+            short_summary(t.get("wikipedia_summary")), (t.get("default_photo") or {}).get("attribution"),
+            (t.get("default_photo") or {}).get("license_code"), time.time(),
         ),
     )
 

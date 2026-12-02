@@ -99,6 +99,14 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 28. Meet new species first
+*Requested 2026-12-02.* Status: **Done (0.6.0)**.
+
+Before quizzing a new species, show it: a link to its iNaturalist page, and the species it's
+commonly mistaken for, side by side. There's no reliable source of "features to look for"
+for every species, so the description is the start of its Wikipedia article where there is
+one. It must be fast: prepare everything ahead.
+
 ### 27. Advanced options on the New deck page, 4 choices by default
 *Requested 2026-12-02.* Status: **Done (0.5.5)**.
 
@@ -216,17 +224,13 @@ delete saved progress. Show the result in Settings.
 
 ## Open
 
-### Ideas for more new-species orders (not built)
-*Noted 2026-11-27.*
-
-* **In season now**: species most often seen at this time of year (needs one
-  extra iNaturalist request per species for its monthly pattern).
-* **Near me**: species most seen near your location (needs location permission).
+Ideas not built yet are kept in [ideas.md](ideas.md).
 
 ## Done
 
 | Change | Version |
 |---|---|
+| Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |
 | Interrupted builds carry on, wait for 4 species, practice no longer stretches intervals | 0.5.4 |
 | Starter deck is now big cats of the world | 0.5.3 |

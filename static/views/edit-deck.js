@@ -38,6 +38,8 @@ async function EditDeckView(deckId) {
       </div>
       <label class="check"><input type="checkbox" id="e-hide-dead" ${d.hide_dead === 0 || d.hide_dead === false ? "" : "checked"}>
         Hide photos of dead organisms (observations that iNaturalist users tagged "Dead")</label>
+      <label class="check"><input type="checkbox" id="e-introduce" ${d.introduce_new === 0 || d.introduce_new === false ? "" : "checked"}>
+        Meet each new species before it's quizzed (photos, description and lookalikes)</label>
       <div>
         <label>Focus place (photos and look-alikes come from here)
           <input id="place-q" autocomplete="off" placeholder="Search a place, or leave empty for worldwide">
@@ -102,6 +104,7 @@ async function EditDeckView(deckId) {
       new_per_day: +document.getElementById("e-new").value,
       num_choices: +document.getElementById("e-choices").value,
       hide_dead: document.getElementById("e-hide-dead").checked,
+      introduce_new: document.getElementById("e-introduce").checked,
       photo_choice: document.getElementById("e-photos").value,
       answer_source: document.getElementById("e-answers").value,
       new_order: document.getElementById("e-order").value,

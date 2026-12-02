@@ -197,6 +197,13 @@ MIGRATIONS = [
     """
     ALTER TABLE decks ADD COLUMN no_photos TEXT;   -- JSON list of {id, name, common_name}
     """,
+    # 9: "meet a new species" before its first question (version 0.6.0)
+    """
+    ALTER TABLE decks ADD COLUMN introduce_new INTEGER NOT NULL DEFAULT 1;
+    ALTER TABLE taxa ADD COLUMN summary TEXT;               -- start of its Wikipedia article, plain text
+    ALTER TABLE taxa ADD COLUMN photo_attribution TEXT;     -- credit for photo_url
+    ALTER TABLE taxa ADD COLUMN photo_license TEXT;
+    """,
 ]
 
 

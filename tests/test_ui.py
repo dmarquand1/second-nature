@@ -118,17 +118,26 @@ def test_build_progress_and_not_found_report(page):
     page.wait_for_function("document.querySelectorAll('.card.sp').length === 1")
 
 
+def quiz_ready(page, sel=".choice:not([disabled])", timeout=20000):
+    """Wait for the question; if a "meet a new species" card comes first, carry on past it."""
+    page.wait_for_selector(f"{sel}, #intro-go", timeout=timeout)
+    if page.locator("#intro-go").count():
+        page.keyboard.press("Enter")
+        page.wait_for_selector(sel, timeout=timeout)
+
+
 def test_quiz_prepares_questions_ahead_and_zoom(page):
     _make_deck(page)
     page.goto(page.base + "/#/quiz/1")
-    page.wait_for_selector(".choice")
+    quiz_ready(page)
     page.wait_for_timeout(500)          # questions ahead get prepared in the background
     page.keyboard.press("1")
     page.wait_for_selector(".ratings")
     t0 = time.monotonic()
     page.keyboard.press("Enter")
-    page.wait_for_selector(".choice:not([disabled])")
-    assert time.monotonic() - t0 < 1.0   # next question was ready
+    page.wait_for_selector(".choice:not([disabled]), #intro-go")
+    assert time.monotonic() - t0 < 1.0   # next question (or its "meet" card) was ready
+    quiz_ready(page)
 
     page.keyboard.press("z")
     page.wait_for_selector(".viewer:not(.hidden)")
@@ -162,12 +171,12 @@ def test_edit_page_add_and_remove(page):
 def test_stats_page_and_shortcuts_help(page):
     _make_deck(page)
     page.goto(page.base + "/#/quiz/1")
-    page.wait_for_selector(".choice")
+    quiz_ready(page)
     for _ in range(3):
         page.keyboard.press("2")
         page.wait_for_selector(".ratings")
         page.keyboard.press("Enter")
-        page.wait_for_selector(".choice:not([disabled]), .done")
+        quiz_ready(page, ".choice:not([disabled]), .done")
     page.goto(page.base + "/#/stats")
     page.wait_for_selector(".tiles")
     assert "3" in page.inner_text(".tile >> nth=0")

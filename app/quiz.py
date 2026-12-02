@@ -12,7 +12,8 @@ from .fsrs import CardState
 from .scheduler import (apply_rating, pick_next_card, queue_counts, rating_from_answer,
                         restore_state, save_state, schedule, state_json, to_state)
 from .images import local_url
-from .taxa import get_taxon, public
+from .inat_client import InatError
+from .taxa import get_taxon, public, upsert_taxon
 
 
 class QuizError(Exception):
@@ -181,6 +182,57 @@ def next_observation(taxon_id: int, place_id: int | None, hide_dead: bool = True
     return dict(min(candidates, key=lambda r: _obs_order(r, photo_choice))) if candidates else None
 
 
+def build_intro(card, deck, quiz_obs: dict, raw_urls: bool = False) -> dict:
+    """The "meet a new species" card, shown before its first question: a few photos (from
+    other observations than the question's), a short description, a link to iNaturalist,
+    and the species it's most often confused with (iNaturalist's "similar species", from real
+    misidentifications), each with a photo. Same as buildIntro in static/local/quiz.js.
+    Nothing here may stop the question: any part that fails is just left out.
+    raw_urls gives iNaturalist's photo addresses instead of the local cache's (for warm-up)."""
+    def url(u: str) -> str:
+        return _photo_url(u, "medium") if raw_urls else local_url(_photo_url(u, "medium"))
+
+    with get_conn() as conn:
+        t = get_taxon(conn, card["taxon_id"]) or {}
+    intro = {
+        "taxon": {"id": card["taxon_id"], "name": t.get("name"), "common_name": t.get("common_name"),
+                  "url": f"https://www.inaturalist.org/taxa/{card['taxon_id']}",
+                  "wikipedia_url": t.get("wikipedia_url"), "summary": t.get("summary")},
+        "photos": [], "lookalikes": [],
+    }
+    try:
+        pool = [r for r in observation_pool(card["taxon_id"], deck["place_id"])
+                if r["id"] != quiz_obs["id"] and not r["dead"]]
+        pool.sort(key=lambda r: (-(r["faves"] or 0), r["id"]))
+        for r in pool[: config.INTRO_PHOTOS]:
+            p = json.loads(r["photos"])[0]
+            sizes = {"url": url(p["url"])} if raw_urls else photo_sizes(p["url"])
+            intro["photos"].append({**sizes, "attribution": p.get("attribution"),
+                                    **licence_info(p.get("license"))})
+    except InatError:
+        pass
+    try:
+        for r in get_client().similar_species(card["taxon_id"], place_id=deck["place_id"]):
+            st = r.get("taxon") or {}
+            if st.get("id") == card["taxon_id"]:
+                continue
+            with get_conn() as conn:
+                upsert_taxon(conn, st)
+                rec = get_taxon(conn, st["id"])
+            if not rec.get("photo_url"):
+                continue                      # side by side needs a photo
+            intro["lookalikes"].append({
+                "id": rec["id"], "name": rec["name"], "common_name": rec.get("common_name"),
+                "photo_url": url(rec["photo_url"]),
+                "attribution": rec.get("photo_attribution"), **licence_info(rec.get("photo_license")),
+                "url": f"https://www.inaturalist.org/taxa/{rec['id']}"})
+            if len(intro["lookalikes"]) >= config.INTRO_LOOKALIKES:
+                break
+    except InatError:
+        pass
+    return intro
+
+
 def next_question(deck_id: int, rng: random.Random | None = None, practice: bool = False) -> dict:
     rng = rng or random.Random()
     with get_conn() as conn:
@@ -254,6 +306,7 @@ def next_question(deck_id: int, rng: random.Random | None = None, practice: bool
         "choices": choices,
         "is_new": card["state"] == 0,
         "counts": counts,
+        "intro": build_intro(card, deck, obs) if card["state"] == 0 and deck["introduce_new"] else None,
     }
 
 

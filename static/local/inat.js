@@ -123,8 +123,10 @@ IQ.inat = (() => {
     if (!t) return t;
     const out = pick(t, ["id", "name", "preferred_common_name", "rank", "iconic_taxon_name", "ancestor_ids",
                          "wikipedia_url", "matched_term", "observations_count"]);
+    // A short description for the "meet a new species" card (the start of its Wikipedia article).
+    if (t.wikipedia_summary) out.wikipedia_summary = IQ.util.shortSummary(t.wikipedia_summary);
     if (t.ancestors) out.ancestors = t.ancestors.map((a) => ({ id: a.id, rank: a.rank }));
-    if (t.default_photo) out.default_photo = pick(t.default_photo, ["square_url", "medium_url", "url", "license_code"]);
+    if (t.default_photo) out.default_photo = pick(t.default_photo, ["square_url", "medium_url", "url", "license_code", "attribution"]);
     return out;
   }
   function slimObservation(o) {

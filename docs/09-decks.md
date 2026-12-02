@@ -49,6 +49,25 @@ Deck page > **Edit deck**:
 | Species | Filter, tick species (or "Select all shown"), **Remove selected**. Removing deletes that species' history in this deck. |
 | Delete deck | Deletes the deck and all its history. |
 
+## Meeting new species
+
+The first time a species comes up, a **meet** card shows it before the question:
+
+* up to 3 photos of it (from other observations than the question's, most-favourited first);
+* a short description: the start of its Wikipedia article, when it has one, with a link;
+* a link to its iNaturalist page;
+* **Often confused with**: up to 3 species that people on iNaturalist most often mix up with
+  it (iNaturalist's "similar species", which comes from real misidentifications), side by
+  side with a photo of this one.
+
+Then **Got it, quiz me** (or Enter) shows the question. Everything on the card comes from
+what the question needs anyway or from saved answers, and the warm-up downloads its photos
+ahead, so it appears as fast as a question. Turn it off with **Meet each new species before
+it's quizzed** (under **More options** on the New deck page, or **Edit**). It's on by default.
+
+Not every species has a Wikipedia article, and none of this says which features to look
+for; the side-by-side lookalikes are the most useful part for that.
+
 ## Hiding photos of dead organisms
 
 iNaturalist users can annotate an observation **Alive or Dead: Dead** (roadkill,

@@ -75,6 +75,8 @@ function NewDeckView() {
         </div>
         <label class="check"><input type="checkbox" name="hide_dead" checked>
           Hide photos of dead organisms (observations that iNaturalist users tagged "Dead")</label>
+        <label class="check"><input type="checkbox" name="introduce_new" checked>
+          Meet each new species before it's quizzed (photos, description and lookalikes)</label>
       </details>
 
       <button class="btn primary" type="submit">Create deck</button>
@@ -102,6 +104,7 @@ function NewDeckView() {
     if (form.new_order.value !== "random") changed.push("order: " + form.new_order.selectedOptions[0].text.toLowerCase());
     if (form.answer_source.value !== "anywhere") changed.push("wrong answers: " + form.answer_source.selectedOptions[0].text.split(" (")[0].toLowerCase());
     if (!form.hide_dead.checked) changed.push("dead organisms shown");
+    if (!form.introduce_new.checked) changed.push("no meeting new species");
     document.getElementById("options-summary").textContent =
       `· ${form.new_per_day.value || 0} new a day · ${form.num_choices.value} choices` + (changed.length ? ` · ${changed.join(" · ")}` : "");
   }
@@ -156,6 +159,7 @@ function NewDeckView() {
       num_choices: +form.num_choices.value,
       new_per_day: +form.new_per_day.value,
       hide_dead: form.hide_dead.checked,
+      introduce_new: form.introduce_new.checked,
       photo_choice: form.photo_choice.value,
       answer_source: form.answer_source.value,
       new_order: form.new_order.value,

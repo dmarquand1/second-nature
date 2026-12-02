@@ -247,6 +247,31 @@ label.btn { cursor: pointer; }
 .no-photos { margin: 10px 0; }
 .no-photos summary { cursor: pointer; }
 
+/* "Meet a new species" card, before its first question (static/views/quiz.js) */
+.intro-card { max-width: 900px; }
+.intro-card h2 { margin: 4px 0 10px; }
+.intro-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.intro-card figure { margin: 0; }
+.intro-photos img { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; background: #000; }
+.intro-summary { line-height: 1.5; }
+.lookalikes { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+.lookalikes img { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; background: #000; display: block; }
+.lookalikes .this-one img { outline: 3px solid var(--accent); outline-offset: -3px; }
+.lookalikes figcaption { margin-top: 4px; font-size: .9rem; }
+/* "Got it, quiz me" stays in reach while you scroll through the card. */
+.intro-go-row { position: sticky; bottom: 8px; padding-top: 6px; }
+.intro-go-row .btn { box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+@media (max-width: 600px) {
+  .intro-photos { grid-template-columns: 1fr 1fr; }
+  .intro-photos figure:first-child { grid-column: 1 / -1; }
+  .intro-photos img { height: 150px; }
+  .intro-photos figure:first-child img { height: 220px; }
+  .lookalikes { grid-template-columns: 1fr 1fr; }
+  .lookalikes img { height: 130px; }
+  .intro-go-row { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .intro-go-row .btn { width: 100%; }
+}
+
 /* New deck: "More options" (closed by default) */
 .more-options { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
 .more-options > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
@@ -256,6 +281,7 @@ label.btn { cursor: pointer; }
 /* Guided tour (static/tutorial.js): a highlight around the real button, and a bubble next to it */
 .guide-spot { position: fixed; z-index: 3000; border-radius: 12px; pointer-events: none; display: none;
   box-shadow: 0 0 0 4px var(--accent), 0 0 0 9999px rgba(0, 0, 0, 0.45); transition: all .2s ease; }
+.guide-spot.no-dim { box-shadow: 0 0 0 4px var(--accent); }
 .guide-bubble { position: fixed; z-index: 3001; width: min(360px, calc(100vw - 16px)); display: none;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3); }
 .guide-bubble h3 { margin: 0 0 6px; }
