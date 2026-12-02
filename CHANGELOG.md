@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.4 (2026-12-02) - a group by default
+
+- The New deck page starts on **A group (taxon)** instead of A species list, and lists it first. The tours
+  mention groups first too.
+
 ## 0.6.3 (2026-12-02) - common species first
 
 - **Leave out rare visitors** (0.6.2) is gone. Tried on UK birds, it couldn't tell vagrants from scarce natives

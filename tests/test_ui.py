@@ -108,6 +108,7 @@ def no_meet_cards(page):
 def _make_deck(page, names="Turdus merula\nSong Thrush\nRedwing\nNotabird"):
     page.goto(page.base + "/#/new")
     page.fill("input[name=name]", "Thrushes")
+    page.check("input[name=source_type][value=list]")
     page.fill("textarea[name=species]", names)
     no_meet_cards(page)
     page.click("button[type=submit]")

@@ -8,8 +8,8 @@ function NewDeckView() {
 
       <fieldset class="tabs">
         <legend>Build it from</legend>
-        <label><input type="radio" name="source_type" value="list" checked> A species list</label>
-        <label><input type="radio" name="source_type" value="taxon"> A group (taxon)</label>
+        <label><input type="radio" name="source_type" value="taxon" checked> A group (taxon)</label>
+        <label><input type="radio" name="source_type" value="list"> A species list</label>
         <label><input type="radio" name="source_type" value="place"> Common species in a place</label>
       </fieldset>
 

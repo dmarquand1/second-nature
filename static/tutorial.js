@@ -88,7 +88,7 @@ const Tutorial = (() => {
     {
       target: () => navLink("#/new"),
       title: "Make your own decks",
-      text: () => "When you're ready, make a deck of your own: paste a list of species, pick a group (like thrushes or fungi), or choose a place. Tap <b>New deck</b> to try it now, or carry on studying. Enjoy!",
+      text: () => "When you're ready, make a deck of your own: pick a group (like thrushes or fungi), paste a list of species, or choose a place. Tap <b>New deck</b> to try it now, or carry on studying. Enjoy!",
       next: true, last: true,
     },
   ];
@@ -108,7 +108,7 @@ const Tutorial = (() => {
       when: onNew,
       target: () => document.querySelector("#deck-form fieldset.tabs"),
       title: "Where do the species come from?",
-      text: () => "<b>A species list</b>: type or paste the names you want. <b>A group</b>: the most-seen species in, say, thrushes or fungi. <b>A place</b>: the common species where you live or are going.",
+      text: () => "<b>A group</b>: the most-seen species in, say, thrushes or fungi. <b>A species list</b>: type or paste the names you want. <b>A place</b>: the common species where you live or are going.",
       next: true,
     },
     {

@@ -99,6 +99,9 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 37. A group by default on the New deck page
+*Requested 2026-12-02.* Status: **Done (0.6.4)**.
+
 ### 36. Still shown unusual individuals first
 *Requested 2026-12-02.* Status: **Done (0.6.3)**.
 
