@@ -159,20 +159,38 @@ def _build_job(job_id: int, deck_id: int, params: dict, progress) -> dict:
     else:
         limit = max(2, min(int(params.get("limit") or 30), room))
         progress(0, limit, "Asking iNaturalist for the most-observed species", force=True)
+        skip_introduced = params.get("skip_introduced", True)
         if params.get("lat") is not None and not params.get("place_id"):
             counts = client.species_counts(taxon_id=params.get("taxon_id"), lat=params["lat"],
                                            lng=params["lng"], radius_km=params.get("radius_km"),
-                                           per_page=min(limit, 500))
+                                           per_page=min(limit, 500), skip_introduced=skip_introduced)
         else:
             counts = client.species_counts_many(
                 limit, progress=lambda n: progress(n, limit, f"Found {n} species"),
-                taxon_id=params.get("taxon_id"), place_id=params.get("place_id"))
-        add([c["taxon"] for c in counts[:limit]])
+                taxon_id=params.get("taxon_id"), place_id=params.get("place_id"),
+                skip_introduced=skip_introduced)
+        counts = counts[:limit]
+        result["skipped_introduced"] = bool(skip_introduced)
+        if params.get("skip_rare_visitors", True) and (params.get("place_id") or params.get("lat") is not None):
+            counts, rare = drop_rare_visitors(counts)
+            result["rare_visitors"] = [c["taxon"].get("preferred_common_name") or c["taxon"]["name"] for c in rare]
+        add([c["taxon"] for c in counts])
         progress(limit, limit, force=True)
 
     # Get photos and look-alikes ready for studying.
     jobs.submit("warmup", deck_id, {}, dedupe=True)
     return result
+
+
+def drop_rare_visitors(counts: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Split species counts (most-observed first) into (kept, rare visitors).
+    A rare visitor has under RARE_VISITOR_SHARE of all the records listed, so the cut-off
+    scales with the size of the place. At least MIN_SPECIES_AFTER_FILTER are always kept."""
+    counts = sorted(counts, key=lambda c: -(c.get("count") or 0))
+    cut = sum(c.get("count") or 0 for c in counts) * config.RARE_VISITOR_SHARE
+    n = sum(1 for c in counts if (c.get("count") or 0) >= cut)
+    n = max(n, min(config.MIN_SPECIES_AFTER_FILTER, len(counts)))
+    return counts[:n], counts[n:]
 
 
 def _validate_source(source_type: str, params: dict) -> None:

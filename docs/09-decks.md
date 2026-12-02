@@ -12,6 +12,29 @@
 
 Up to **5,000 species** per deck (`MAX_DECK_SPECIES` in `app/config.py`).
 
+### Introduced species and rare visitors
+
+Group and place decks take the most-observed species, which in a big place like Europe can
+include introduced species and rare visitors (vagrants that birders flock to photograph).
+Two settings under **More options**, both on by default, leave them out. They decide which
+species go in when the deck is built, so they aren't on the Edit page (add or remove species
+there instead).
+
+* **Leave out introduced species**: iNaturalist is asked only for observations of species
+  that aren't marked *introduced* where they were seen (its place checklists record whether
+  a species is native, endemic or introduced). Species with no status recorded stay in, which
+  is why this is "leave out introduced" rather than "native only": in many places most
+  species have no status recorded yet.
+* **Leave out rare visitors** (decks with a place): vagrants are usually native *somewhere*,
+  so the first setting doesn't catch them. Instead, a species is a rare visitor if it has
+  under 0.005% of all the records the deck found there (`RARE_VISITOR_SHARE`). That scales
+  with the place: about 100 records for birds in the UK, 2 or 3 in a small nature reserve,
+  so a small place doesn't lose its species. And a deck is never cut below 10 species
+  (`MIN_SPECIES_AFTER_FILTER`). Genuinely rare residents with very few records can be
+  caught by this too; turn it off for a deck if that matters.
+
+Lists you type in are never filtered: you get exactly the species you asked for.
+
 ### Big lists take a while
 
 Each name is one request at 1 per second, so 600 names take about 10 minutes.
@@ -29,6 +52,8 @@ When it finishes, the deck page reports:
 - **not found on iNaturalist**: check the spelling
 - **matched by best guess**: no exact name match, so iNat's top result was used. Check these.
 - **skipped (not a species)**: e.g. a genus name
+- group and place decks: whether introduced species were left out, and which **rare visitors**
+  were left out
 
 If you stop the app while a list is being looked up, the job is marked
 "interrupted"; add the missing names again from **Edit deck**.

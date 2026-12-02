@@ -108,6 +108,27 @@ test("taxon deck: most-observed species in a genus", async () => {
   eq((await api2("GET", `/api/decks/${d.id}`)).num_cards, 5);
 });
 
+test("place deck: introduced species and rare visitors left out by default", async () => {
+  const d = await api2("POST", "/api/decks", { name: "UK", source_type: "place", place_id: 6857, place_name: "UK" });
+  await IQ.jobs.waitIdle();
+  eq(FakeInat.calls("/observations/species_counts")[0].params.introduced, "false");
+  const r = (await api2("GET", `/api/decks/${d.id}`)).jobs.find((j) => j.kind === "build").result;
+  ok(r.skipped_introduced); eq(r.rare_visitors, []);
+  // The rare-visitor cut-off scales with the place, and never leaves too few species.
+  const c = (...ns) => ns.map((n, i) => ({ count: n, taxon: { id: i + 1, name: `S${i + 1}` } }));
+  const [kept, rare] = IQ.decks.dropRareVisitors(c(600000, 399000, 900, 60, 30, 10, 9, 8, 7, 6, 5, 4));
+  eq(kept.length, 10); eq(rare.length, 2);
+  eq(IQ.decks.dropRareVisitors(c(30, 12, 5, 2, 1))[1], []);
+  const [k2] = IQ.decks.dropRareVisitors(c(...Array(20).fill(1), 1e9));
+  eq(k2.length, 10);
+});
+
+test("place deck: both filters can be turned off", async () => {
+  await api2("POST", "/api/decks", { name: "UK", source_type: "place", place_id: 6857, skip_introduced: false, skip_rare_visitors: false });
+  await IQ.jobs.waitIdle();
+  eq(FakeInat.calls("/observations/species_counts")[0].params.introduced ?? null, null);
+});
+
 test("deck errors are readable", async () => {
   await throws(api2("POST", "/api/decks", { name: "x", source_type: "list", species: "" }), /at least one species/);
   await throws(api2("GET", "/api/decks/999"), /Deck not found/);
@@ -282,7 +303,7 @@ test("dead organisms: hidden by default, can be shown", async () => {
   ok([...(await shown(12))].some((id) => dead.has(id)), "dead ones should come round when allowed");
 });
 
-test("photo choice: best first, mixed by default, asks iNat for favourites", async () => {
+test("photo choice: best first, any by default, asks iNat for favourites", async () => {
   const d = await listDeck(["Turdus merula"]);
   eq(d.photo_choice, "any");
   ok(FakeInat.calls("/observations").every((c) => c.params.order_by === "votes"), "asked for most-favourited first");

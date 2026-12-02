@@ -77,7 +77,8 @@ class FakeClient:
         return out
 
     def species_counts_many(self, limit, progress=None, **kw):
-        res = self.species_counts(taxon_id=kw.get("taxon_id"), place_id=kw.get("place_id"), per_page=500)
+        res = self.species_counts(taxon_id=kw.get("taxon_id"), place_id=kw.get("place_id"), per_page=500,
+                                  skip_introduced=kw.get("skip_introduced", False))
         if progress:
             progress(len(res))
         return res[:limit]
@@ -86,8 +87,8 @@ class FakeClient:
         return {"id": pid, "display_name": "United Kingdom"}
 
     def species_counts(self, *, taxon_id=None, place_id=None, lat=None, lng=None, radius_km=None,
-                       iconic_taxa=None, per_page=100):
-        self._log("species_counts", taxon_id=taxon_id, place_id=place_id, lat=lat)
+                       iconic_taxa=None, per_page=100, skip_introduced=False):
+        self._log("species_counts", taxon_id=taxon_id, place_id=place_id, lat=lat, skip_introduced=skip_introduced)
         ids = [t for t in SPECIES if taxon_id in (None, ORDER, FAMILY) or SPECIES[t][2] == taxon_id]
         return [{"count": 100 - t, "taxon": taxon_obj(t)} for t in ids][:per_page]
 

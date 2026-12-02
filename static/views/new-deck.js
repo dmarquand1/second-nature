@@ -47,7 +47,7 @@ function NewDeckView() {
 
       <details class="more-options" id="more-options">
         <summary>More options <span class="muted small" id="options-summary"></span></summary>
-        <p class="muted small">The defaults are fine to start with, and you can change all of these later under <b>Edit</b>.</p>
+        <p class="muted small">The defaults are fine to start with. You can change these later under <b>Edit</b>, except the two about which species go in.</p>
         <div class="row wrap">
           <label>New species per day
             <input type="number" name="new_per_day" value="20" min="0" max="500">
@@ -77,6 +77,10 @@ function NewDeckView() {
           Hide photos of dead organisms (observations that iNaturalist users tagged "Dead")</label>
         <label class="check"><input type="checkbox" name="introduce_new" checked>
           Meet each new species before it's quizzed (photos, description and lookalikes)</label>
+        <label class="check" data-for="taxon place"><input type="checkbox" name="skip_introduced" checked>
+          Leave out introduced species (where iNaturalist's checklists say so)</label>
+        <label class="check" data-for="taxon place"><input type="checkbox" name="skip_rare_visitors" checked>
+          Leave out rare visitors (species with very few records in the place, such as vagrants)</label>
       </details>
 
       <button class="btn primary" type="submit">Create deck</button>
@@ -94,7 +98,7 @@ function NewDeckView() {
       el.style.display = el.dataset.for.split(" ").includes(type) ? "" : "none";
     });
   }
-  form.querySelectorAll("[name=source_type]").forEach((r) => r.addEventListener("change", showFor));
+  form.querySelectorAll("[name=source_type]").forEach((r) => r.addEventListener("change", () => { showFor(); showSummary(); }));
   showFor();
 
   // "More options" is closed by default: show what you'll get next to its heading.
@@ -105,6 +109,8 @@ function NewDeckView() {
     if (form.answer_source.value !== "anywhere") changed.push("wrong answers: " + form.answer_source.selectedOptions[0].text.split(" (")[0].toLowerCase());
     if (!form.hide_dead.checked) changed.push("dead organisms shown");
     if (!form.introduce_new.checked) changed.push("no meeting new species");
+    if (form.source_type.value !== "list" && !form.skip_introduced.checked) changed.push("introduced species kept");
+    if (form.source_type.value !== "list" && !form.skip_rare_visitors.checked) changed.push("rare visitors kept");
     document.getElementById("options-summary").textContent =
       `· ${form.new_per_day.value || 0} new a day · ${form.num_choices.value} choices` + (changed.length ? ` · ${changed.join(" · ")}` : "");
   }
@@ -164,6 +170,7 @@ function NewDeckView() {
       answer_source: form.answer_source.value,
       new_order: form.new_order.value,
     };
+    if (type !== "list") { body.skip_introduced = form.skip_introduced.checked; body.skip_rare_visitors = form.skip_rare_visitors.checked; }
     if (type === "list") body.species = form.species.value.split("\n").map((s) => s.trim()).filter(Boolean);
     if (taxon && type !== "list") { body.taxon_id = taxon.id; body.taxon_name = taxon.common_name || taxon.name; }
     if (place) { body.place_id = place.id; body.place_name = place.name; }

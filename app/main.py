@@ -10,7 +10,7 @@ from . import config, decks, images, jobs, quiz, stats, warmup
 from .db import init_db
 from .inat_client import InatError, get_client
 
-__version__ = "0.6.1"
+__version__ = "0.6.2"
 
 
 @asynccontextmanager
@@ -44,6 +44,8 @@ class DeckCreate(BaseModel):
     answer_source: str = Field(default="anywhere", pattern="^(anywhere|mostly_deck|deck)$")
     new_order: str = Field(default="random", pattern="^(random|added|common|rare|hard|easy|grouped|varied)$")
     introduce_new: bool = True
+    skip_introduced: bool = True          # groups and places: leave out introduced species
+    skip_rare_visitors: bool = True       # places: leave out vagrants (very few records there)
     description: str | None = None
 
 

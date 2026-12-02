@@ -86,3 +86,13 @@ def test_photo_downloads_into_cache(live, blackbird):
     url = live.observations(blackbird["id"], per_page=10)[0]["photos"][0]["url"].replace("square", "medium")
     path, ctype = images.get_image(url)
     assert path.exists() and path.stat().st_size > 1000 and ctype.startswith("image/")
+
+
+def test_introduced_species_can_be_left_out(live):
+    """Rose-ringed Parakeets are well recorded in the UK but introduced there (0.6.2)."""
+    parakeet = [t for t in live.search_taxa("Psittacula krameri", rank="species") if t["name"] == "Psittacula krameri"]
+    uk = [p for p in live.autocomplete_places("United Kingdom") if "United Kingdom" in (p.get("display_name") or "")]
+    assert parakeet and uk
+    pid, place = parakeet[0]["id"], uk[0]["id"]
+    assert live.species_counts(taxon_id=pid, place_id=place, per_page=5), "no parakeet records in the UK?"
+    assert not live.species_counts(taxon_id=pid, place_id=place, per_page=5, skip_introduced=True)

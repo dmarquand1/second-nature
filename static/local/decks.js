@@ -116,19 +116,39 @@ IQ.decks = (() => {
       const limit = Math.max(2, Math.min(Number(params.limit) || 30, room));
       progress(0, limit, "Asking iNaturalist for the most-observed species", true);
       let counts;
+      const skip_introduced = params.skip_introduced !== false;
       if (params.lat != null && !params.place_id) {
         counts = await IQ.inat.speciesCounts({ taxon_id: params.taxon_id ?? null, lat: params.lat, lng: params.lng,
-                                               radius_km: params.radius_km ?? null, per_page: Math.min(limit, 500) }, o);
+                                               radius_km: params.radius_km ?? null, per_page: Math.min(limit, 500),
+                                               skip_introduced }, o);
       } else {
         counts = await IQ.inat.speciesCountsMany(limit, (n) => progress(n, limit, `Found ${n} species`),
-          { taxon_id: params.taxon_id ?? null, place_id: params.place_id ?? null }, o);
+          { taxon_id: params.taxon_id ?? null, place_id: params.place_id ?? null, skip_introduced }, o);
       }
-      await add(counts.slice(0, limit).map((c) => c.taxon));
+      counts = counts.slice(0, limit);
+      result.skipped_introduced = skip_introduced;
+      if (params.skip_rare_visitors !== false && (params.place_id || params.lat != null)) {
+        const [kept, rare] = dropRareVisitors(counts);
+        counts = kept;
+        result.rare_visitors = rare.map((c) => c.taxon.preferred_common_name || c.taxon.name);
+      }
+      await add(counts.map((c) => c.taxon));
       progress(limit, limit, null, true);
     }
     if (S.get("decks", deckId)) await J.submit("warmup", deckId, params.quick ? { quick: true } : {}, true);
     return result;
   });
+
+  // Split species counts (most-observed first) into [kept, rare visitors]. A rare visitor (a
+  // vagrant) has under RARE_VISITOR_SHARE of all the records listed, so the cut-off scales
+  // with the place. At least MIN_SPECIES_AFTER_FILTER are always kept.
+  function dropRareVisitors(counts) {
+    counts = [...counts].sort((a, b) => (b.count || 0) - (a.count || 0));
+    const cut = counts.reduce((s, c) => s + (c.count || 0), 0) * cfg.RARE_VISITOR_SHARE;
+    let n = counts.filter((c) => (c.count || 0) >= cut).length;
+    n = Math.max(n, Math.min(cfg.MIN_SPECIES_AFTER_FILTER, counts.length));
+    return [counts.slice(0, n), counts.slice(n)];
+  }
 
   function validateSource(type, p) {
     if (type === "list") { if (!cleanNames(p.species || []).length) throw U.error("Add at least one species name."); }
@@ -274,5 +294,5 @@ IQ.decks = (() => {
     return d;
   }
 
-  return { cleanNames, resolveName, dropNoPhotoSpecies, create, addSpecies, addTaxaIds, removeCards, updateSettings, photosAnyOnce, remove, list, get: getDeck };
+  return { cleanNames, resolveName, dropNoPhotoSpecies, create, addSpecies, addTaxaIds, removeCards, updateSettings, photosAnyOnce, dropRareVisitors, remove, list, get: getDeck };
 })();

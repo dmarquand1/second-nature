@@ -23,6 +23,8 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [ ] **Near me** new-species order: species most seen near you (needs location permission).
 - [ ] **Works offline**: keep the website working with patchy signal, using photos it has
   already loaded.
+- [ ] **Rare visitors from checklists**: if iNaturalist ever lets searches filter by a
+  checklist's "occurrence" (e.g. vagrant), use that instead of the record-count rule.
 - [ ] **Harder modes**: hide the place name until the answer, typed answers.
 - [ ] **Tune FSRS to you**: optimise the spaced repetition settings from your own answers.
 - [ ] **Sign-in so progress follows you between devices** (needs a small server; for now,
@@ -42,3 +44,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] Re-running a failed publish works (0.5.4)
 - [x] More options on the New deck page, 4 choices by default (0.5.5)
 - [x] Meet new species first: photos, Wikipedia description, iNaturalist link, lookalikes side by side (0.6.0); the answer straight after it is a warm-up that doesn't count, and it shows a typical mix of photos (0.6.1)
+- [x] Leave out introduced species and rare visitors from group and place decks (0.6.2)

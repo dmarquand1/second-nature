@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.2 (2026-12-02) - leave out introduced species and rare visitors
+
+- Group and place decks have two new settings under **More options**, both on by default:
+  **Leave out introduced species** (iNaturalist's `introduced=false`, using its place checklists) and
+  **Leave out rare visitors** (place decks: species with under 0.005% of the deck's records there, so the cut-off
+  scales with the size of the place; never fewer than 10 species are kept). The deck page lists the rare visitors
+  left out. Lists you type in are never filtered. See [09 Decks](docs/09-decks.md#introduced-species-and-rare-visitors).
+- Tests: new `tests/test_native_filter.py`, two new website tests, and a live check (`pytest -m live`) that
+  Rose-ringed Parakeets (introduced in the UK) are left out.
+
 ## 0.6.1 (2026-12-02) - warm-up after meeting a species, typical photos
 
 - Straight after the meet card you'd always get the species right, so that answer is now a **warm-up**: it says

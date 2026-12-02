@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.6.2", date: "2 December 2026", items: [
+      "Decks made from a group or a place now leave out <b>introduced species</b> and <b>rare visitors</b> (vagrants) by default, so a Europe birds deck isn't full of rarities. Both can be turned off under <b>More options</b> on the New deck page.",
+    ],
+  },
+  {
     version: "0.6.1", date: "2 December 2026", items: [
       "The question straight after meeting a new species is now a warm-up that doesn't count. The species comes back a few minutes later for real.",
       "Photos are now a typical mix rather than favouring the most-favourited ones, which are often unusual individuals (like a white sparrow). Your decks have been switched to <b>Any</b>; change it under <b>Edit</b> if you prefer.",

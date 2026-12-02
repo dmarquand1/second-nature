@@ -186,9 +186,12 @@ class InatClient:
         return results[0] if results else None
 
     def species_counts(self, *, taxon_id=None, place_id=None, lat=None, lng=None,
-                       radius_km=None, iconic_taxa=None, per_page: int = 100, page: int = 1) -> list[dict]:
+                       radius_km=None, iconic_taxa=None, per_page: int = 100, page: int = 1,
+                       skip_introduced: bool = False) -> list[dict]:
         """Most-observed research-grade species, optionally within a taxon/place.
-        lat/lng are snapped to a grid (NEARBY_GRID_DEG) so nearby photos share the cache."""
+        lat/lng are snapped to a grid (NEARBY_GRID_DEG) so nearby photos share the cache.
+        skip_introduced leaves out observations of species that iNaturalist's checklists mark
+        as introduced where they were seen (species with no status recorded stay in)."""
         grid = config.NEARBY_GRID_DEG
         params = {
             "quality_grade": "research",
@@ -200,6 +203,7 @@ class InatClient:
             "iconic_taxa": iconic_taxa,
             "per_page": min(per_page, 500),
             "page": page if page > 1 else None,
+            "introduced": "false" if skip_introduced else None,
         }
         results = self.get("/observations/species_counts", params, "species_counts")["results"]
         return [r for r in results if r.get("taxon", {}).get("rank") == "species"]
@@ -211,6 +215,7 @@ class InatClient:
             batch_raw = self.get("/observations/species_counts", {
                 "quality_grade": "research", "taxon_id": kwargs.get("taxon_id"),
                 "place_id": kwargs.get("place_id"), "per_page": 500, "page": page if page > 1 else None,
+                "introduced": "false" if kwargs.get("skip_introduced") else None,
             }, "species_counts")
             results = batch_raw.get("results", [])
             out += [r for r in results if r.get("taxon", {}).get("rank") == "species"]

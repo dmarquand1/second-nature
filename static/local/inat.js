@@ -216,21 +216,25 @@ IQ.inat = (() => {
     async autocompletePlaces(q, perPage = 10) {
       return (await get("/places/autocomplete", { q, per_page: perPage }, "places", { noCache: true })).results;
     },
+    // skip_introduced leaves out observations of species that iNaturalist's checklists mark as
+    // introduced where they were seen (species with no status recorded stay in).
     async speciesCounts({ taxon_id = null, place_id = null, lat = null, lng = null, radius_km = null,
-                          per_page = 100, page = 1 } = {}, o = {}) {
+                          per_page = 100, page = 1, skip_introduced = false } = {}, o = {}) {
       const g = cfg.NEARBY_GRID_DEG;
       const params = {
         quality_grade: "research", taxon_id, place_id,
         lat: lat == null ? null : snapToGrid(lat, g), lng: lng == null ? null : snapToGrid(lng, g),
         radius: radius_km, per_page: Math.min(per_page, 500), page: page > 1 ? page : null,
+        introduced: skip_introduced ? "false" : null,
       };
       return onlySpecies((await get("/observations/species_counts", params, "species_counts", o)).results);
     },
-    async speciesCountsMany(limit, progress, { taxon_id = null, place_id = null } = {}, o = {}) {
+    async speciesCountsMany(limit, progress, { taxon_id = null, place_id = null, skip_introduced = false } = {}, o = {}) {
       let out = [], page = 1;
       while (out.length < limit) {
         const raw = await get("/observations/species_counts", {
           quality_grade: "research", taxon_id, place_id, per_page: 500, page: page > 1 ? page : null,
+          introduced: skip_introduced ? "false" : null,
         }, "species_counts", o);
         const results = raw.results || [];
         out = out.concat(onlySpecies(results));
