@@ -162,15 +162,20 @@ IQ.scheduler = (() => {
       ? orderNew(deckId, cards.filter(isFresh), (S.get("decks", deckId) || {}).new_order || "random") : [];
 
     const freshDue = due.filter((r) => !avoid.has(r.id));
-    const freshNew = newRows.filter((r) => !avoid.has(r.id));
+    let freshNew = newRows.filter((r) => !avoid.has(r.id));
+    const ahead = cards.filter((c) => (c.state === F.LEARNING || c.state === F.RELEARNING || isMet(c)) &&
+      dueAt(c) <= now + LEARN_AHEAD_SECONDS).sort(byDue);
+    // Test sooner: once MAX_NEW_IN_PROGRESS new species are met or being learned (or about to
+    // be met in a question prepared ahead), quiz on those before meeting another.
+    const inProgress = cards.filter((c) => c.state === F.LEARNING || c.state === F.RELEARNING || isMet(c) ||
+      (isFresh(c) && pending.has(c.id))).length;
+    if (inProgress >= cfg.MAX_NEW_IN_PROGRESS && ahead.some((c) => !avoid.has(c.id))) freshNew = [];
     if (freshDue.length && freshNew.length) {
       if (U.random() < counts.new_available / (counts.new_available + freshDue.length)) return freshNew[0];
       return freshDue[0];
     }
     if (freshDue.length || freshNew.length) return (freshDue.length ? freshDue : freshNew)[0];
 
-    const ahead = cards.filter((c) => (c.state === F.LEARNING || c.state === F.RELEARNING || isMet(c)) &&
-      dueAt(c) <= now + LEARN_AHEAD_SECONDS).sort(byDue);
     const card = ahead.length ? first(ahead) : null;
     if (card && !(practice && avoid.has(card.id))) return card;
     if (practice) {

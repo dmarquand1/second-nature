@@ -224,10 +224,25 @@ def pick_next_card(conn, deck_id: int, rng: random.Random | None = None, now: fl
         new_rows = order_new(conn, deck_id, [dict(r) for r in new_rows],
                              (deck_row["new_order"] if deck_row else None) or "random", rng)
 
+    ahead = [dict(r) for r in conn.execute(
+        f"""SELECT * FROM cards WHERE deck_id = ? AND (state IN (?, ?) OR (state = 0 AND met_at IS NOT NULL))
+              AND {DUE_AT} <= ? ORDER BY {DUE_AT}""",
+        (deck_id, LEARNING, RELEARNING, now + LEARN_AHEAD_SECONDS),
+    ).fetchall()]
+
     # Mix due and new cards in proportion to how many of each are left.
     due = [dict(r) for r in due]
     fresh_due = [r for r in due if r["id"] not in avoid]
     fresh_new = [r for r in new_rows if r["id"] not in avoid]
+    # Test sooner: once MAX_NEW_IN_PROGRESS new species are met or being learned (or about to be
+    # met in a question prepared ahead), quiz on those before meeting another.
+    in_progress = conn.execute(
+        "SELECT id, state, met_at FROM cards WHERE deck_id = ? AND (state IN (?, ?) OR state = 0)",
+        (deck_id, LEARNING, RELEARNING)).fetchall()
+    n_in_progress = sum(1 for c in in_progress
+                        if c["state"] != NEW or c["met_at"] is not None or c["id"] in pending)
+    if n_in_progress >= config.MAX_NEW_IN_PROGRESS and any(c["id"] not in avoid for c in ahead):
+        fresh_new = []
     if fresh_due and fresh_new:
         if rng.random() < counts["new_available"] / (counts["new_available"] + len(fresh_due)):
             return fresh_new[0]
@@ -235,11 +250,6 @@ def pick_next_card(conn, deck_id: int, rng: random.Random | None = None, now: fl
     if fresh_due or fresh_new:
         return (fresh_due or fresh_new)[0]
 
-    ahead = conn.execute(
-        f"""SELECT * FROM cards WHERE deck_id = ? AND (state IN (?, ?) OR (state = 0 AND met_at IS NOT NULL))
-              AND {DUE_AT} <= ? ORDER BY {DUE_AT}""",
-        (deck_id, LEARNING, RELEARNING, now + LEARN_AHEAD_SECONDS),
-    ).fetchall()
     card = first(ahead) if ahead else None
     if card and not (practice and card["id"] in avoid):
         return card

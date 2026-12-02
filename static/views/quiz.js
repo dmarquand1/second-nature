@@ -33,14 +33,22 @@ function QuizView(deckId) {
   }
 
   // Keep AHEAD questions in preparation. Stop at the first "done".
+  // One at a time: two of these running at once (e.g. from the meet card and the question
+  // after it) could both pick the same species, so you'd meet it twice.
+  let filling = false;
   async function fillAhead() {
-    while (alive && ahead.length < AHEAD) {
-      const last = ahead[ahead.length - 1];
-      if (last && (await last.then((q) => q.done, () => true))) return;
-      const p = loadQuestion();
-      p.then(preloadPhotos, () => {});
-      ahead.push(p);
-    }
+    if (filling) return;
+    filling = true;
+    try {
+      while (alive && ahead.length < AHEAD) {
+        const last = ahead[ahead.length - 1];
+        if (last && (await last.then((q) => q.done, () => true))) return;
+        const p = loadQuestion();
+        p.then(preloadPhotos, () => {});
+        ahead.push(p);
+        await p.catch(() => {});     // the next pick must know this one is taken
+      }
+    } finally { filling = false; }
   }
 
   async function nextFromQueue() {

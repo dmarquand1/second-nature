@@ -99,6 +99,17 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 39. Test sooner after meeting new species
+*Requested 2026-12-02.* Status: **Done (0.6.5)**.
+
+A new deck showed 20 new species in a row (answers handed to you) before any real test. Now at
+most 3 are met before you're quizzed on them.
+
+### 38. Meeting the same species twice
+*Found 2026-12-02 while checking a report.* Status: **Done (0.6.5)**.
+
+Two questions prepared ahead at once could both pick the same new species.
+
 ### 37. A group by default on the New deck page
 *Requested 2026-12-02.* Status: **Done (0.6.4)**.
 

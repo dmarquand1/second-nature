@@ -48,6 +48,8 @@ e.g. *Again 1 min · Hard 5 min · Good 3 days · Easy 16 days* for a new card.
 1. **Due cards** (reviews and learning steps), most overdue first, mixed with
 2. **New species**, up to the deck's *new species per day* (default 20,
    change it under **Settings** on the deck page). A "day" starts at 4 am.
+   No new species while 3 are met but not yet learned (`MAX_NEW_IN_PROGRESS`): those
+   come first, even a few minutes early, so you're tested soon after meeting them.
 3. Learning cards due within the next 20 minutes.
 4. Then **All done for now**. You can **Keep practising**. A right answer to a
    species that isn't due yet is just practice and doesn't change when it comes

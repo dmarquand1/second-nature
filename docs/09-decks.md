@@ -86,7 +86,10 @@ Then **Got it, quiz me** (or Enter) shows the question. Having just seen the spe
 you'd get that one right anyway, so it's a **warm-up that doesn't count**: no rating, no
 change to its spaced repetition schedule, and it isn't in your stats. The species then
 comes back about 3 minutes later (`MET_AGAIN_SECONDS`) for its first real review, which
-counts as normal. It does use up one of the day's new species. Everything on the card comes from
+counts as normal. It does use up one of the day's new species.
+You meet at most 3 new species (`MAX_NEW_IN_PROGRESS`) before you're quizzed on them: once
+3 are met but not yet learned, they come back (a little early if need be) before the next
+new one, so you're never handed a long run of answers. Everything on the card comes from
 what the question needs anyway or from saved answers, and the warm-up downloads its photos
 ahead, so it appears as fast as a question. Turn it off with **Meet each new species before
 it's quizzed** (under **More options** on the New deck page, or **Edit**). It's on by default.

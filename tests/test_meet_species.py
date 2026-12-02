@@ -81,3 +81,26 @@ def test_answer_straight_after_meeting_is_a_warm_up(fake):
         assert not r2.get("warmup") and r2["rating"] in (3, 4)
         with get_conn() as conn:
             assert conn.execute("SELECT state FROM cards WHERE id = ?", (card_id,)).fetchone()[0] != 0
+
+
+def test_quizzed_after_a_few_new_species(fake):
+    """At most MAX_NEW_IN_PROGRESS species are met before you're quizzed on them (0.6.5),
+    instead of meeting a whole day's worth of new species in a row."""
+    d = make_deck(species=("Turdus merula", "Song Thrush", "Redwing", "Fieldfare", "Mistle Thrush",
+                           "Erithacus rubecula", "Turdus torquatus"))
+    seen = []
+    with TestClient(app) as c:
+        for _ in range(8):
+            q = c.get(f"/api/decks/{d['id']}/next").json()
+            with get_conn() as conn:
+                card_id = conn.execute("SELECT card_id FROM questions WHERE id = ?", (q["question_id"],)).fetchone()[0]
+                tid = conn.execute("SELECT taxon_id FROM cards WHERE id = ?", (card_id,)).fetchone()[0]
+            seen.append(("meet" if q["intro"] else "quiz", card_id))
+            r = c.post(f"/api/questions/{q['question_id']}/answer", json={"taxon_id": tid}).json()
+            if not r.get("warmup"):
+                c.post(f"/api/questions/{q['question_id']}/rate", json={"rating": r["rating"]})
+    kinds = [k for k, _ in seen]
+    assert kinds[:4] == ["meet", "meet", "meet", "quiz"], seen
+    assert kinds[3:6].count("meet") <= 1, seen               # quizzed on the three met
+    met = [cid for k, cid in seen if k == "meet"]
+    assert len(met) == len(set(met))                          # each met once

@@ -5,6 +5,12 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.6.5", date: "2 December 2026", items: [
+      "You're tested sooner: after meeting 3 new species you're quizzed on them before meeting more, instead of seeing a long run of new species first.",
+      "Fixed: you could meet the same new species twice in a row.",
+    ],
+  },
+  {
     version: "0.6.4", date: "2 December 2026", items: [
       "<b>New deck</b> now starts on <b>A group</b>: pick something like thrushes, orchids or fungi and get its most-seen species.",
     ],

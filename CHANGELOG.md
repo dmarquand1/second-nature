@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.5 (2026-12-02) - tested sooner, meet each species once
+
+- **Tested sooner**: a new deck no longer shows you a block of 20 new species with the answers before testing
+  you. Once 3 new species are met but not yet learned (`MAX_NEW_IN_PROGRESS`), you're quizzed on those before
+  meeting another. Local app and website.
+
+- Fixed: a new species' meet card could come up twice in a row. Two questions were being prepared ahead at the
+  same moment and both picked the same new species. They're now prepared one at a time.
+- Tests: `tests/test_meet_once.py` (browser) and one more in `tests/test_meet_species.py`.
+
 ## 0.6.4 (2026-12-02) - a group by default
 
 - The New deck page starts on **A group (taxon)** instead of A species list, and lists it first. The tours
