@@ -64,7 +64,7 @@ The same species never appears twice in a row when there's another option.
 
 | Setting | Where | Default |
 |---|---|---|
-| New species per day | Deck page > Settings, or when creating a deck | 20 |
+| New species per day | Deck page > Edit, or **More options** when creating a deck | 20 |
 | Target retention | `DESIRED_RETENTION` in `app/config.py` (or env var `INAT_QUIZ_RETENTION`) | 0.9 |
 | Day starts at | `DAY_STARTS_AT_HOUR` in `app/config.py` | 4 (am) |
 

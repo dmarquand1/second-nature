@@ -5,6 +5,12 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.5.5", date: "2 December 2026", items: [
+      "A simpler <b>New deck</b> page: the extra settings are tucked under <b>More options</b>.",
+      "New decks have <b>4 choices</b> per question by default (change it under More options or Edit).",
+    ],
+  },
+  {
     version: "0.5.4", date: "1 December 2026", items: [
       "If your phone closes the page while a deck is still finding its species, it now carries on next time you open Second Nature.",
       "A new deck waits until it has a few species before you start, so you don't see the same one over and over.",

@@ -99,6 +99,12 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 27. Advanced options on the New deck page, 4 choices by default
+*Requested 2026-12-02.* Status: **Done (0.5.5)**.
+
+Put the less-used deck settings behind an optional "More options" area, and make
+4 the default number of choices.
+
 ### 26. Starter deck stuck on lions on an Android phone
 *Noted 2026-12-01.* Status: **Fixed (0.5.4)**.
 
@@ -221,6 +227,7 @@ delete saved progress. Show the result in Settings.
 
 | Change | Version |
 |---|---|
+| More options section on New deck, 4 choices by default | 0.5.5 |
 | Interrupted builds carry on, wait for 4 species, practice no longer stretches intervals | 0.5.4 |
 | Starter deck is now big cats of the world | 0.5.3 |
 | Tour photo step back (no zoom tip), Windows timing test fix | 0.5.2 |

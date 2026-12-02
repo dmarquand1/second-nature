@@ -189,7 +189,7 @@ def _validate_source(source_type: str, params: dict) -> None:
         raise DeckError(f"Unknown deck type: {source_type}")
 
 
-def create_deck(name: str, source_type: str, params: dict, num_choices: int = 5,
+def create_deck(name: str, source_type: str, params: dict, num_choices: int = config.DEFAULT_NUM_CHOICES,
                 description: str | None = None, new_per_day: int = config.DEFAULT_NEW_PER_DAY,
                 hide_dead: bool = True, photo_choice: str = "mixed", answer_source: str = "anywhere",
                 new_order: str = "random") -> dict:

@@ -94,6 +94,9 @@ and a **guided tour** walks you through your first question step by step. Click 
    - **A group (taxon)**: search e.g. `Turdus` and pick it.
    - **Common species in a place**: search a place, optionally limit to a group (e.g. `Odonata`).
 4. Optionally pick a **place** so photos and distractors come from that region.
+   Other settings (new species per day, choices per question, which photos,
+   order, wrong answers, dead organisms) are under **More options**; the defaults
+   are fine, and you can change them later under **Edit**.
 5. Click **Create deck**, then **Study this deck**.
 6. Answer with the mouse or keys `1`-`6`, then rate it (`Enter` accepts the
    suggested rating). Click the photo or press `Z` to zoom. Press `?` for all shortcuts.

@@ -247,6 +247,12 @@ label.btn { cursor: pointer; }
 .no-photos { margin: 10px 0; }
 .no-photos summary { cursor: pointer; }
 
+/* New deck: "More options" (closed by default) */
+.more-options { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+.more-options > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.more-options > summary .muted { font-weight: normal; }
+.more-options[open] > summary { margin-bottom: 6px; }
+
 /* Guided tour (static/tutorial.js): a highlight around the real button, and a bubble next to it */
 .guide-spot { position: fixed; z-index: 3000; border-radius: 12px; pointer-events: none; display: none;
   box-shadow: 0 0 0 4px var(--accent), 0 0 0 9999px rgba(0, 0, 0, 0.45); transition: all .2s ease; }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.5 (2026-12-02) - a simpler New deck page
+
+- **More options**: the New deck page now shows just the name, where the species come from, the species (or group
+  or place), and an optional focus place. New species per day, choices per question, which photos, new species
+  order, wrong answers from and hiding dead organisms are under a **More options** section, closed at first, with
+  a short summary next to it (e.g. "20 new a day · 4 choices", plus anything you've changed). All of them can
+  still be changed later under **Edit**. The New deck tour's "Fine-tune it" step points at it.
+- New decks now have **4 choices per question** by default (was 5). Existing decks keep theirs.
+- Tests: updated for 4 choices; the New deck browser test checks More options starts closed and its summary.
+
 ## 0.5.4 (2026-12-01) - phones closing the tab, tiny decks, practice
 
 A tester on Android got a starter deck with only the lion in it, so it kept showing lions, and

@@ -134,10 +134,10 @@ test("deleting a deck deletes its cards and answers", async () => {
 });
 
 // ---- quiz -------------------------------------------------------------------
-test("question: 5 choices incl. the answer, photos straight from iNaturalist", async () => {
+test("question: 4 choices (the default) incl. the answer, photos straight from iNaturalist", async () => {
   const d = await listDeck();
   const q = await api2("GET", `/api/decks/${d.id}/next`);
-  eq(q.choices.length, 5);
+  eq(q.choices.length, 4);
   const card = IQ.store.get("cards", IQ.store.get("questions", q.question_id).card_id);
   ok(q.choices.some((c) => c.id === card.taxon_id), "answer among the choices");
   ok(q.photos[0].url.startsWith("https://inaturalist-open-data.s3.amazonaws.com/") && q.photos[0].url.endsWith("/medium.jpg"), q.photos[0].url);
@@ -306,13 +306,13 @@ test("wrong answers from: anywhere by default, only this deck, mostly this deck"
   await api2("PATCH", `/api/decks/${d.id}`, { answer_source: "mostly_deck" });
   for (let i = 0; i < 4; i++) {
     const s = await ids(d);
-    ok(s.size === 5 && [1, 2, 4].every((x) => s.has(x)), "deck species first, then topped up");
+    ok(s.size === 4 && [1, 2, 4].every((x) => s.has(x)), "deck species first, then topped up");
   }
   const big = await listDeck(["Turdus merula", "Song Thrush", "Mistle Thrush", "Redwing", "Fieldfare", "European Robin"],
                              { answer_source: "mostly_deck" });
   for (let i = 0; i < 4; i++) ok([...(await ids(big))].every((x) => x <= 6), "a big enough deck stays inside");
   const one = await listDeck(["Turdus merula"], { answer_source: "deck" });
-  eq((await ids(one)).size, 5, "a one-species deck still gets choices");
+  eq((await ids(one)).size, 4, "a one-species deck still gets choices");
   const c = await IQ.distractors.deckCandidates(1, big.id);
   ok(c.get(2).score > c.get(6).score, "close relatives score higher");
 });

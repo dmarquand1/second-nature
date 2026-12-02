@@ -43,32 +43,39 @@ function NewDeckView() {
         <label data-for="taxon place">Number of species
           <input type="number" name="limit" value="30" min="2" max="5000">
         </label>
-        <label>New species per day
-          <input type="number" name="new_per_day" value="20" min="0" max="500">
-        </label>
-        <label>Choices per question
-          <select name="num_choices"><option>4</option><option selected>5</option><option>6</option></select>
-        </label>
-        <label>Which photos
-          <select name="photo_choice">
-            <option value="mixed" selected>Mixed: well-liked photos more often</option>
-            <option value="best">Best first: most-favourited photos first</option>
-            <option value="any">Any: favourites make no difference</option>
-          </select>
-        </label>
-        <label>New species order
-          <select name="new_order">${NEW_ORDER_OPTIONS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>
-        </label>
-        <label>Wrong answers from
-          <select name="answer_source">
-            <option value="anywhere" selected>Lookalikes from anywhere</option>
-            <option value="mostly_deck">Mostly this deck (lookalikes only if it runs short)</option>
-            <option value="deck">Only this deck (small decks show fewer choices)</option>
-          </select>
-        </label>
       </div>
-      <label class="check"><input type="checkbox" name="hide_dead" checked>
-        Hide photos of dead organisms (observations that iNaturalist users tagged "Dead")</label>
+
+      <details class="more-options" id="more-options">
+        <summary>More options <span class="muted small" id="options-summary"></span></summary>
+        <p class="muted small">The defaults are fine to start with, and you can change all of these later under <b>Edit</b>.</p>
+        <div class="row wrap">
+          <label>New species per day
+            <input type="number" name="new_per_day" value="20" min="0" max="500">
+          </label>
+          <label>Choices per question
+            <select name="num_choices"><option selected>4</option><option>5</option><option>6</option></select>
+          </label>
+          <label>Which photos
+            <select name="photo_choice">
+              <option value="mixed" selected>Mixed: well-liked photos more often</option>
+              <option value="best">Best first: most-favourited photos first</option>
+              <option value="any">Any: favourites make no difference</option>
+            </select>
+          </label>
+          <label>New species order
+            <select name="new_order">${NEW_ORDER_OPTIONS.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>
+          </label>
+          <label>Wrong answers from
+            <select name="answer_source">
+              <option value="anywhere" selected>Lookalikes from anywhere</option>
+              <option value="mostly_deck">Mostly this deck (lookalikes only if it runs short)</option>
+              <option value="deck">Only this deck (small decks show fewer choices)</option>
+            </select>
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" name="hide_dead" checked>
+          Hide photos of dead organisms (observations that iNaturalist users tagged "Dead")</label>
+      </details>
 
       <button class="btn primary" type="submit">Create deck</button>
       <p id="form-status" class="muted"></p>
@@ -87,6 +94,20 @@ function NewDeckView() {
   }
   form.querySelectorAll("[name=source_type]").forEach((r) => r.addEventListener("change", showFor));
   showFor();
+
+  // "More options" is closed by default: show what you'll get next to its heading.
+  function showSummary() {
+    const changed = [];
+    if (form.photo_choice.value !== "mixed") changed.push("photos: " + form.photo_choice.selectedOptions[0].text.split(":")[0].toLowerCase());
+    if (form.new_order.value !== "random") changed.push("order: " + form.new_order.selectedOptions[0].text.toLowerCase());
+    if (form.answer_source.value !== "anywhere") changed.push("wrong answers: " + form.answer_source.selectedOptions[0].text.split(" (")[0].toLowerCase());
+    if (!form.hide_dead.checked) changed.push("dead organisms shown");
+    document.getElementById("options-summary").textContent =
+      `· ${form.new_per_day.value || 0} new a day · ${form.num_choices.value} choices` + (changed.length ? ` · ${changed.join(" · ")}` : "");
+  }
+  form.querySelector("#more-options").addEventListener("input", showSummary);
+  form.querySelector("#more-options").addEventListener("change", showSummary);
+  showSummary();
 
   const countNames = () => {
     const n = form.species.value.split("\n").map((x) => x.trim()).filter(Boolean).length;

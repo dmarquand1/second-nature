@@ -29,7 +29,7 @@ def test_default_is_anywhere(fake):
     d = make_deck(species=DECK)
     assert d["answer_source"] == "anywhere"
     # Lookalikes from outside the deck turn up (the deck alone has only 2 others).
-    assert any(len(ids) == 5 and ids - {1, 2, 4} for _, ids in _choice_sets(d["id"], 3))
+    assert any(len(ids) == 4 and ids - {1, 2, 4} for _, ids in _choice_sets(d["id"], 3))
 
 
 def test_only_this_deck(fake):
@@ -43,22 +43,22 @@ def test_only_this_deck(fake):
 def test_mostly_this_deck_tops_up(fake):
     d = make_deck(species=DECK, answer_source="mostly_deck")
     for target, ids in _choice_sets(d["id"]):
-        assert len(ids) == 5
+        assert len(ids) == 4
         assert {1, 2, 4} <= ids                         # every deck species is used first
-        assert len(ids - {1, 2, 4}) == 2                # then 2 lookalikes from outside
+        assert len(ids - {1, 2, 4}) == 1                # then 1 lookalike from outside
 
 
 def test_mostly_this_deck_with_a_big_deck_stays_inside(fake):
     names = ("Turdus merula", "Song Thrush", "Mistle Thrush", "Redwing", "Fieldfare", "European Robin")
     d = make_deck(species=names, answer_source="mostly_deck")
     for _, ids in _choice_sets(d["id"]):
-        assert ids <= {1, 2, 3, 4, 5, 6} and len(ids) == 5
+        assert ids <= {1, 2, 3, 4, 5, 6} and len(ids) == 4
 
 
 def test_only_this_deck_with_one_species_still_has_choices(fake):
     d = make_deck(species=("Turdus merula",), answer_source="deck")
     q = quiz.next_question(d["id"], practice=True)
-    assert len(q["choices"]) == 5
+    assert len(q["choices"]) == 4
 
 
 def test_deck_answers_prefer_close_relatives(fake):

@@ -324,10 +324,16 @@ def test_new_species_order_on_edit_page(page):
     page.evaluate("localStorage.setItem('sn.tutorialSeen', '1')")
     page.fill("input[name=name]", "Thrushes")
     page.fill("textarea[name=species]", "Turdus merula\nSong Thrush")
+    # The extra settings are tucked away under "More options", closed at first.
+    assert not page.is_visible("select[name=new_order]")
+    assert "20 new a day · 4 choices" in page.inner_text("#more-options summary")
+    page.click("#more-options summary")
     page.select_option("select[name=new_order]", "rare")
+    assert "order: rare species first" in page.inner_text("#more-options summary").lower()
     page.click("button[type=submit]")
     page.wait_for_url("**/#/deck/*")
     assert page.evaluate("IQ.store.get('decks', 1).new_order") == "rare"
+    assert page.evaluate("IQ.store.get('decks', 1).num_choices") == 4         # the default
     page.goto(page.base + "/play/#/deck/1/edit")
     page.wait_for_selector("#e-order")
     assert page.input_value("#e-order") == "rare"

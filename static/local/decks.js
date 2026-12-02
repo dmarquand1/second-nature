@@ -192,7 +192,7 @@ IQ.decks = (() => {
     const f = {};
     if (b.name != null && String(b.name).trim()) f.name = String(b.name).trim();
     if (b.description != null) f.description = String(b.description).trim() || null;
-    if (b.num_choices != null) f.num_choices = clampInt(b.num_choices, 4, 6, 5);
+    if (b.num_choices != null) f.num_choices = clampInt(b.num_choices, 4, 6, cfg.DEFAULT_NUM_CHOICES);
     if (b.new_per_day != null) f.new_per_day = clampInt(b.new_per_day, 0, 500, cfg.DEFAULT_NEW_PER_DAY);
     if (b.hide_dead != null) f.hide_dead = !!b.hide_dead;
     if (["mixed", "best", "any"].includes(b.photo_choice)) f.photo_choice = b.photo_choice;

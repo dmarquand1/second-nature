@@ -118,9 +118,9 @@ const Tutorial = (() => {
     },
     {
       when: onNew,
-      target: () => document.querySelector("#deck-form .row.wrap"),
+      target: () => document.querySelector("#more-options > summary"),
       title: "Fine-tune it (or don't)",
-      text: () => "How many new species a day, how many answers to choose from, and more. The defaults are fine to start, and you can change them any time under <b>Edit</b>.",
+      text: () => "<b>More options</b> has how many new species a day, how many answers to choose from, and more. The defaults are fine to start, and you can change them any time under <b>Edit</b>.",
       next: true,
     },
     {
