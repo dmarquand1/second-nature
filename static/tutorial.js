@@ -57,16 +57,18 @@ const Tutorial = (() => {
       target: () => document.querySelector(".choices"),
       title: "What is it?",
       text: () => "Pick the species you think it is. Have a go: you learn from mistakes too.",
-      done: () => !!document.querySelector(".ratings"),
+      done: () => !!document.querySelector(".reveal"),
     },
     {
       when: onQuiz,
       target: () => document.querySelector(".reveal"),
-      title: "How well did you know it?",
-      text: () => document.querySelector(".reveal.ok")
+      title: () => document.querySelector(".ratings") ? "How well did you know it?" : "A warm-up",
+      text: () => !document.querySelector(".ratings")
+        ? "Straight after meeting a species you'd get it right anyway, so this one doesn't count. It comes back in a few minutes for real. Tap <b>Next</b>."
+        : document.querySelector(".reveal.ok")
         ? "Well done! Now say how easy it was. We've picked a rating for you: tap it (or another) to carry on."
         : "Not this time, but now you know. Tap <b>Again</b> and it will come back soon.",
-      done: () => !document.querySelector(".ratings") && !!document.querySelector(".choices, .card.done, .intro-card"),
+      done: () => !document.querySelector(".reveal") && !!document.querySelector(".choices, .card.done, .intro-card"),
     },
     {
       when: onQuiz,

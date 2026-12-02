@@ -1,9 +1,9 @@
 """Favour well-liked photos (version 0.4.2).
 
 Each deck chooses which photo of a species to show next:
-  mixed (default) - favourited photos likelier to come first, others still appear
-  best            - most favourites first
-  any             - favourites ignored
+  any (default since 0.6.1) - favourites ignored
+  mixed                     - favourited photos likelier to come first, others still appear
+  best                      - most favourites first
 In the fake iNaturalist (conftest.py) observation 5 of each species has 12
 favourites and observation 3 has 4; observation 0 is annotated dead.
 """
@@ -51,9 +51,14 @@ def test_mixed_tilts_towards_favourites():
 
 
 def test_every_photo_still_comes_round(fake):
-    d = make_deck(species=("Turdus merula",))           # mixed by default
+    d = make_deck(species=("Turdus merula",), photo_choice="mixed")
     assert d["photo_choice"] == "mixed"
     assert set(_shown(d["id"], 5)) == {1001, 1002, 1003, 1004, 1005}   # all alive ones, no repeats
+
+
+def test_default_ignores_favourites(fake):
+    # Favourites are often unusual individuals (a white sparrow), so new decks ignore them.
+    assert make_deck(species=("Turdus merula",))["photo_choice"] == "any"
 
 
 def test_setting_via_api(fake):

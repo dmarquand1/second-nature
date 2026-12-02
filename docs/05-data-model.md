@@ -46,7 +46,7 @@ Photos are not in the database: they're files in `data/images/` (see [08](08-spe
 
 ## Version 0.4.2 (migration 5)
 
-* `decks.photo_choice`: `mixed` (default), `best` or `any` (see [09 Decks](09-decks.md)).
+* `decks.photo_choice`: `any` (default since 0.6.1), `mixed` or `best` (see [09 Decks](09-decks.md)).
 * `observations.faves`: how many iNaturalist users favourited the observation.
 
 ## Version 0.4.5 (migration 6)

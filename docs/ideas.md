@@ -41,4 +41,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] Starter deck and guided tours (0.5.0, big cats in 0.5.3)
 - [x] Re-running a failed publish works (0.5.4)
 - [x] More options on the New deck page, 4 choices by default (0.5.5)
-- [x] Meet new species first: photos, Wikipedia description, iNaturalist link, lookalikes side by side (0.6.0)
+- [x] Meet new species first: photos, Wikipedia description, iNaturalist link, lookalikes side by side (0.6.0); the answer straight after it is a warm-up that doesn't count, and it shows a typical mix of photos (0.6.1)

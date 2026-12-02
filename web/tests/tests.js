@@ -54,7 +54,8 @@ const { test, eq, ok, near, throws } = T;
 const api2 = (m, u, b) => IQ.router.handle(m, u, b);
 
 async function listDeck(names = ["Turdus merula", "Song Thrush", "Redwing"], extra = {}) {
-  const d = await api2("POST", "/api/decks", { name: "T", source_type: "list", species: names, ...extra });
+  // No "meet" cards here: these tests are about every answer counting.
+  const d = await api2("POST", "/api/decks", { name: "T", source_type: "list", species: names, introduce_new: false, ...extra });
   await IQ.jobs.waitIdle();
   return api2("GET", `/api/decks/${d.id}`);
 }
@@ -283,7 +284,7 @@ test("dead organisms: hidden by default, can be shown", async () => {
 
 test("photo choice: best first, mixed by default, asks iNat for favourites", async () => {
   const d = await listDeck(["Turdus merula"]);
-  eq(d.photo_choice, "mixed");
+  eq(d.photo_choice, "any");
   ok(FakeInat.calls("/observations").every((c) => c.params.order_by === "votes"), "asked for most-favourited first");
   eq(IQ.store.get("observations", 1005).faves, 12);
   await api2("PATCH", `/api/decks/${d.id}`, { photo_choice: "best" });

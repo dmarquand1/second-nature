@@ -1,6 +1,11 @@
-"""Meet a new species before its first question (v0.6.0)."""
+"""Meet a new species before its first question (v0.6.0); the answer straight after it
+is a warm-up that doesn't count (v0.6.1)."""
 from fastapi.testclient import TestClient
 
+import time
+
+from app import config
+from app.db import get_conn
 from app.main import app
 from app.taxa import short_summary
 from tests.conftest import make_deck
@@ -44,3 +49,35 @@ def test_short_summary():
     out = short_summary(long)
     assert len(out) <= 450 and out.endswith(".")
     assert short_summary(None) is None
+
+
+def test_answer_straight_after_meeting_is_a_warm_up(fake):
+    d = make_deck(species=("Turdus merula", "Song Thrush", "Redwing", "Fieldfare"))
+    with TestClient(app) as c:
+        q = c.get(f"/api/decks/{d['id']}/next").json()
+        assert q["intro"]
+        with get_conn() as conn:
+            card_id = conn.execute("SELECT card_id FROM questions WHERE id = ?", (q["question_id"],)).fetchone()[0]
+            tid = conn.execute("SELECT taxon_id FROM cards WHERE id = ?", (card_id,)).fetchone()[0]
+        r = c.post(f"/api/questions/{q['question_id']}/answer", json={"taxon_id": tid}).json()
+        assert r["correct"] and r["warmup"] and r["rating"] is None
+        assert c.post(f"/api/questions/{q['question_id']}/rate", json={"rating": 4}).status_code == 400
+        with get_conn() as conn:
+            card = conn.execute("SELECT * FROM cards WHERE id = ?", (card_id,)).fetchone()
+            assert card["state"] == 0 and card["met_at"]                     # FSRS untouched, but met
+            assert conn.execute("SELECT COUNT(*) FROM reviews").fetchone()[0] == 0   # not in stats
+        deck = c.get(f"/api/decks/{d['id']}").json()
+        assert deck["queue"]["new_today"] == 1                               # it used up a new slot
+        assert deck["queue"]["new_total"] == 3                               # and isn't "new" any more
+        # A few minutes later it comes back for real: no meet card, and that answer counts.
+        with get_conn() as conn:
+            conn.execute("UPDATE cards SET met_at = ? WHERE id = ?", (time.time() - config.MET_AGAIN_SECONDS - 1, card_id))
+            conn.execute("UPDATE decks SET new_per_day = 1 WHERE id = ?", (d["id"],))   # so it's the only one
+        q2 = c.get(f"/api/decks/{d['id']}/next").json()
+        with get_conn() as conn:
+            assert conn.execute("SELECT card_id FROM questions WHERE id = ?", (q2["question_id"],)).fetchone()[0] == card_id
+        assert q2["intro"] is None and not q2["is_new"]
+        r2 = c.post(f"/api/questions/{q2['question_id']}/answer", json={"taxon_id": tid}).json()
+        assert not r2.get("warmup") and r2["rating"] in (3, 4)
+        with get_conn() as conn:
+            assert conn.execute("SELECT state FROM cards WHERE id = ?", (card_id,)).fetchone()[0] != 0

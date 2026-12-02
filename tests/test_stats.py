@@ -25,7 +25,7 @@ def _play(c, deck_id, rounds, wrong_with=None):
 
 
 def test_stats_overview(fake):
-    d = make_deck()
+    d = make_deck(introduce_new=False)       # every answer counts
     with TestClient(app) as c:
         _play(c, d["id"], 4, wrong_with=5)       # always pick Fieldfare -> all wrong (unless it IS the answer)
         _play(c, d["id"], 3)                     # then all right

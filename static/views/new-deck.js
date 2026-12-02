@@ -57,9 +57,9 @@ function NewDeckView() {
           </label>
           <label>Which photos
             <select name="photo_choice">
-              <option value="mixed" selected>Mixed: well-liked photos more often</option>
+              <option value="any" selected>Any: favourites make no difference (best for learning)</option>
+              <option value="mixed">Mixed: well-liked photos more often</option>
               <option value="best">Best first: most-favourited photos first</option>
-              <option value="any">Any: favourites make no difference</option>
             </select>
           </label>
           <label>New species order
@@ -100,7 +100,7 @@ function NewDeckView() {
   // "More options" is closed by default: show what you'll get next to its heading.
   function showSummary() {
     const changed = [];
-    if (form.photo_choice.value !== "mixed") changed.push("photos: " + form.photo_choice.selectedOptions[0].text.split(":")[0].toLowerCase());
+    if (form.photo_choice.value !== "any") changed.push("photos: " + form.photo_choice.selectedOptions[0].text.split(":")[0].toLowerCase());
     if (form.new_order.value !== "random") changed.push("order: " + form.new_order.selectedOptions[0].text.toLowerCase());
     if (form.answer_source.value !== "anywhere") changed.push("wrong answers: " + form.answer_source.selectedOptions[0].text.split(" (")[0].toLowerCase());
     if (!form.hide_dead.checked) changed.push("dead organisms shown");

@@ -11,7 +11,7 @@ from tests.conftest import make_deck
 
 
 def _deck(n_new_per_day=20):
-    return make_deck(new_per_day=n_new_per_day)
+    return make_deck(new_per_day=n_new_per_day, introduce_new=False)   # every answer counts
 
 
 def test_due_cards_come_before_learn_ahead_and_new_limit(fake):

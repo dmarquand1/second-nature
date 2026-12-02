@@ -261,6 +261,10 @@ function QuizView(deckId) {
           ${r.chosen && !r.correct ? ` · <a href="${esc(r.chosen.url)}" target="_blank" rel="noopener">About ${esc(r.chosen.common_name || r.chosen.name)}</a>` : ""}
         </p>
         <p class="muted small attribution">Photos: ${photoCredits(o)}</p>
+        ${r.warmup ? `
+        <p class="small warmup-note">That was a warm-up straight after meeting it, so it doesn't count yet.
+          It comes back in a few minutes for real.</p>
+        <div class="row"><button class="btn primary" id="warmup-next">Next <kbd>Enter</kbd></button></div>` : `
         <p class="small muted rate-help">${r.correct ? "How well did you know it? Press Enter to keep the suggested rating." : "Wrong answers are rated Again, so you'll see it again soon."}</p>
         <div class="ratings">
           ${[1, 2, 3, 4].map((n) => `
@@ -268,10 +272,12 @@ function QuizView(deckId) {
               <span>${RATINGS[n]} <kbd>${n}</kbd></span>
               <small>${esc(r.intervals[n])}</small>
             </button>`).join("")}
-        </div>
+        </div>`}
       </div>`;
     document.querySelectorAll(".rating").forEach((b) => b.addEventListener("click", () => rateAndNext(+b.dataset.r)));
-    document.querySelector(".rating.suggested").focus({ preventScroll: true });
+    const go = document.getElementById("warmup-next");
+    if (go) go.onclick = () => rateAndNext(null);
+    (document.querySelector(".rating.suggested") || go).focus({ preventScroll: true });
     // On a phone the answer is below the photo: bring it into view.
     if (narrow()) document.getElementById("reveal").scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
@@ -280,7 +286,7 @@ function QuizView(deckId) {
     if (!answered || !result) return;
     const r = result;
     result = null;   // block double presses
-    if (rating !== r.rating) {
+    if (!r.warmup && rating !== r.rating) {
       if (!r.correct && rating !== 1) { result = r; return; }
       try { await api.post(`/api/questions/${current.question_id}/rate`, { rating }); }
       catch (e) { toast(e.message, true); }

@@ -204,6 +204,16 @@ MIGRATIONS = [
     ALTER TABLE taxa ADD COLUMN photo_attribution TEXT;     -- credit for photo_url
     ALTER TABLE taxa ADD COLUMN photo_license TEXT;
     """,
+    # 10: the answer straight after meeting a species is a warm-up that doesn't count (version 0.6.1)
+    """
+    ALTER TABLE cards ADD COLUMN met_at REAL;                              -- when you met it (still new to FSRS)
+    ALTER TABLE questions ADD COLUMN introduced INTEGER NOT NULL DEFAULT 0;  -- 1: came with a "meet" card
+    ALTER TABLE questions ADD COLUMN chosen_taxon_id INTEGER;                -- warm-up answers (no review)
+    """,
+    # 11: decks on the old default photo choice ("mixed", tilted to favourites) move to "any" (version 0.6.1)
+    """
+    UPDATE decks SET photo_choice = 'any' WHERE photo_choice = 'mixed';
+    """,
 ]
 
 

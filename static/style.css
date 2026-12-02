@@ -248,7 +248,7 @@ label.btn { cursor: pointer; }
 .no-photos summary { cursor: pointer; }
 
 /* "Meet a new species" card, before its first question (static/views/quiz.js) */
-.intro-card { max-width: 900px; }
+.intro-card { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 900px; }
 .intro-card h2 { margin: 4px 0 10px; }
 .intro-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px; }
 .intro-card figure { margin: 0; }

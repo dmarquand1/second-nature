@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.1 (2026-12-02) - warm-up after meeting a species, typical photos
+
+- Straight after the meet card you'd always get the species right, so that answer is now a **warm-up**: it says
+  "doesn't count yet" with a **Next** button instead of ratings, FSRS is left alone, and it isn't saved as an
+  answer (so it's not in stats or accuracy). The species comes back about 3 minutes later for its first real
+  review, which counts as normal. It still uses up one of the day's new species. Local app and website.
+  Database upgrade (local app): migration 10 (`cards.met_at`, `questions.introduced`, `questions.chosen_taxon_id`).
+- The welcome tour explains the warm-up.
+- **Typical photos, not favourites**: favourited observations are often unusual individuals (a white sparrow,
+  a melanistic adder). The meet card now shows the species' main photo plus a fixed shuffle of ordinary
+  observations, skipping the 3 most-favourited when there are 8 or more. The **Which photos** default for new
+  decks is now **Any** (favourites make no difference), and decks still on the old default (Mixed) move to Any
+  once. Database upgrade (local app): migration 11. Website: a one-off update when the page loads.
+- The meet card is centred on wide screens (it was sitting in the question's left column).
+- Tests: one more in `tests/test_meet_species.py` and `tests/test_photo_choice.py`; tests of the spaced repetition maths use decks without meet cards.
+
 ## 0.6.0 (2026-12-02) - meet new species first
 
 - **Meet a new species**: before a species' first question, a card shows it: up to 3 photos (not the question's

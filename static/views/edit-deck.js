@@ -24,9 +24,9 @@ async function EditDeckView(deckId) {
         <label>Choices per question
           <select id="e-choices">${[4, 5, 6].map((n) => `<option ${n === d.num_choices ? "selected" : ""}>${n}</option>`).join("")}</select></label>
         <label>Which photos
-          <select id="e-photos">${[["mixed", "Mixed: well-liked photos more often"], ["best", "Best first: most-favourited photos first"],
-            ["any", "Any: favourites make no difference"]].map(([v, t]) =>
-            `<option value="${v}" ${(d.photo_choice || "mixed") === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+          <select id="e-photos">${[["any", "Any: favourites make no difference (best for learning)"], ["mixed", "Mixed: well-liked photos more often"],
+            ["best", "Best first: most-favourited photos first"]].map(([v, t]) =>
+            `<option value="${v}" ${(d.photo_choice || "any") === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
         <label>New species order
           <select id="e-order">${NEW_ORDER_OPTIONS.map(([v, t]) =>
             `<option value="${v}" ${(d.new_order || "random") === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>

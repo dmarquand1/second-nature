@@ -77,7 +77,7 @@ def warmup_deck(job_id: int, deck_id: int, params: dict, progress) -> dict:
                     photos = json.loads(obs["photos"])[: config.MAX_PHOTOS_PER_QUESTION]
                     images.prefetch([_photo_url(p["url"], "medium") for p in photos])
                     # A new species gets a "meet" card first: download its photos and lookalikes too.
-                    if card["state"] == 0 and deck["introduce_new"]:
+                    if card["state"] == 0 and card.get("met_at") is None and deck["introduce_new"]:
                         intro = build_intro(card, deck, obs, raw_urls=True)
                         images.prefetch([p["url"] for p in intro["photos"]] + [x["photo_url"] for x in intro["lookalikes"]])
         except InatError:

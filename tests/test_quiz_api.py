@@ -8,7 +8,7 @@ def test_full_quiz_round(fake):
     with TestClient(app) as c:
         d = c.post("/api/decks", json={"name": "Thrushes", "source_type": "list",
                                        "species": ["Turdus merula", "Song Thrush", "Redwing"],
-                                       "num_choices": 4}).json()
+                                       "num_choices": 4, "introduce_new": False}).json()
         jobs.wait_idle(10)
         q = c.get(f"/api/decks/{d['id']}/next").json()
         assert len(q["choices"]) == 4

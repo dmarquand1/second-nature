@@ -5,6 +5,13 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.6.1", date: "2 December 2026", items: [
+      "The question straight after meeting a new species is now a warm-up that doesn't count. The species comes back a few minutes later for real.",
+      "Photos are now a typical mix rather than favouring the most-favourited ones, which are often unusual individuals (like a white sparrow). Your decks have been switched to <b>Any</b>; change it under <b>Edit</b> if you prefer.",
+      "The meet-a-species page is centred on wide screens.",
+    ],
+  },
+  {
     version: "0.6.0", date: "2 December 2026", items: [
       "<b>Meet new species first</b>: before you're quizzed on a species you haven't seen, you meet it: photos, a short description, a link to iNaturalist, and the species it's most often confused with, side by side. Turn it off under <b>Edit</b> on any deck.",
     ],

@@ -99,6 +99,29 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 32. Centre the meet card on wide screens
+*Requested 2026-12-02.* Status: **Done (0.6.1)**.
+
+On a laptop the meet card sat in the question's left column, leaving empty space on the right.
+
+### 31. Don't favour favourited photos by default
+*Requested 2026-12-02.* Status: **Done (0.6.1)**.
+
+Favourited photos are often unusual individuals (a leucistic House Sparrow came up as the
+first example of the species). New decks now default to **Any**, and decks on the old default move to it.
+
+### 30. Meet card: a mix of photos, not the top favourites
+*Requested 2026-12-02.* Status: **Done (0.6.1)**.
+
+Show a typical mix: the species' main photo, then shuffled ordinary observations, skipping the
+most-favourited ones (often melanistic or otherwise unusual).
+
+### 29. Don't count the answer straight after meeting a species
+*Requested 2026-12-02.* Status: **Done (0.6.1)**.
+
+After the meet card you'll always get it right, so that answer shouldn't count towards
+spaced repetition. It's now a warm-up, and the species comes back a few minutes later for real.
+
 ### 28. Meet new species first
 *Requested 2026-12-02.* Status: **Done (0.6.0)**.
 
@@ -230,6 +253,9 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 
 | Change | Version |
 |---|---|
+| Answer straight after meeting a species is a warm-up that doesn't count | 0.6.1 |
+| Meet card shows a typical mix of photos; Which photos defaults to Any | 0.6.1 |
+| Meet card centred on wide screens | 0.6.1 |
 | Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |
 | Interrupted builds carry on, wait for 4 species, practice no longer stretches intervals | 0.5.4 |

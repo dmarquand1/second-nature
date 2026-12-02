@@ -173,7 +173,7 @@ def _obs_order(r, photo_choice: str = "any") -> tuple:
 
 
 def next_observation(taxon_id: int, place_id: int | None, hide_dead: bool = True,
-                     photo_choice: str = "mixed") -> dict | None:
+                     photo_choice: str = "any") -> dict | None:
     """The observation that will be shown next for this species.
     With hide_dead, observations annotated as dead are skipped (unless that's all there is)."""
     candidates = observation_pool(taxon_id, place_id)
@@ -201,14 +201,28 @@ def build_intro(card, deck, quiz_obs: dict, raw_urls: bool = False) -> dict:
         "photos": [], "lookalikes": [],
     }
     try:
+        # Typical-looking photos, not the most favourited: people often favourite unusual
+        # individuals (melanistic, leucistic, odd poses). So: the species' own iNaturalist
+        # photo first (picked by the community to represent it), then observations in a fixed
+        # shuffled order, leaving out the few most-favourited ones when there are plenty.
+        if t.get("photo_url") and t.get("photo_attribution"):
+            sizes = {"url": url(t["photo_url"])} if raw_urls else photo_sizes(t["photo_url"])
+            intro["photos"].append({**sizes, "attribution": t["photo_attribution"],
+                                    **licence_info(t.get("photo_license"))})
         pool = [r for r in observation_pool(card["taxon_id"], deck["place_id"])
                 if r["id"] != quiz_obs["id"] and not r["dead"]]
-        pool.sort(key=lambda r: (-(r["faves"] or 0), r["id"]))
-        for r in pool[: config.INTRO_PHOTOS]:
+        if len(pool) >= 8:
+            top = {r["id"] for r in sorted(pool, key=lambda r: -(r["faves"] or 0))[:3]}
+            pool = [r for r in pool if r["id"] not in top]
+        pool.sort(key=lambda r: (r["id"] * 2654435761) % 2**32)
+        for r in pool:
+            if len(intro["photos"]) >= config.INTRO_PHOTOS:
+                break
             p = json.loads(r["photos"])[0]
             sizes = {"url": url(p["url"])} if raw_urls else photo_sizes(p["url"])
-            intro["photos"].append({**sizes, "attribution": p.get("attribution"),
-                                    **licence_info(p.get("license"))})
+            if sizes["url"] not in [x["url"] for x in intro["photos"]]:
+                intro["photos"].append({**sizes, "attribution": p.get("attribution"),
+                                        **licence_info(p.get("license"))})
     except InatError:
         pass
     try:
@@ -274,10 +288,12 @@ def next_question(deck_id: int, rng: random.Random | None = None, practice: bool
     choice_ids = [card["taxon_id"]] + [d["id"] for d in distractors]
     rng.shuffle(choice_ids)
 
+    fresh = card["state"] == 0 and card.get("met_at") is None
+    intro = build_intro(card, deck, obs) if fresh and deck["introduce_new"] else None
     with get_conn() as conn:
         cur = conn.execute(
-            "INSERT INTO questions (deck_id, card_id, observation_id, choices, created_at) VALUES (?, ?, ?, ?, ?)",
-            (deck_id, card["id"], obs["id"], json.dumps(choice_ids), time.time()),
+            "INSERT INTO questions (deck_id, card_id, observation_id, choices, created_at, introduced) VALUES (?, ?, ?, ?, ?, ?)",
+            (deck_id, card["id"], obs["id"], json.dumps(choice_ids), time.time(), 1 if intro else 0),
         )
         qid = cur.lastrowid
         conn.execute("UPDATE observations SET times_shown = times_shown + 1, last_shown = ? WHERE id = ?",
@@ -304,9 +320,9 @@ def next_question(deck_id: int, rng: random.Random | None = None, practice: bool
         },
         "observed_on": obs["observed_on"],
         "choices": choices,
-        "is_new": card["state"] == 0,
+        "is_new": fresh,
         "counts": counts,
-        "intro": build_intro(card, deck, obs) if card["state"] == 0 and deck["introduce_new"] else None,
+        "intro": intro,
     }
 
 
@@ -318,6 +334,24 @@ def answer_question(question_id: int, chosen_taxon_id: int, response_ms: int | N
         card = dict(conn.execute("SELECT * FROM cards WHERE id = ?", (q["card_id"],)).fetchone())
         obs = dict(conn.execute("SELECT * FROM observations WHERE id = ?", (q["observation_id"],)).fetchone())
         correct = int(chosen_taxon_id) == card["taxon_id"]
+        observation = {
+            "id": obs["id"], "uri": obs["uri"], "observer": obs["observer"],
+            "observed_on": obs["observed_on"], "place_guess": obs["place_guess"],
+            "photos": [{**p, **licence_info(p.get("license"))}
+                       for p in json.loads(obs["photos"])[: config.MAX_PHOTOS_PER_QUESTION]],
+        }
+        # Straight after the "meet" card you'd always get it right, so this answer is a warm-up:
+        # no review, FSRS untouched. The species is marked as met and comes back for real soon.
+        if q["introduced"]:
+            if not q["answered"]:
+                conn.execute("UPDATE cards SET met_at = ? WHERE id = ? AND state = 0 AND met_at IS NULL",
+                             (time.time(), card["id"]))
+                conn.execute("UPDATE questions SET answered = 1, chosen_taxon_id = ? WHERE id = ?",
+                             (int(chosen_taxon_id), question_id))
+            answer = get_taxon(conn, card["taxon_id"])
+            chosen = get_taxon(conn, int(chosen_taxon_id))
+            return {"correct": correct, "rating": None, "intervals": {}, "warmup": True,
+                    "answer": public(answer), "chosen": public(chosen) if chosen else None, "observation": observation}
         if not q["answered"]:
             rating = rating_from_answer(correct, response_ms)
             before, after = apply_rating(conn, card, rating)
@@ -340,12 +374,7 @@ def answer_question(question_id: int, chosen_taxon_id: int, response_ms: int | N
         "intervals": intervals,      # e.g. {"1": "1 min", "3": "3 days"}
         "answer": public(answer),
         "chosen": public(chosen) if chosen else None,
-        "observation": {
-            "id": obs["id"], "uri": obs["uri"], "observer": obs["observer"],
-            "observed_on": obs["observed_on"], "place_guess": obs["place_guess"],
-            "photos": [{**p, **licence_info(p.get("license"))}
-                       for p in json.loads(obs["photos"])[: config.MAX_PHOTOS_PER_QUESTION]],
-        },
+        "observation": observation,
     }
 
 
@@ -379,6 +408,9 @@ def rate_question(question_id: int, rating: int) -> dict:
     if rating not in (1, 2, 3, 4):
         raise QuizError("Rating must be 1 (Again), 2 (Hard), 3 (Good) or 4 (Easy).")
     with get_conn() as conn:
+        q = conn.execute("SELECT introduced FROM questions WHERE id = ?", (question_id,)).fetchone()
+        if q and q["introduced"]:
+            raise QuizError("A warm-up answer (straight after meeting a species) has no rating.")
         review = conn.execute("SELECT * FROM reviews WHERE question_id = ?", (question_id,)).fetchone()
         if not review:
             raise QuizError("Answer the question first.")

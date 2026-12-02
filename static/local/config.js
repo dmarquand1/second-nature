@@ -24,6 +24,7 @@ IQ.config = {
   QUESTIONS_KEPT_DAYS: 2,            // prepared questions older than this are deleted (answers are kept)
   DEFAULT_NUM_CHOICES: 4,
   MIN_SPECIES_TO_STUDY: 4,
+  MET_AGAIN_SECONDS: 180,         // a species you've just met comes back for real after this
   INTRO_PHOTOS: 3,                // "meet a new species": photos of it
   INTRO_LOOKALIKES: 3,            // ...and species it's often confused with        // while a deck is still finding species, wait until it has this many
   MAX_PHOTOS_PER_QUESTION: 4,

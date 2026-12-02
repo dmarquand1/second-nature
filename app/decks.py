@@ -191,7 +191,7 @@ def _validate_source(source_type: str, params: dict) -> None:
 
 def create_deck(name: str, source_type: str, params: dict, num_choices: int = config.DEFAULT_NUM_CHOICES,
                 description: str | None = None, new_per_day: int = config.DEFAULT_NEW_PER_DAY,
-                hide_dead: bool = True, photo_choice: str = "mixed", answer_source: str = "anywhere",
+                hide_dead: bool = True, photo_choice: str = "any", answer_source: str = "anywhere",
                 new_order: str = "random", introduce_new: bool = True) -> dict:
     """Create the deck straight away and find its species in the background."""
     _validate_source(source_type, params)
@@ -207,7 +207,7 @@ def create_deck(name: str, source_type: str, params: dict, num_choices: int = co
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (name.strip() or "Untitled deck", description, source_type, json.dumps(stored),
              params.get("place_id"), params.get("place_name"), num_choices, int(new_per_day),
-             1 if hide_dead else 0, photo_choice if photo_choice in config.PHOTO_CHOICES else "mixed",
+             1 if hide_dead else 0, photo_choice if photo_choice in config.PHOTO_CHOICES else "any",
              answer_source if answer_source in config.ANSWER_SOURCES else "anywhere",
              new_order if new_order in config.NEW_ORDERS else "random", 1 if introduce_new else 0, time.time()),
         )

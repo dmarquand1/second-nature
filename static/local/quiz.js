@@ -113,7 +113,7 @@ IQ.quiz = (() => {
     return [r.times_shown || 0, shuffle];
   }
   const less = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
-  function minObs(rows, choice = "mixed") {
+  function minObs(rows, choice = "any") {
     let best = null, bk = null;
     for (const r of rows) {
       const k = obsKey(r, choice);
@@ -122,7 +122,7 @@ IQ.quiz = (() => {
     return best;
   }
   // With hideDead, observations annotated as dead are skipped (unless that's all there is).
-  async function nextObservation(taxonId, placeId, o = {}, hideDead = true, photoChoice = "mixed") {
+  async function nextObservation(taxonId, placeId, o = {}, hideDead = true, photoChoice = "any") {
     let c = await observationPool(taxonId, placeId, o);
     if (hideDead) { const alive = c.filter((r) => !r.dead); if (alive.length) c = alive; }
     return c.length ? minObs(c, photoChoice) : null;
@@ -143,12 +143,28 @@ IQ.quiz = (() => {
       photos: [], lookalikes: [],
     };
     try {
-      const pool = (await observationPool(card.taxon_id, deck.place_id, o)).filter((r) => r.id !== quizObs.id && !r.dead);
-      pool.sort((a, b) => (b.faves || 0) - (a.faves || 0) || a.id - b.id);
+      // Typical-looking photos, not the most favourited: people often favourite unusual
+      // individuals (melanistic, leucistic, odd poses). So: the species' own iNaturalist
+      // photo first (picked by the community to represent it), then observations in a fixed
+      // shuffled order, leaving out the few most-favourited ones when there are plenty.
+      const t0 = S.get("taxa", card.taxon_id) || {};
+      const own = T.photoFor(t0);
+      if (own && t0.photo_attribution) {
+        intro.photos.push({ ...photoSizes(own), attribution: t0.photo_attribution, ...licenceInfo(t0.photo_license) });
+      }
+      let pool = (await observationPool(card.taxon_id, deck.place_id, o)).filter((r) => r.id !== quizObs.id && !r.dead);
+      if (pool.length >= 8) {
+        const top = new Set([...pool].sort((a, b) => (b.faves || 0) - (a.faves || 0)).slice(0, 3).map((r) => r.id));
+        pool = pool.filter((r) => !top.has(r.id));
+      }
+      const mix = (r) => Number((BigInt(r.id) * 2654435761n) % 4294967296n);
+      pool.sort((a, b) => mix(a) - mix(b));
       for (const r of pool) {
-        const p = usablePhotos(r)[0];
-        if (p) intro.photos.push({ ...photoSizes(p.url), attribution: p.attribution, ...licenceInfo(p.license) });
         if (intro.photos.length >= cfg.INTRO_PHOTOS) break;
+        const p = usablePhotos(r)[0];
+        if (p && !intro.photos.some((x) => x.url === photoSizes(p.url).url)) {
+          intro.photos.push({ ...photoSizes(p.url), attribution: p.attribution, ...licenceInfo(p.license) });
+        }
       }
     } catch (e) { if (e.status !== 502) console.warn(e); }
     try {
@@ -187,7 +203,7 @@ IQ.quiz = (() => {
     let obs = null;
     for (let i = 0; i < cfg.MAX_NO_PHOTO_SKIPS && !obs; i++) {
       if (!card) return { done: true, counts };
-      obs = await nextObservation(card.taxon_id, deck.place_id, {}, deck.hide_dead !== false, deck.photo_choice || "mixed");
+      obs = await nextObservation(card.taxon_id, deck.place_id, {}, deck.hide_dead !== false, deck.photo_choice || "any");
       if (obs) break;
       await IQ.decks.dropNoPhotoSpecies(deckId, card.taxon_id);
       if (!S.where("cards", (c) => c.deck_id === deckId).length) {
@@ -200,8 +216,9 @@ IQ.quiz = (() => {
     const distractors = await IQ.distractors.pick(card.taxon_id, deck.num_choices - 1,
       { deckId, placeId: deck.place_id, lat: obs.latitude, lng: obs.longitude });
     const choiceIds = U.shuffle([card.taxon_id, ...distractors.map((d) => d.id)]);
+    const intro = Sch.isFresh(card) && deck.introduce_new !== false ? await buildIntro(card, deck, obs) : null;
     const q = await S.insert("questions", { deck_id: deckId, card_id: card.id, observation_id: obs.id, choices: choiceIds,
-                                           created_at: U.now(), answered: 0 });
+                                           created_at: U.now(), answered: 0, ...(intro ? { introduced: 1 } : {}) });
     await S.update("observations", obs.id, { times_shown: (obs.times_shown || 0) + 1, last_shown: U.now() });
     const choices = choiceIds.map((id) => { const t = S.get("taxa", id); return { id, name: t.name, common_name: t.common_name ?? null }; });
     return {
@@ -211,8 +228,8 @@ IQ.quiz = (() => {
         .map((p) => ({ ...photoSizes(p.url), attribution: p.attribution, ...licenceInfo(p.license) })),
       location: { lat: obs.latitude, lng: obs.longitude, obscured: !!obs.obscured, accuracy_m: obs.positional_accuracy,
                   place_guess: obs.place_guess },
-      observed_on: obs.observed_on, choices, is_new: card.state === F.NEW, counts,
-      intro: card.state === F.NEW && deck.introduce_new !== false ? await buildIntro(card, deck, obs) : null,
+      observed_on: obs.observed_on, choices, is_new: Sch.isFresh(card), counts,
+      intro,
     };
   }
 
@@ -239,6 +256,21 @@ IQ.quiz = (() => {
     const obs = S.get("observations", q.observation_id);
     if (!card || !obs) throw U.error("Question not found.", 404);
     chosenTaxonId = Number(chosenTaxonId);
+    const ans = S.get("taxa", card.taxon_id), chosen = S.get("taxa", chosenTaxonId);
+    const observation = {
+      id: obs.id, uri: `https://www.inaturalist.org/observations/${obs.id}`, observer: obs.observer, observed_on: obs.observed_on, place_guess: obs.place_guess,
+      photos: usablePhotos(obs).slice(0, cfg.MAX_PHOTOS_PER_QUESTION).map((p) => ({ ...p, ...licenceInfo(p.license) })),
+    };
+    // Straight after the "meet" card you'd always get it right, so this answer is a warm-up:
+    // no review, FSRS untouched. The species is marked as met and comes back for real soon.
+    if (q.introduced) {
+      if (!q.answered) {
+        if (card.state === F.NEW && card.met_at == null) await S.update("cards", card.id, { met_at: U.now() });
+        await S.update("questions", questionId, { answered: 1, chosen_taxon_id: chosenTaxonId });
+      }
+      return { correct: chosenTaxonId === card.taxon_id, rating: null, intervals: {}, warmup: true,
+               answer: T.public(ans), chosen: chosen ? T.public(chosen) : null, observation };
+    }
     let review = S.where("reviews", (r) => r.question_id === questionId)[0];
     if (!q.answered || !review) {
       const correct = chosenTaxonId === card.taxon_id;
@@ -251,20 +283,16 @@ IQ.quiz = (() => {
       });
       await S.update("questions", questionId, { answered: 1 });
     }
-    const ans = S.get("taxa", card.taxon_id), chosen = S.get("taxa", chosenTaxonId);
     return {
       correct: !!review.correct, rating: review.rating, intervals: ratingPreviews(review.card_before, review.reviewed_at),
-      answer: T.public(ans), chosen: chosen ? T.public(chosen) : null,
-      observation: {
-        id: obs.id, uri: `https://www.inaturalist.org/observations/${obs.id}`, observer: obs.observer, observed_on: obs.observed_on, place_guess: obs.place_guess,
-        photos: usablePhotos(obs).slice(0, cfg.MAX_PHOTOS_PER_QUESTION).map((p) => ({ ...p, ...licenceInfo(p.license) })),
-      },
+      answer: T.public(ans), chosen: chosen ? T.public(chosen) : null, observation,
     };
   }
 
   async function rate(questionId, rating) {
     rating = Number(rating);
     if (![1, 2, 3, 4].includes(rating)) throw U.error("Rating must be 1 (Again), 2 (Hard), 3 (Good) or 4 (Easy).");
+    if ((S.get("questions", questionId) || {}).introduced) throw U.error("A warm-up answer (straight after meeting a species) has no rating.");
     const review = S.where("reviews", (r) => r.question_id === questionId)[0];
     if (!review) throw U.error("Answer the question first.");
     if (!review.correct && rating !== 1) throw U.error("A wrong answer is always rated Again.");

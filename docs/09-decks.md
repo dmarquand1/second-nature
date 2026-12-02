@@ -53,14 +53,21 @@ Deck page > **Edit deck**:
 
 The first time a species comes up, a **meet** card shows it before the question:
 
-* up to 3 photos of it (from other observations than the question's, most-favourited first);
+* up to 3 photos of it: its main iNaturalist photo, then a fixed shuffle of other
+  observations (not the question's). The 3 most-favourited observations are skipped when
+  there are at least 8 to choose from, because favourites are often unusual individuals
+  (a white or melanistic one) rather than a typical example;
 * a short description: the start of its Wikipedia article, when it has one, with a link;
 * a link to its iNaturalist page;
 * **Often confused with**: up to 3 species that people on iNaturalist most often mix up with
   it (iNaturalist's "similar species", which comes from real misidentifications), side by
   side with a photo of this one.
 
-Then **Got it, quiz me** (or Enter) shows the question. Everything on the card comes from
+Then **Got it, quiz me** (or Enter) shows the question. Having just seen the species,
+you'd get that one right anyway, so it's a **warm-up that doesn't count**: no rating, no
+change to its spaced repetition schedule, and it isn't in your stats. The species then
+comes back about 3 minutes later (`MET_AGAIN_SECONDS`) for its first real review, which
+counts as normal. It does use up one of the day's new species. Everything on the card comes from
 what the question needs anyway or from saved answers, and the warm-up downloads its photos
 ahead, so it appears as fast as a question. Turn it off with **Meet each new species before
 it's quizzed** (under **More options** on the New deck page, or **Edit**). It's on by default.
@@ -82,17 +89,18 @@ default**: those observations are skipped and the next photo is used instead.
 * Photos saved by earlier versions are checked once, the first time each species
   comes up (usually from the saved iNaturalist answers, so no extra waiting).
 
-## Which photos: favouring well-liked photos
+## Which photos: favourites or not
 
-iNaturalist users can **favourite** observations, and favourited ones tend to have
-sharp, well-lit photos. The app fetches each species' photos most-favourited first,
-and each deck has a **Which photos** setting (New deck and Edit pages):
+iNaturalist users can **favourite** observations. Favourited ones tend to have sharp,
+well-lit photos, but they're also often unusual individuals (a white sparrow, a
+melanistic adder), which make poor first examples of a species. Each deck has a
+**Which photos** setting (New deck page under More options, and Edit):
 
 | Choice | What you see |
 |---|---|
-| **Mixed** (default) | Favourited photos are likelier to come up first, but ordinary field photos still appear. A good balance: "textbook" shots to learn from, real-life ones to test you. |
+| **Any** (default since 0.6.1) | Favourites make no difference: a typical mix of real field photos. |
+| **Mixed** | Favourited photos are likelier to come up first, but ordinary field photos still appear. (The default before 0.6.1. Decks still on it were moved to Any once, in 0.6.1; change it back under Edit if you prefer it.) |
 | **Best first** | Most-favourited photos first, until you've seen them all. |
-| **Any** | Favourites make no difference. |
 
 Whatever you choose, a photo you've seen fewer times always comes before one you've
 seen more, so you work through all of a species' photos. Many good photos have no

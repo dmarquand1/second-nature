@@ -140,7 +140,7 @@ IQ.decks = (() => {
   const clampInt = (v, lo, hi, dflt) => { const n = parseInt(v, 10); return Number.isNaN(n) ? dflt : Math.max(lo, Math.min(n, hi)); };
 
   async function create(body) {
-    const { name = "", source_type, num_choices, new_per_day, description = null, hide_dead = true, photo_choice = "mixed",
+    const { name = "", source_type, num_choices, new_per_day, description = null, hide_dead = true, photo_choice = "any",
             answer_source = "anywhere", new_order = "random", introduce_new = true, ...rest } = body || {};
     const params = Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null));
     validateSource(source_type, params);
@@ -152,7 +152,7 @@ IQ.decks = (() => {
       place_id: params.place_id ?? null, place_name: params.place_name ?? null,
       num_choices: clampInt(num_choices, 4, 6, cfg.DEFAULT_NUM_CHOICES),
       new_per_day: clampInt(new_per_day, 0, 500, cfg.DEFAULT_NEW_PER_DAY), hide_dead: hide_dead !== false,
-      photo_choice: ["mixed", "best", "any"].includes(photo_choice) ? photo_choice : "mixed",
+      photo_choice: ["mixed", "best", "any"].includes(photo_choice) ? photo_choice : "any",
       answer_source: cfg.ANSWER_SOURCES.includes(answer_source) ? answer_source : "anywhere",
       new_order: cfg.NEW_ORDERS.includes(new_order) ? new_order : "random",
       introduce_new: introduce_new !== false,
@@ -206,6 +206,15 @@ IQ.decks = (() => {
     // A new place or a common/rare order needs a fresh warm-up (even if one is already running,
     // it may have started before the change).
     if (b.clear_place || b.place_id != null || ["common", "rare"].includes(b.new_order)) await J.submit("warmup", deckId, {});
+  }
+
+  // Once (v0.6.1): decks still on the old default ("mixed", which tilts towards favourited
+  // photos) move to "any". Favourites are often unusual individuals, like a white sparrow.
+  async function photosAnyOnce() {
+    const KEY = "sn.photos061";
+    try { if (localStorage.getItem(KEY) === "1") return; } catch { return; }
+    for (const d of S.all("decks")) if (!d.photo_choice || d.photo_choice === "mixed") await S.update("decks", d.id, { photo_choice: "any" });
+    try { localStorage.setItem(KEY, "1"); } catch {}
   }
 
   async function remove(deckId) {
@@ -265,5 +274,5 @@ IQ.decks = (() => {
     return d;
   }
 
-  return { cleanNames, resolveName, dropNoPhotoSpecies, create, addSpecies, addTaxaIds, removeCards, updateSettings, remove, list, get: getDeck };
+  return { cleanNames, resolveName, dropNoPhotoSpecies, create, addSpecies, addTaxaIds, removeCards, updateSettings, photosAnyOnce, remove, list, get: getDeck };
 })();

@@ -94,23 +94,31 @@ def restore_state(conn, card_id: int, before_json: str) -> CardState:
 
 
 # ---- the queue ------------------------------------------------------------
+# A new species you've just met (the "meet" card, then a warm-up question that doesn't
+# count) is still new to FSRS but no longer offered as new: it comes back for its first
+# real review a few minutes later, like a learning step. In SQL:
+FRESH = "(state = 0 AND met_at IS NULL)"                                    # never seen
+DUE_AT = f"(CASE WHEN state = 0 THEN met_at + {config.MET_AGAIN_SECONDS} ELSE due END)"
+
+
 def queue_counts(conn, deck_id: int, now: float | None = None) -> dict:
     now = now or time.time()
     deck = conn.execute("SELECT new_per_day FROM decks WHERE id = ?", (deck_id,)).fetchone()
     new_per_day = deck["new_per_day"] if deck else config.DEFAULT_NEW_PER_DAY
     due = conn.execute(
-        "SELECT COUNT(*) FROM cards WHERE deck_id = ? AND state != ? AND due <= ?", (deck_id, NEW, now)
+        f"SELECT COUNT(*) FROM cards WHERE deck_id = ? AND NOT {FRESH} AND {DUE_AT} <= ?", (deck_id, now)
     ).fetchone()[0]
-    new_total = conn.execute(
-        "SELECT COUNT(*) FROM cards WHERE deck_id = ? AND state = ?", (deck_id, NEW)
-    ).fetchone()[0]
+    new_total = conn.execute(f"SELECT COUNT(*) FROM cards WHERE deck_id = ? AND {FRESH}", (deck_id,)).fetchone()[0]
+    ds = day_start(now)
     new_today = conn.execute(
-        """SELECT COUNT(DISTINCT card_id) FROM reviews
-           WHERE deck_id = ? AND reviewed_at >= ? AND json_extract(card_before, '$.state') = ?""",
-        (deck_id, day_start(now), NEW),
+        """SELECT COUNT(*) FROM (
+             SELECT card_id FROM reviews
+              WHERE deck_id = ? AND reviewed_at >= ? AND json_extract(card_before, '$.state') = ?
+             UNION SELECT id FROM cards WHERE deck_id = ? AND met_at >= ?)""",
+        (deck_id, ds, NEW, deck_id, ds),
     ).fetchone()[0]
     next_due = conn.execute(
-        "SELECT MIN(due) FROM cards WHERE deck_id = ? AND state != ? AND due > ?", (deck_id, NEW, now)
+        f"SELECT MIN({DUE_AT}) FROM cards WHERE deck_id = ? AND NOT {FRESH} AND {DUE_AT} > ?", (deck_id, now)
     ).fetchone()[0]
     new_available = max(0, min(new_total, new_per_day - new_today))
     return {
@@ -200,15 +208,13 @@ def pick_next_card(conn, deck_id: int, rng: random.Random | None = None, now: fl
         return (others or rows)[0] if rows else None
 
     due = conn.execute(
-        "SELECT * FROM cards WHERE deck_id = ? AND state != ? AND due <= ? ORDER BY due",
-        (deck_id, NEW, now),
+        f"SELECT * FROM cards WHERE deck_id = ? AND NOT {FRESH} AND {DUE_AT} <= ? ORDER BY {DUE_AT}",
+        (deck_id, now),
     ).fetchall()
     counts = queue_counts(conn, deck_id, now)
     new_rows = []
     if counts["new_available"] > 0:
-        new_rows = conn.execute(
-            "SELECT * FROM cards WHERE deck_id = ? AND state = ?", (deck_id, NEW)
-        ).fetchall()
+        new_rows = conn.execute(f"SELECT * FROM cards WHERE deck_id = ? AND {FRESH}", (deck_id,)).fetchall()
         deck_row = conn.execute("SELECT new_order FROM decks WHERE id = ?", (deck_id,)).fetchone()
         new_rows = order_new(conn, deck_id, [dict(r) for r in new_rows],
                              (deck_row["new_order"] if deck_row else None) or "random", rng)
@@ -225,7 +231,8 @@ def pick_next_card(conn, deck_id: int, rng: random.Random | None = None, now: fl
         return (fresh_due or fresh_new)[0]
 
     ahead = conn.execute(
-        "SELECT * FROM cards WHERE deck_id = ? AND state IN (?, ?) AND due <= ? ORDER BY due",
+        f"""SELECT * FROM cards WHERE deck_id = ? AND (state IN (?, ?) OR (state = 0 AND met_at IS NOT NULL))
+              AND {DUE_AT} <= ? ORDER BY {DUE_AT}""",
         (deck_id, LEARNING, RELEARNING, now + LEARN_AHEAD_SECONDS),
     ).fetchall()
     card = first(ahead) if ahead else None
@@ -235,7 +242,7 @@ def pick_next_card(conn, deck_id: int, rng: random.Random | None = None, now: fl
     if practice:
         # Keep going with whatever is due soonest (never the same species twice in a row).
         soonest = conn.execute(
-            "SELECT * FROM cards WHERE deck_id = ? ORDER BY state = ?, due LIMIT 5", (deck_id, NEW)
+            f"SELECT * FROM cards WHERE deck_id = ? ORDER BY {FRESH}, {DUE_AT} LIMIT 5", (deck_id,)
         ).fetchall()
         return first(soonest)
     return card

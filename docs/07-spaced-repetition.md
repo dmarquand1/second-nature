@@ -55,6 +55,10 @@ e.g. *Again 1 min · Hard 5 min · Good 3 days · Easy 16 days* for a new card.
    for each review on the same day, so a few Easys in a row on a tiny deck could
    push a species years away.) A wrong answer still counts, so it comes back soon.
 
+A new species with a **meet** card ([09 Decks](09-decks.md#meeting-new-species)) gets a
+warm-up question straight after it that doesn't count; its first real review is when it
+comes back about 3 minutes later, like a learning step.
+
 While a deck is still finding its species, studying waits until it has at least
 4 (`MIN_SPECIES_TO_STUDY`), so you don't see the same one over and over.
 

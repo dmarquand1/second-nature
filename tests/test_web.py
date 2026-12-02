@@ -18,7 +18,7 @@ import pytest
 pytest.importorskip("playwright.sync_api")
 
 from tests.conftest import FakeClient  # noqa: E402
-from tests.test_ui import PNG, fresh_player, page, quiz_ready, server  # noqa: E402,F401  (fixtures)
+from tests.test_ui import PNG, fresh_player, no_meet_cards, page, quiz_ready, server  # noqa: E402,F401  (fixtures)
 
 
 def test_browser_unit_tests(page):
@@ -67,6 +67,7 @@ def test_website_end_to_end(page):
     page.goto(page.base + "/play/#/new")
     page.fill("input[name=name]", "Thrushes")
     page.fill("textarea[name=species]", "Turdus merula\nSong Thrush\nRedwing")
+    no_meet_cards(page)
     page.click("button[type=submit]")
     page.wait_for_url("**/#/deck/*")
     page.goto(page.base + "/play/#/quiz/1")
@@ -117,8 +118,9 @@ def test_starter_deck_and_guided_tour(page):
     _bubble(page, "What is it?")
     page.click(".choice >> nth=0")
     page.wait_for_function(f"IQ.store.get('questions', {first}).answered", timeout=10000)   # it was that question
-    _bubble(page, "How well did you know it?")
-    page.click(".rating.suggested")
+    _bubble(page, "A warm-up")                                # straight after meeting it: doesn't count
+    assert page.locator(".ratings").count() == 0
+    page.click("#warmup-next")
     _bubble(page, "It remembers for you")
     page.click(".guide-bubble [data-next]")
     _bubble(page, "Your progress stays with you")
@@ -253,6 +255,14 @@ def test_meet_a_new_species_first(page):
     page.keyboard.press("Enter")                                          # "Got it, quiz me"
     page.wait_for_selector(".choice", timeout=5000)
     assert page.locator(".intro-card").count() == 0
+    page.keyboard.press("1")                                              # a warm-up: no ratings, Next
+    page.wait_for_selector("#warmup-next", timeout=5000)
+    assert page.locator(".ratings").count() == 0 and "doesn't count" in page.inner_text(".reveal")
+    assert page.evaluate("IQ.store.all('reviews').length") == 0
+    page.keyboard.press("Enter")
+    # The next species is being prepared behind the deck's warm-up (the test clicks through
+    # in a second or two, far faster than anyone reads the meet card), so allow it time.
+    page.wait_for_selector(".choice:not([disabled]), #intro-go", timeout=20000)
 
 
 def test_new_deck_tour(page):

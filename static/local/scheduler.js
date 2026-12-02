@@ -74,17 +74,27 @@ IQ.scheduler = (() => {
 
   const deckCards = (deckId) => S.where("cards", (c) => c.deck_id === deckId);
 
+  // A new species you've just met (the "meet" card, then a warm-up question that doesn't
+  // count): still new to FSRS, but no longer offered as new. It comes back for its first
+  // real review a few minutes later, like a learning step.
+  const isMet = (c) => c.state === F.NEW && c.met_at != null;
+  const metDue = (c) => c.met_at + cfg.MET_AGAIN_SECONDS;
+  const dueAt = (c) => (isMet(c) ? metDue(c) : c.due);
+  const isFresh = (c) => c.state === F.NEW && c.met_at == null;
+
   function queueCounts(deckId, now) {
     now = now ?? U.now();
     const deck = S.get("decks", deckId);
     const newPerDay = deck ? deck.new_per_day : cfg.DEFAULT_NEW_PER_DAY;
     const cards = deckCards(deckId);
-    const due = cards.filter((c) => c.state !== F.NEW && c.due <= now).length;
-    const newTotal = cards.filter((c) => c.state === F.NEW).length;
+    const started = cards.filter((c) => !isFresh(c));
+    const due = started.filter((c) => dueAt(c) <= now).length;
+    const newTotal = cards.filter(isFresh).length;
     const ds = dayStart(now);
     const newToday = new Set(S.where("reviews", (r) => r.deck_id === deckId && r.reviewed_at >= ds &&
-      r.card_before && r.card_before.state === F.NEW).map((r) => r.card_id)).size;
-    const later = cards.filter((c) => c.state !== F.NEW && c.due > now).map((c) => c.due);
+      r.card_before && r.card_before.state === F.NEW).map((r) => r.card_id)
+      .concat(cards.filter((c) => c.met_at != null && c.met_at >= ds).map((c) => c.id))).size;
+    const later = started.filter((c) => dueAt(c) > now).map(dueAt);
     return {
       due, new_available: Math.max(0, Math.min(newTotal, newPerDay - newToday)), new_total: newTotal,
       new_today: newToday, new_per_day: newPerDay, next_due: later.length ? Math.min(...later) : null,
@@ -138,13 +148,13 @@ IQ.scheduler = (() => {
       .map((q) => q.card_id));
     const avoid = new Set([...pending, lastId]);
     const first = (rows) => { const others = rows.filter((r) => !avoid.has(r.id)); return (others.length ? others : rows)[0] || null; };
-    const byDue = (a, b) => (a.due - b.due) || (a.id - b.id);
+    const byDue = (a, b) => (dueAt(a) - dueAt(b)) || (a.id - b.id);
 
     const cards = deckCards(deckId);
-    const due = cards.filter((c) => c.state !== F.NEW && c.due <= now).sort(byDue);
+    const due = cards.filter((c) => !isFresh(c) && dueAt(c) <= now).sort(byDue);
     const counts = queueCounts(deckId, now);
     const newRows = counts.new_available > 0
-      ? orderNew(deckId, cards.filter((c) => c.state === F.NEW), (S.get("decks", deckId) || {}).new_order || "random") : [];
+      ? orderNew(deckId, cards.filter(isFresh), (S.get("decks", deckId) || {}).new_order || "random") : [];
 
     const freshDue = due.filter((r) => !avoid.has(r.id));
     const freshNew = newRows.filter((r) => !avoid.has(r.id));
@@ -154,18 +164,18 @@ IQ.scheduler = (() => {
     }
     if (freshDue.length || freshNew.length) return (freshDue.length ? freshDue : freshNew)[0];
 
-    const ahead = cards.filter((c) => (c.state === F.LEARNING || c.state === F.RELEARNING) &&
-      c.due <= now + LEARN_AHEAD_SECONDS).sort(byDue);
+    const ahead = cards.filter((c) => (c.state === F.LEARNING || c.state === F.RELEARNING || isMet(c)) &&
+      dueAt(c) <= now + LEARN_AHEAD_SECONDS).sort(byDue);
     const card = ahead.length ? first(ahead) : null;
     if (card && !(practice && avoid.has(card.id))) return card;
     if (practice) {
-      const soonest = [...cards].sort((a, b) => ((a.state === F.NEW) - (b.state === F.NEW)) ||
-        ((a.due ?? 0) - (b.due ?? 0)) || (a.id - b.id)).slice(0, 5);
+      const soonest = [...cards].sort((a, b) => (isFresh(a) - isFresh(b)) ||
+        ((dueAt(a) ?? 0) - (dueAt(b) ?? 0)) || (a.id - b.id)).slice(0, 5);
       return first(soonest);
     }
     return card;
   }
 
   return { fsrs, schedule, replayOnce, LEARN_AHEAD_SECONDS, ratingFromAnswer, dayStart, toState, saveState, applyRating,
-           queueCounts, orderNew, pickNextCard };
+           queueCounts, orderNew, pickNextCard, isMet, isFresh };
 })();

@@ -99,10 +99,17 @@ def fresh_player(page, path="/#/"):
     page.goto(page.base + path)
 
 
+def no_meet_cards(page):
+    """On the New deck page: turn off "meet each new species" (for tests where every answer counts)."""
+    page.click("#more-options summary")
+    page.uncheck("input[name=introduce_new]")
+
+
 def _make_deck(page, names="Turdus merula\nSong Thrush\nRedwing\nNotabird"):
     page.goto(page.base + "/#/new")
     page.fill("input[name=name]", "Thrushes")
     page.fill("textarea[name=species]", names)
+    no_meet_cards(page)
     page.click("button[type=submit]")
     page.wait_for_url("**/#/deck/*")
     jobs.wait_idle(10)

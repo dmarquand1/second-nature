@@ -48,7 +48,7 @@ IQ.warmup = (() => {
       if (!S.get("cards", card.id)) continue;
       try {
         await IQ.taxa.ensureDetails(card.taxon_id, o);
-        const obs = await Q.nextObservation(card.taxon_id, deck.place_id, o, deck.hide_dead !== false, deck.photo_choice || "mixed");
+        const obs = await Q.nextObservation(card.taxon_id, deck.place_id, o, deck.hide_dead !== false, deck.photo_choice || "any");
         if (!obs) { await IQ.decks.dropNoPhotoSpecies(deckId, card.taxon_id); removed++; }
         if (obs) {
           await IQ.distractors.prepare(card.taxon_id, deckId, deck.place_id, obs.latitude, obs.longitude,
@@ -57,7 +57,7 @@ IQ.warmup = (() => {
             preload(Q.usablePhotos(obs).slice(0, cfg.MAX_PHOTOS_PER_QUESTION).map((p) => Q.photoUrl(p.url, "medium")));
             // A new species gets a "meet" card first: get its photos and lookalikes ready too
             // (the lookalikes list is the cached "similar species" the wrong answers used).
-            if (card.state === 0 && deck.introduce_new !== false) {
+            if (card.state === 0 && card.met_at == null && deck.introduce_new !== false) {
               const intro = await Q.buildIntro(card, deck, obs, o).catch(() => null);
               if (intro) preload([...intro.photos.map((p) => p.url), ...intro.lookalikes.map((l) => l.photo_url)]);
             }

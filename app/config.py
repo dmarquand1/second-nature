@@ -26,6 +26,7 @@ CACHE_TTL = {
 
 # Quiz defaults
 DEFAULT_NUM_CHOICES = 4          # allowed range 4-6
+MET_AGAIN_SECONDS = 180          # a species you've just met comes back for real after this
 INTRO_PHOTOS = 3                 # "meet a new species": photos of it
 INTRO_LOOKALIKES = 3             # ...and species it's often confused with
 MIN_SPECIES_TO_STUDY = 4         # while a deck is still finding species, wait until it has this many
@@ -53,9 +54,10 @@ ALIVE_OR_DEAD_TERM = 17
 DEAD_VALUE = 19
 
 # Which photo to show next for a species (deck setting "photo_choice"):
-#   mixed - favourited photos come up more often, ordinary ones still appear (default)
+#   any   - favourites make no difference (default since 0.6.1: favourites are often
+#           unusual individuals, such as a white sparrow, so they make poor first examples)
+#   mixed - favourited photos come up more often, ordinary ones still appear
 #   best  - most-favourited first, until you've seen them all
-#   any   - favourites make no difference
 PHOTO_CHOICES = ("mixed", "best", "any")
 
 # Where the wrong answers come from (deck setting "answer_source"):
