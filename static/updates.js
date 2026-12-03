@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.9.5", date: "3 December 2026", items: [
+      "<b>Guess first, then meet.</b> A new species now comes up as a normal question: have a guess, then meet it properly. Guessing first helps it stick, even when you're wrong, and that first guess doesn't count.",
+    ],
+  },
+  {
     version: "0.9.3", date: "3 December 2026", items: [
       "A <b>loading bar</b> while the next photo is fetched from iNaturalist, and the question appears once its photo is ready.",
       "New players: the starter deck's first big cat photos are ready sooner.",

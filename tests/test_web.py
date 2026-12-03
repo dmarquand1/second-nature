@@ -110,20 +110,23 @@ def test_starter_deck_and_guided_tour(page):
     page.wait_for_function("IQ.store.all('questions').length >= 1", timeout=20000)
     first = page.evaluate("IQ.store.all('questions')[0].id")
     page.click(".deck .btn.primary")                         # the tour waits for the player to do it
-    _bubble(page, "Meet a new species")                      # it meets the species first
-    assert page.locator(".intro-card").count() == 1
-    page.click("#intro-go")                                  # then "often confused with"
-    page.wait_for_selector(".intro-card.step-2")
-    page.click("#intro-go")
+    # 0.9.5: a new species is guessed first, then met.
     page.wait_for_selector(".choice", timeout=20000)
+    assert page.locator(".intro-card").count() == 0
     _bubble(page, "A real wildlife photo")
     page.click(".guide-bubble [data-next]")
     _bubble(page, "What is it?")
     page.click(".choice >> nth=0")
     page.wait_for_function(f"IQ.store.get('questions', {first}).answered", timeout=10000)   # it was that question
-    _bubble(page, "A warm-up")                                # straight after meeting it: doesn't count
+    _bubble(page, "That was a new species")                   # a first guess doesn't count
     assert page.locator(".ratings").count() == 0
-    page.click("#warmup-next")
+    page.click("#warmup-next")                                # "Meet the ..."
+    _bubble(page, "Meet the species")
+    assert page.locator(".intro-card").count() == 1
+    page.click("#intro-go")                                  # then "often confused with"
+    page.wait_for_selector(".intro-card.step-2")
+    page.click("#intro-go")
+    page.wait_for_selector(".choice", timeout=20000)
     _bubble(page, "It remembers for you")
     page.click(".guide-bubble [data-next]")
     _bubble(page, "Your progress stays with you")
@@ -237,7 +240,8 @@ def test_intervals_inflated_by_practice_are_put_right(page):
 
 
 def test_meet_a_new_species_first(page):
-    """A new species is shown (photos, description, lookalikes side by side) before its first question."""
+    """0.9.5: a new species is guessed first (that guess doesn't count), then met: photos and
+    description, then its lookalikes side by side."""
     page.route("https://api.inaturalist.org/**", _fake_inat)
     page.route("https://inaturalist-open-data.s3.amazonaws.com/**",
                lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
@@ -248,26 +252,29 @@ def test_meet_a_new_species_first(page):
     page.click("button[type=submit]")
     page.wait_for_url("**/#/deck/*")
     page.goto(page.base + "/play/#/quiz/1")
-    page.wait_for_selector(".intro-card", timeout=20000)
+    # 0.9.5: guess first, then meet it. The question comes first, marked as a new species.
+    page.wait_for_selector(".choice:not([disabled])", timeout=20000)
+    assert page.locator(".intro-card").count() == 0
+    page.keyboard.press("1")                                              # a first guess: no ratings
+    page.wait_for_selector("#warmup-next", timeout=5000)
+    reveal = page.inner_text(".reveal")
+    assert page.locator(".ratings").count() == 0 and "That was a new species" in reveal and "doesn't count" in reveal
+    assert "Meet the" in page.inner_text("#warmup-next")
+    assert page.evaluate("IQ.store.all('reviews').length") == 0
+    page.keyboard.press("Enter")                                          # "Meet the ..."
+    page.wait_for_selector(".intro-card", timeout=5000)
     card = page.inner_text(".intro-card")
     # Two steps (0.9.1): first the species itself...
     assert "New species" in card and "is a bird" in card and "Often confused with" not in card
     assert page.locator(".intro-photos img").count() >= 1
     assert page.get_attribute(".intro-card a[href*='inaturalist.org/taxa/']", "target") == "_blank"
-    page.keyboard.press("1")                                              # answer keys do nothing yet
+    page.keyboard.press("1")                                              # answer keys do nothing here
     assert page.locator(".ratings").count() == 0
     page.keyboard.press("Enter")                                          # "Next: often confused with"
     card = page.inner_text(".intro-card")                                 # ...then its lookalikes
     assert "Often confused with" in card and "is a bird" not in card
     assert page.locator(".lookalikes figure").count() >= 2                 # this one + at least one lookalike
-    page.keyboard.press("Enter")                                          # "Got it, quiz me"
-    page.wait_for_selector(".choice", timeout=5000)
-    assert page.locator(".intro-card").count() == 0
-    page.keyboard.press("1")                                              # a warm-up: no ratings, Next
-    page.wait_for_selector("#warmup-next", timeout=5000)
-    assert page.locator(".ratings").count() == 0 and "doesn't count" in page.inner_text(".reveal")
-    assert page.evaluate("IQ.store.all('reviews').length") == 0
-    page.keyboard.press("Enter")
+    page.keyboard.press("Enter")                                          # "Got it, carry on"
     # The next species is being prepared behind the deck's warm-up (the test clicks through
     # in a second or two, far faster than anyone reads the meet card), so allow it time.
     page.wait_for_selector(".choice:not([disabled]), #intro-go", timeout=20000)
@@ -444,6 +451,10 @@ def test_meet_card_fits_one_screen(page):
         page.set_viewport_size({"width": w, "height": h})
         page.goto(page.base + "/play/#/quiz/1")
         page.reload()                                    # the same page again: start afresh
+        page.wait_for_selector(".choice:not([disabled])", timeout=20000)
+        page.keyboard.press("1")                         # a new species: guess first (0.9.5), then meet it
+        page.wait_for_selector("#warmup-next", timeout=5000)
+        page.keyboard.press("Enter")
         page.wait_for_selector(".intro-card.step-1", timeout=20000)
         page.wait_for_timeout(300)
         assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 2, f"no scrolling at {w}x{h}"

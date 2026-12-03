@@ -18,7 +18,7 @@ def test_each_species_is_met_once(page):
     page.wait_for_timeout(3000)
     page.goto(page.base + "/play/#/quiz/1")
     log = []
-    for step in range(16):
+    for step in range(20):
         page.wait_for_selector(".intro-card, .choice:not([disabled]), .card.done", timeout=30000)
         if page.locator(".intro-card").count():
             if page.locator(".intro-card.step-1").count():     # two steps: count it once
@@ -32,6 +32,8 @@ def test_each_species_is_met_once(page):
         log.append("Q")
         page.keyboard.press("Enter")
     met = [x for x in log if x.startswith("MEET")]
-    assert len(met) >= 4 and len(met) == len(set(met)), log
-    # Meet, warm-up, three times; then quizzed on those before meeting a fourth.
-    assert [x[:4] for x in log[:7]] == ["MEET", "Q", "MEET", "Q", "MEET", "Q", "Q"], log
+    assert len(met) >= 3 and len(met) == len(set(met)), repr(log)
+    # First guess then meet (0.9.5), three times; then quizzed on those before meeting a fourth
+    # (whether a fourth comes within 20 steps depends on which answers were right).
+    assert [x[:4] for x in log[:7]] == ["Q", "MEET", "Q", "MEET", "Q", "MEET", "Q"], repr(log)
+    assert log[7][:4] == "Q", repr(log)

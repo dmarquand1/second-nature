@@ -143,15 +143,15 @@ function QuizView(deckId) {
     if (!alive) return;
     if (!q0.done) {
       // Wait for the first photo, so the question appears whole rather than as a black box.
-      loading.step(q0.intro && !q0.met ? "Downloading the photos…" : "Downloading the photo…", 95);
-      await photoReady(q0.intro && !q0.met ? (q0.intro.photos[0] || {}).url : q0.photos[0].url);
+      loading.step("Downloading the photo…", 95);
+      await photoReady(q0.photos[0].url);
       if (!alive) return;
     }
     loading.finish();
     current = q0;
     showQueue(current.counts);
     if (current.done) return showDone(current.counts);
-    if (current.intro && !current.met) return showIntro(current);
+    // A new species (0.9.5): you guess first, then meet it (see rateAndNext).
 
     answered = false; result = null; photoIndex = 0;
     const q = current;
@@ -216,7 +216,7 @@ function QuizView(deckId) {
       <section class="card intro-card step-1">
         <div class="intro-top">
           <div><span class="pill new">New species</span><h2>${taxonLabel(t)} ${redListBadge(t.red_list)}</h2></div>
-          <button class="btn primary" id="intro-go">${i.lookalikes.length ? "Next: often confused with" : "Got it, quiz me"} <kbd>Enter</kbd></button>
+          <button class="btn primary" id="intro-go">${i.lookalikes.length ? "Next: often confused with" : "Got it, carry on"} <kbd>Enter</kbd></button>
         </div>
         <div class="intro-body">
           <div class="intro-left">
@@ -248,7 +248,7 @@ function QuizView(deckId) {
     if (meeting && introStep === 1 && card && card.querySelector(".intro-right")) {
       introStep = 2;
       card.classList.replace("step-1", "step-2");
-      document.getElementById("intro-go").innerHTML = "Got it, quiz me <kbd>Enter</kbd>";
+      document.getElementById("intro-go").innerHTML = "Got it, carry on <kbd>Enter</kbd>";
       if (window.scrollY > 0) window.scrollTo({ top: 0 });
       return;
     }
@@ -257,8 +257,8 @@ function QuizView(deckId) {
   function startAfterIntro() {
     if (!meeting || !current) return;
     meeting = false;
-    current.met = true;
-    show(Promise.resolve(current));
+    current = null;
+    show();
   }
 
   // Show the medium photo straight away, then swap in the large one once it has loaded.
@@ -403,12 +403,13 @@ function QuizView(deckId) {
           <h3>${r.correct ? "Correct!" : "Not quite."}</h3>
           <p>It's ${taxonLabel(r.answer)} ${r.answer.red_list && !r.answer.red_list.threatened ? redListBadge(r.answer.red_list) : ""}</p>
           ${redListBanner(r.answer.red_list)}
-          ${r.warmup ? `<p class="small warmup-note">That was a warm-up straight after meeting it, so it doesn't count yet.
-            It comes back in a few minutes for real.</p>` : ""}
+          ${r.warmup ? `<p class="small warmup-note"><b>That was a new species</b>, so this guess doesn't count.
+            Meet it now, and it comes back in a few minutes for real.</p>` : ""}
         </div>
         <div class="rv-side">
           ${r.warmup ? `
-          <div class="row"><button class="btn primary" id="warmup-next">Next <kbd>Enter</kbd></button></div>` : `
+          <div class="row"><button class="btn primary" id="warmup-next">${current.intro
+            ? `Meet the ${esc(r.answer.common_name || r.answer.name)}` : "Next"} <kbd>Enter</kbd></button></div>` : `
           <p class="small muted rate-help">${r.correct ? "How well did you know it? Press Enter to keep the suggested rating." : "Wrong answers are rated Again, so you'll see it again soon."}</p>
           <div class="ratings">
             ${[1, 2, 3, 4].map((n) => `
@@ -473,6 +474,13 @@ function QuizView(deckId) {
       if (!r.correct && rating !== 1) { result = r; return; }
       try { await api.post(`/api/questions/${current.question_id}/rate`, { rating }); }
       catch (e) { toast(e.message, true); }
+    }
+    // A new species' first guess (0.9.5): guess first, then meet it. Research on "pretesting"
+    // shows a guess before being taught makes the lesson stick better, even when the guess
+    // is wrong. Its answer doesn't count; the species comes back in a few minutes for real.
+    if (r.warmup && current && current.intro) {
+      answered = false;
+      return showIntro(current);
     }
     answered = false; current = null;
     show();

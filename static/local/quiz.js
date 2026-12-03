@@ -278,7 +278,8 @@ IQ.quiz = (() => {
       id: obs.id, uri: `https://www.inaturalist.org/observations/${obs.id}`, observer: obs.observer, observed_on: obs.observed_on, place_guess: obs.place_guess,
       photos: usablePhotos(obs).slice(0, cfg.MAX_PHOTOS_PER_QUESTION).map((p) => ({ ...p, ...licenceInfo(p.license) })),
     };
-    // Straight after the "meet" card you'd always get it right, so this answer is a warm-up:
+    // A new species' first answer is a guess before you meet it (0.9.5; before that, a warm-up
+    // straight after meeting it), so it doesn't count:
     // no review, FSRS untouched. The species is marked as met and comes back for real soon.
     if (q.introduced) {
       if (!q.answered) {
@@ -309,7 +310,7 @@ IQ.quiz = (() => {
   async function rate(questionId, rating) {
     rating = Number(rating);
     if (![1, 2, 3, 4].includes(rating)) throw U.error("Rating must be 1 (Again), 2 (Hard), 3 (Good) or 4 (Easy).");
-    if ((S.get("questions", questionId) || {}).introduced) throw U.error("A warm-up answer (straight after meeting a species) has no rating.");
+    if ((S.get("questions", questionId) || {}).introduced) throw U.error("A first guess at a new species has no rating.");
     const review = S.where("reviews", (r) => r.question_id === questionId)[0];
     if (!review) throw U.error("Answer the question first.");
     if (!review.correct && rating !== 1) throw U.error("A wrong answer is always rated Again.");

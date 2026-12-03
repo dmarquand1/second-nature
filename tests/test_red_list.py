@@ -87,19 +87,19 @@ def test_website_threatened_banner_on_meet_card_and_answer(page):
     page.click("button[type=submit]")
     page.wait_for_url("**/#/deck/*")
     page.goto(page.base + "/play/#/quiz/1")
-    page.wait_for_selector(".intro-card", timeout=20000)
+    # 0.9.5: guess first (nothing on the question that gives it away), then meet it.
+    page.wait_for_selector(".choice:not([disabled])", timeout=20000)
+    assert page.locator(".rl, .rl-banner").count() == 0           # nothing on the question
+    page.keyboard.press("1")
+    page.wait_for_selector(".reveal")
+    assert "Threatened with extinction" in page.inner_text(".reveal .rl-banner")
+    page.keyboard.press("Enter")                                  # "Meet the Song Thrush"
+    page.wait_for_selector(".intro-card", timeout=5000)
     assert "Song Thrush" in page.inner_text(".intro-card h2")
     assert page.locator(".intro-card h2 .rl-EN").count() == 1
     banner = page.inner_text(".intro-card .rl-banner")
     assert "Threatened with extinction" in banner and "Endangered" in banner and "IUCN Red List" in banner
     assert page.get_attribute(".intro-card .rl-banner a", "href").startswith("https://www.iucnredlist.org/")
-    page.keyboard.press("Enter")                                  # then "often confused with"
-    page.keyboard.press("Enter")
-    page.wait_for_selector(".choice:not([disabled])", timeout=5000)
-    assert page.locator(".rl, .rl-banner").count() == 0           # nothing on the question
-    page.keyboard.press("1")
-    page.wait_for_selector(".reveal")
-    assert "Threatened with extinction" in page.inner_text(".reveal .rl-banner")
     page.goto(page.base + "/play/#/deck/1")
     page.wait_for_selector(".card.sp .rl-EN", timeout=5000)      # badge in the species list
     assert page.locator(".card.sp .rl").count() == 1             # only threatened species get one there

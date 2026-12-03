@@ -37,16 +37,6 @@ const Tutorial = (() => {
       done: () => onQuiz() || location.hash === "#/new",
     },
     {
-      // Only when the first species is new to them (the deck setting is on): otherwise this
-      // step finishes straight away, before it's shown.
-      when: onQuiz,
-      target: () => document.getElementById("intro-go"),
-      title: "Meet a new species",
-      text: () => "Before you're quizzed on a species you haven't seen, you meet it: photos and a short description, then (tap <b>Next</b>) the species it's most often confused with. Have a look, then tap <b>Got it, quiz me</b>.",
-      done: () => !!document.querySelector(".main-photo"),
-      doneEarly: true, noDim: true,
-    },
-    {
       when: onQuiz,
       target: () => document.querySelector(".main-photo"),
       title: "A real wildlife photo",
@@ -58,19 +48,29 @@ const Tutorial = (() => {
       when: onQuiz,
       target: () => document.querySelector(".choices"),
       title: "What is it?",
-      text: () => "Pick the species you think it is. Have a go: you learn from mistakes too.",
+      text: () => "Pick the species you think it is. You haven't met it yet, so take a guess: guessing first helps it stick, even when you're wrong.",
       done: () => !!document.querySelector(".reveal"),
     },
     {
       when: onQuiz,
       target: () => document.querySelector(".reveal"),
-      title: () => document.querySelector(".ratings") ? "How well did you know it?" : "A warm-up",
+      title: () => document.querySelector(".ratings") ? "How well did you know it?" : "That was a new species",
       text: () => !document.querySelector(".ratings")
-        ? "Straight after meeting a species you'd get it right anyway, so this one doesn't count. It comes back in a few minutes for real. Tap <b>Next</b>."
+        ? "A first guess doesn't count. Now meet it properly: tap the green button."
         : document.querySelector(".reveal.ok")
         ? "Well done! Now say how easy it was. We've picked a rating for you: tap it (or another) to carry on."
         : "Not this time, but now you know. Tap <b>Again</b> and it will come back soon.",
       done: () => !document.querySelector(".reveal") && !!document.querySelector(".choices, .card.done, .intro-card"),
+    },
+    {
+      // Only when the first species was new to them (the deck setting is on): otherwise this
+      // step finishes straight away, before it's shown.
+      when: onQuiz,
+      target: () => document.getElementById("intro-go"),
+      title: "Meet the species",
+      text: () => "Photos and a short description, then (tap <b>Next</b>) the species it's most often confused with. It comes back in a few minutes for real. Tap <b>Got it, carry on</b> when you're ready.",
+      done: () => !document.querySelector(".intro-card") && !!document.querySelector(".choices, .card.done"),
+      doneEarly: true, noDim: true,
     },
     {
       when: onQuiz,

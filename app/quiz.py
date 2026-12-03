@@ -345,7 +345,8 @@ def answer_question(question_id: int, chosen_taxon_id: int, response_ms: int | N
             "photos": [{**p, **licence_info(p.get("license"))}
                        for p in json.loads(obs["photos"])[: config.MAX_PHOTOS_PER_QUESTION]],
         }
-        # Straight after the "meet" card you'd always get it right, so this answer is a warm-up:
+        # A new species' first answer is a guess before you meet it (0.9.5; before that, a warm-up
+        # straight after meeting it), so it doesn't count:
         # no review, FSRS untouched. The species is marked as met and comes back for real soon.
         if q["introduced"]:
             if not q["answered"]:
@@ -415,7 +416,7 @@ def rate_question(question_id: int, rating: int) -> dict:
     with get_conn() as conn:
         q = conn.execute("SELECT introduced FROM questions WHERE id = ?", (question_id,)).fetchone()
         if q and q["introduced"]:
-            raise QuizError("A warm-up answer (straight after meeting a species) has no rating.")
+            raise QuizError("A first guess at a new species has no rating.")
         review = conn.execute("SELECT * FROM reviews WHERE question_id = ?", (question_id,)).fetchone()
         if not review:
             raise QuizError("Answer the question first.")

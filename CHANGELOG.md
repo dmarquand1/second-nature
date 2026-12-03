@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.5 (2026-12-03) - guess first, then meet
+
+- **A new species is now guessed first, then met.** Its first question looks like any other (marked "New
+  species"); you take a guess, the result says "That was a new species" and doesn't count, and **Meet the …**
+  (or Enter) opens its meet card (the species, then "often confused with"). It comes back a few minutes later
+  for real. Guessing before being taught makes the lesson stick better even when the guess is wrong (the
+  "pretesting effect"), and it's more of a game than being handed the answer first. Before, the meet card came
+  first and the question straight after it was a warm-up. Local app and website; the stored data is the same.
+- The setting is now called **Meet each new species after a first guess**. The welcome tour follows the new
+  order.
+- Tests: the meet card, Red List, one-screen, meet-once and welcome tour tests follow the new order (guess,
+  then meet).
+
 ## 0.9.4 (2026-12-03) - starter deck starts with the Tiger
 
 - New players' starter deck now starts with the **Tiger** instead of the Lion, whose main iNaturalist photo

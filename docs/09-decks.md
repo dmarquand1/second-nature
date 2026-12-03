@@ -84,8 +84,15 @@ Deck page > **Edit deck**:
 
 ## Meeting new species
 
-The first time a species comes up, a **meet** card shows it before the question, in two
-steps so the photos can be big on any screen (0.9.1). Step 1, the species itself:
+The first time a species comes up, you **guess first, then meet it** (0.9.5). The question
+looks like any other, marked "New species". Your guess doesn't count (no rating, no change to
+its spaced repetition schedule, not in your stats): the result says "That was a new species"
+and **Meet the …** (or Enter) opens its **meet** card. Guessing before being taught makes the
+lesson stick better, even when the guess is wrong (the "pretesting effect"), and it's more
+fun than being handed the answer. (Before 0.9.5 the meet card came first, then a warm-up.)
+
+The meet card has two steps so the photos can be big on any screen (0.9.1). Step 1, the
+species itself:
 
 * up to 3 photos of it: its main iNaturalist photo, then a fixed shuffle of other
   observations (not the question's). The 3 most-favourited observations are skipped when
@@ -101,17 +108,15 @@ steps so the photos can be big on any screen (0.9.1). Step 1, the species itself
   it (iNaturalist's "similar species", which comes from real misidentifications), side by
   side with a photo of this one.
 
-Then **Got it, quiz me** (or Enter) shows the question. Having just seen the species,
-you'd get that one right anyway, so it's a **warm-up that doesn't count**: no rating, no
-change to its spaced repetition schedule, and it isn't in your stats. The species then
+Then **Got it, carry on** (or Enter) moves on. The species
 comes back about 3 minutes later (`MET_AGAIN_SECONDS`) for its first real review, which
 counts as normal. It does use up one of the day's new species.
 You meet at most 3 new species (`MAX_NEW_IN_PROGRESS`) before you're quizzed on them: once
 3 are met but not yet learned, they come back (a little early if need be) before the next
-new one, so you're never handed a long run of answers. Everything on the card comes from
-what the question needs anyway or from saved answers, and the warm-up downloads its photos
-ahead, so it appears as fast as a question. Turn it off with **Meet each new species before
-it's quizzed** (under **More options** on the New deck page, or **Edit**). It's on by default.
+new one, so you're never facing a long run of brand-new species. Everything on the card comes from
+what the question needs anyway or from saved answers, and its photos are downloaded with
+the question, so it appears at once. Turn it off with **Meet each new species after a
+first guess** (under **More options** on the New deck page, or **Edit**). It's on by default.
 
 Not every species has a Wikipedia article, and none of this says which features to look
 for; the side-by-side lookalikes are the most useful part for that.

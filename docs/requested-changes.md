@@ -99,6 +99,12 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 50. Guess first, then meet
+*Requested 2026-12-03.* Status: **Done (0.9.5)**.
+
+Instead of the meet card then a warm-up that doesn't count, quiz first without introducing
+the species, then meet it: "That was a new species…". The first guess doesn't count.
+
 ### 49. Friendlier first photo
 *Requested 2026-12-03.* Status: **Done (0.9.4)**.
 
@@ -371,6 +377,7 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 | Meet card photos in equal squares (laptop); map below the answers on phones | 0.9.2 |
 | Loading bar while a question is prepared | 0.9.3 |
 | Starter deck starts with the Tiger (friendlier first photo) | 0.9.4 |
+| Guess first, then meet a new species | 0.9.5 |
 | Fixed: phone page wider than the screen (iPhone) | 0.9.0 |
 | Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |

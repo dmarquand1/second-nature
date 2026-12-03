@@ -77,7 +77,7 @@ function NewDeckView() {
         <label class="check"><input type="checkbox" name="hide_dead" checked>
           Hide photos of dead organisms (observations that iNaturalist users tagged "Dead")</label>
         <label class="check"><input type="checkbox" name="introduce_new" checked>
-          Meet each new species before it's quizzed (photos, description and lookalikes)</label>
+          Meet each new species after a first guess (photos, description and lookalikes)</label>
         <label class="check" data-for="taxon place"><input type="checkbox" name="skip_introduced" checked>
           Leave out introduced species (where iNaturalist's checklists say so)</label>
       </details>
