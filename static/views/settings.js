@@ -62,7 +62,7 @@ async function SettingsView() {
           (<a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">privacy policy</a>)</li>
         <li><b>cdnjs (Cloudflare)</b>, which serves the map code (Leaflet)</li>
         ${IQ.visits && IQ.visits.enabled() ? `<li><b>GoatCounter</b>, which counts visits anonymously: which screen
-          was opened (without deck details) and the site you came from. No cookies, nothing stored in your browser,
+          was opened (without deck details), your screen size and the site you came from. No cookies, nothing stored in your browser,
           and it can't follow you from visit to visit
           (<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">privacy policy</a>)</li>` : ""}
       </ul>

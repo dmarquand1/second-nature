@@ -21,7 +21,10 @@ def test_visit_counts_send_only_the_screen(page):
     })""")
     assert v["enabled"] is False                          # no code filled in, and this is localhost
     assert v["names"] == ["/", "/", "/quiz", "/deck/edit", "/new", "/stats"]   # no deck numbers
-    assert v["url"].startswith("https://mysite.goatcounter.com/count?p=%2Fquiz&r=https%3A%2F%2Fsocial.example")
+    assert v["url"].startswith("https://mysite.goatcounter.com/count?p=%2Fquiz&s=")
+    assert "&r=https%3A%2F%2Fsocial.example" in v["url"]
+    size = v["url"].split("&s=")[1].split("&")[0].split("%2C")          # width,height,pixel ratio (0.9.8)
+    assert len(size) == 3 and int(size[0]) > 0 and int(size[1]) > 0 and float(size[2]) > 0
     assert "&r=" not in v["own"]                          # moving around this site isn't a referrer
     assert "GoatCounter" not in page.inner_text("#privacy")   # only listed when it's switched on
     page.goto(page.base + "/play/#/new")

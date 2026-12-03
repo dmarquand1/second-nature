@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.8 (2026-12-03) - screen sizes in visit counts
+
+- Visit counts now include the **screen size** (width, height and pixel density, as GoatCounter's own script
+  sends it), so GoatCounter can show how many visitors use phones, tablets or computers instead of
+  "unknown". Settings → Privacy and the docs say so.
+
 ## 0.9.7 (2026-12-03) - starter deck starts with the Leopard
 
 - New players' starter deck now starts with the **Leopard**. The Tiger's first iNaturalist photo, a new

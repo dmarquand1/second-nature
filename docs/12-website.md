@@ -138,7 +138,8 @@ To see how many people use the website, it can count visits with
 [GoatCounter](https://www.goatcounter.com): free for non-commercial sites, no cookies,
 nothing saved in the player's browser, and no way to follow one person between visits.
 Each screen a player opens sends one tiny request saying only which screen it was, with
-deck numbers taken out (`/quiz`, `/new`, `/settings`...), plus the site they came from
+deck numbers taken out (`/quiz`, `/new`, `/settings`...), the screen size (so you can
+see phones vs laptops), plus the site they came from
 on their first screen. Opening the next question doesn't count again. Nothing is sent
 from your own computer (`localhost`) or from browsers set to Do Not Track.
 
