@@ -14,7 +14,7 @@ window.IQ = window.IQ || {};
 IQ.visits = (() => {
   // Your GoatCounter code: the "mysite" part of https://mysite.goatcounter.com.
   // Leave it empty ("") to turn counting off.
-  const GOATCOUNTER_CODE = "";
+  const GOATCOUNTER_CODE = "second-nature";
 
   const LOCAL_HOSTS = ["localhost", "127.0.0.1", "::1", "[::1]", ""];
 
