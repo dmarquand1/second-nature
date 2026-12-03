@@ -140,12 +140,7 @@ function QuizView(deckId) {
         if (e.target.closest("#cmp-hide")) toggleCompare(false);
         return;
       }
-      const m = e.target.closest("#map");
-      if (!m) return openZoom();
-      if (m.classList.contains("map-inset") && !e.target.closest(".leaflet-control")) {
-        m.classList.toggle("map-big");
-        if (map) setTimeout(() => map && map.invalidateSize(), 0);
-      }
+      if (!e.target.closest("#map")) openZoom();
     });
     quiz.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => answer(+b.dataset.id)));
     drawMap(loc);
@@ -275,8 +270,11 @@ function QuizView(deckId) {
   function placeMap() {
     const el = document.getElementById("map"), photo = document.querySelector("#quiz .main-photo");
     if (!el || !photo) return;
-    if (narrow()) { if (el.parentElement !== photo) photo.appendChild(el); el.classList.add("map-inset"); }
-    else { const side = document.querySelector("#quiz .side"); if (el.parentElement !== side) side.prepend(el); el.classList.remove("map-inset", "map-big"); }
+    // Phones (0.9.2): the map goes below the answers. You rarely need it to answer, and in the
+    // photo's corner it was too small to be useful; scroll down to see it.
+    const side = document.querySelector("#quiz .side");
+    if (narrow()) { const ch = side.querySelector(".choices"); if (el.previousElementSibling !== ch) ch.after(el); el.classList.add("map-below"); }
+    else { if (el.parentElement !== side || side.firstElementChild !== el) side.prepend(el); el.classList.remove("map-below"); }
     if (map) setTimeout(() => map && map.invalidateSize(), 0);
   }
   function fit() {
@@ -296,7 +294,10 @@ function QuizView(deckId) {
     } else rest += sheetH;
     const h = Math.round(window.innerHeight - top - rest - nav - 12);
     photo.style.height = `${Math.max(narrow() ? 160 : 220, Math.min(h, 680))}px`;
-    if (!narrow()) {
+    if (narrow()) {
+      const m = document.getElementById("map");
+      if (m) { m.style.display = ""; m.style.height = ""; }
+    } else {
       // The side column must fit too: the map gives way (and hides while the result is shown).
       const m = document.getElementById("map");
       if (m) {

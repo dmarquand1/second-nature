@@ -43,6 +43,6 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] Leave out introduced species from group and place decks (0.6.2); new decks start with common species (0.6.3)
 - [x] Compare after a mix-up: the right answer and your pick side by side, instantly (0.7.0)
 - [x] Ready-made deck gallery: about 30 decks, animals, plants and fungi, all over the world (0.8.0)
-- [x] Everything on one screen while playing: result panel at the bottom, map in the photo on phones (0.8.1)
+- [x] Everything on one screen while playing: result panel at the bottom, map in the photo on phones (0.8.1; back below the answers in 0.9.2)
 - [x] IUCN Red List status, with a clear warning for species threatened with extinction (0.9.0)
-- [x] Bigger comparisons: after a mix-up the comparison fills the photo area (0.9.0); meet card in two steps, the species then its lookalikes (0.9.1)
+- [x] Bigger comparisons: after a mix-up the comparison fills the photo area (0.9.0); meet card in two steps, the species then its lookalikes (0.9.1), square photos (0.9.2)

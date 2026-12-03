@@ -321,12 +321,13 @@ def test_phone_layout(page):
     page.wait_for_url("**/#/deck/*")
     page.goto(page.base + "/play/#/quiz/1")
     quiz_ready(page, ".choice")
-    # One screen (0.8.1): the map sits inside the photo, and everything fits without scrolling.
-    assert page.locator(".main-photo #map.map-inset").count() == 1, "map in the photo's corner"
+    # Photo and all the answers on one screen (0.8.1); the map is below the answers (0.9.2: in
+    # the photo's corner it was too small), so you scroll down to see it.
     choices = page.locator(".choices").bounding_box()
     assert choices["y"] + choices["height"] <= 844 - 56, "all four answers above the menu"
     assert "Oxford" in page.inner_text(".photo-meta"), "place written on the photo"
-    assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 2, "no scrolling"
+    m = page.locator(".side .choices + #map.map-below").bounding_box()
+    assert m and m["y"] >= choices["y"] + choices["height"] and m["width"] >= 300 and m["height"] >= 200, "big map below the answers"
     # The result slides up from the bottom, in view, above the menu.
     page.locator(".choice").first.click()
     page.wait_for_selector("#reveal.sheet.open")

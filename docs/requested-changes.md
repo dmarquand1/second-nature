@@ -99,6 +99,18 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 47. Map below the answers on phones
+*Requested 2026-12-03.* Status: **Done (0.9.2)**.
+
+In the photo's corner (0.8.1) the map was too small or not shown. You rarely need it to answer,
+so it's back below the answers, full width.
+
+### 46. Square photos on the meet card
+*Requested 2026-12-03.* Status: **Done (0.9.2)**.
+
+On a laptop the species' photos were one wide photo and two long thin ones. Now three equal
+squares in one row.
+
 ### 45. Phone page wider than the screen
 *Reported 2026-12-03.* Status: **Done (0.9.0)**.
 
@@ -343,6 +355,7 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 | Red List status, with a warning for species threatened with extinction | 0.9.0 |
 | Bigger photos when comparing (comparison over the photo after a mix-up) | 0.9.0 |
 | Meet card in two steps: the species, then its lookalikes, big | 0.9.1 |
+| Meet card photos in equal squares (laptop); map below the answers on phones | 0.9.2 |
 | Fixed: phone page wider than the screen (iPhone) | 0.9.0 |
 | Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |

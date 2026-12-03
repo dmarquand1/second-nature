@@ -5,6 +5,12 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.9.2", date: "3 December 2026", items: [
+      "Meeting a new species on a laptop: three equal square photos in a row.",
+      "Phones: the map is back below the answers, full size. Scroll down to see it.",
+    ],
+  },
+  {
     version: "0.9.1", date: "3 December 2026", items: [
       "Meeting a new species now has two steps, so the photos are big on every screen: first the species, then <b>Often confused with</b> side by side. Press Enter to go on.",
     ],

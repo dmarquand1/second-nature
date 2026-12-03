@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.2 (2026-12-03) - square photos, map back below on phones
+
+- **Meet card, laptops: the species' photos are three equal squares in one row**, as big as the screen allows
+  (instead of one wide photo and two thin strips). Phones keep one big photo and two small ones beside it.
+- **Phones: the map is back below the answers**, full width (scroll down to see it). In the photo's corner it
+  was too small or hidden, and you rarely need it to answer.
+- Tests: the phone layout test checks the big map below the answers.
+
 ## 0.9.1 (2026-12-03) - meet card in two steps
 
 - **Meeting a new species has two steps**, so the photos can be big on any screen (on laptops and phones the
