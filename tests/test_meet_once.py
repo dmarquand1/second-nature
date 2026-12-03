@@ -21,7 +21,8 @@ def test_each_species_is_met_once(page):
     for step in range(16):
         page.wait_for_selector(".intro-card, .choice:not([disabled]), .card.done", timeout=30000)
         if page.locator(".intro-card").count():
-            log.append("MEET " + page.inner_text(".intro-card h2"))
+            if page.locator(".intro-card.step-1").count():     # two steps: count it once
+                log.append("MEET " + page.inner_text(".intro-card h2"))
             page.keyboard.press("Enter")
             continue
         if page.locator(".card.done").count():

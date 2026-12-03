@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.1 (2026-12-03) - meet card in two steps
+
+- **Meeting a new species has two steps**, so the photos can be big on any screen (on laptops and phones the
+  lookalikes were still squashed in 0.9.0). Step 1 is the species itself: photos, description, Red List status.
+  Enter (or "Next: often confused with") shows step 2: this one beside the species it's most often confused
+  with, filling the screen (a row of four on a laptop, two by two on a phone). Enter again starts the quiz.
+  Nobody skips the comparison; a species with no lookalikes has just the first step. The welcome tour mentions
+  the extra step. Lookalike photos at a small laptop size went from 216 x 140 to 276 x 260 pixels, and on a
+  phone from 80 x 93 to 164 x 164.
+- Tests: the meet card tests go through both steps; each step fits one screen at laptop and phone sizes, with
+  lookalike photos at least 150 pixels tall.
+
 ## 0.9.0 (2026-12-03) - Red List status, bigger comparisons
 
 - **IUCN Red List status.** Each species now shows its worldwide IUCN Red List status as a coloured badge

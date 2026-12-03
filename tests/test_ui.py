@@ -129,9 +129,10 @@ def test_build_progress_and_not_found_report(page):
 def quiz_ready(page, sel=".choice:not([disabled])", timeout=20000):
     """Wait for the question; if a "meet a new species" card comes first, carry on past it."""
     page.wait_for_selector(f"{sel}, #intro-go", timeout=timeout)
-    if page.locator("#intro-go").count():
-        page.keyboard.press("Enter")
-        page.wait_for_selector(sel, timeout=timeout)
+    for _ in range(2):                  # two steps: the species, then "often confused with"
+        if page.locator("#intro-go").count():
+            page.keyboard.press("Enter")
+    page.wait_for_selector(sel, timeout=timeout)
 
 
 def test_quiz_prepares_questions_ahead_and_zoom(page):

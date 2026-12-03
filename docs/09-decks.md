@@ -84,7 +84,8 @@ Deck page > **Edit deck**:
 
 ## Meeting new species
 
-The first time a species comes up, a **meet** card shows it before the question:
+The first time a species comes up, a **meet** card shows it before the question, in two
+steps so the photos can be big on any screen (0.9.1). Step 1, the species itself:
 
 * up to 3 photos of it: its main iNaturalist photo, then a fixed shuffle of other
   observations (not the question's). The 3 most-favourited observations are skipped when
@@ -92,6 +93,10 @@ The first time a species comes up, a **meet** card shows it before the question:
   (a white or melanistic one) rather than a typical example;
 * a short description: the start of its Wikipedia article, when it has one, with a link;
 * a link to its iNaturalist page;
+* its IUCN Red List status (see [Red List status](#red-list-status)).
+
+**Next: often confused with** (or Enter) shows step 2:
+
 * **Often confused with**: up to 3 species that people on iNaturalist most often mix up with
   it (iNaturalist's "similar species", which comes from real misidentifications), side by
   side with a photo of this one.

@@ -42,7 +42,7 @@ const Tutorial = (() => {
       when: onQuiz,
       target: () => document.getElementById("intro-go"),
       title: "Meet a new species",
-      text: () => "Before you're quizzed on a species you haven't seen, you meet it: photos, a short description, and the species it's most often confused with. Have a look, then tap <b>Got it, quiz me</b>.",
+      text: () => "Before you're quizzed on a species you haven't seen, you meet it: photos and a short description, then (tap <b>Next</b>) the species it's most often confused with. Have a look, then tap <b>Got it, quiz me</b>.",
       done: () => !!document.querySelector(".main-photo"),
       doneEarly: true, noDim: true,
     },

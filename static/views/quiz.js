@@ -158,20 +158,24 @@ function QuizView(deckId) {
   }
 
   // "Meet a new species": before its first question, show the species itself.
-  let meeting = false;
+  // Two steps (0.9.1), so each can use the whole screen: first the species itself (photos,
+  // description, Red List), then "Often confused with" (this one beside its lookalikes).
+  // Enter (or the button) moves on; nobody skips the comparison. No lookalikes: one step.
+  let meeting = false, introStep = 1;
   function showIntro(q) {
     meeting = true;
+    introStep = 1;
     const i = q.intro, t = i.taxon;
     const me = i.photos[0];
-    // One screen, no scrolling: the photos and summary on the left, "Often confused with" on
-    // the right (stacked on a phone, with the lookalikes in one row), the button always in view.
+    // Each step fits one screen, no scrolling, the button always in view: step 1 the photos,
+    // Red List status and summary; step 2 "Often confused with" (this one and its lookalikes, big).
     const small = (p) => `${esc(p.attribution || "")}${p.license_url
       ? ` · <a href="${esc(p.license_url)}" target="_blank" rel="noopener">${esc(p.license_name)}</a>` : ""}`;
     document.getElementById("quiz").innerHTML = `
-      <section class="card intro-card">
+      <section class="card intro-card step-1">
         <div class="intro-top">
           <div><span class="pill new">New species</span><h2>${taxonLabel(t)} ${redListBadge(t.red_list)}</h2></div>
-          <button class="btn primary" id="intro-go">Got it, quiz me <kbd>Enter</kbd></button>
+          <button class="btn primary" id="intro-go">${i.lookalikes.length ? "Next: often confused with" : "Got it, quiz me"} <kbd>Enter</kbd></button>
         </div>
         <div class="intro-body">
           <div class="intro-left">
@@ -194,9 +198,20 @@ function QuizView(deckId) {
           </div>` : ""}
         </div>
       </section>`;
-    document.getElementById("intro-go").onclick = startAfterIntro;
+    document.getElementById("intro-go").onclick = introNext;
     if (window.scrollY > 0) window.scrollTo({ top: 0 });
     fillAhead();
+  }
+  function introNext() {
+    const card = document.querySelector(".intro-card");
+    if (meeting && introStep === 1 && card && card.querySelector(".intro-right")) {
+      introStep = 2;
+      card.classList.replace("step-1", "step-2");
+      document.getElementById("intro-go").innerHTML = "Got it, quiz me <kbd>Enter</kbd>";
+      if (window.scrollY > 0) window.scrollTo({ top: 0 });
+      return;
+    }
+    startAfterIntro();
   }
   function startAfterIntro() {
     if (!meeting || !current) return;
@@ -418,7 +433,7 @@ function QuizView(deckId) {
 
   function onKey(e) {
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
-    if (meeting) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); startAfterIntro(); } return; }
+    if (meeting) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); introNext(); } return; }
     if (current && !current.done && (e.key === "z" || e.key === "Z")) { openZoom(); return; }
     if (answered && (e.key === "c" || e.key === "C") && document.getElementById("compare")) { toggleCompare(); return; }
     if (current && !current.done && e.key === "ArrowLeft") { setPhoto(photoIndex - 1); return; }

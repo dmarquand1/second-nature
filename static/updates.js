@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.9.1", date: "3 December 2026", items: [
+      "Meeting a new species now has two steps, so the photos are big on every screen: first the species, then <b>Often confused with</b> side by side. Press Enter to go on.",
+    ],
+  },
+  {
     version: "0.9.0", date: "3 December 2026", items: [
       "<b>Red List status</b>: species show their IUCN Red List status, and species <b>threatened with extinction</b> get a clear warning when you meet them and when you answer.",
       "Get one wrong and the <b>comparison now fills the photo area</b>: this photo, the right answer and your pick, big enough to see the differences. Press C to hide it.",

@@ -93,6 +93,7 @@ def test_website_threatened_banner_on_meet_card_and_answer(page):
     banner = page.inner_text(".intro-card .rl-banner")
     assert "Threatened with extinction" in banner and "Endangered" in banner and "IUCN Red List" in banner
     assert page.get_attribute(".intro-card .rl-banner a", "href").startswith("https://www.iucnredlist.org/")
+    page.keyboard.press("Enter")                                  # then "often confused with"
     page.keyboard.press("Enter")
     page.wait_for_selector(".choice:not([disabled])", timeout=5000)
     assert page.locator(".rl, .rl-banner").count() == 0           # nothing on the question

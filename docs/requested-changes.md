@@ -106,12 +106,13 @@ On an iPhone the quiz needed scrolling sideways to see the answers and the map. 
 photo's own width stretch the page's column; the column can now never be wider than the screen.
 
 ### 44. Bigger photos when comparing
-*Requested 2026-12-03.* Status: **Done (0.9.0)**.
+*Requested 2026-12-03.* Status: **Done (0.9.0, meet card 0.9.1)**.
 
 The lookalike photos on the meet card and the side-by-side photos after a wrong answer were thin
-strips, too small to compare. "Often confused with" stays on the meet card (most people wouldn't
-open it if it were optional), but now fills the height beside the photos; after a wrong answer
-the comparison fills the photo area.
+strips, too small to compare, worst on laptops and phones. "Often confused with" stays part of
+meeting a species (most people wouldn't open it if it were optional), but the meet card now has
+two steps, each using the whole screen: the species, then its lookalikes (0.9.1). After a wrong
+answer the comparison fills the photo area (0.9.0).
 
 ### 43. Red List status
 *Requested 2026-12-03.* Status: **Done (0.9.0)**.
@@ -340,7 +341,8 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 | Ready-made deck gallery | 0.8.0 |
 | Everything on one screen | 0.8.1 |
 | Red List status, with a warning for species threatened with extinction | 0.9.0 |
-| Bigger photos when comparing (meet card lookalikes, after a mix-up) | 0.9.0 |
+| Bigger photos when comparing (comparison over the photo after a mix-up) | 0.9.0 |
+| Meet card in two steps: the species, then its lookalikes, big | 0.9.1 |
 | Fixed: phone page wider than the screen (iPhone) | 0.9.0 |
 | Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |

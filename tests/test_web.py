@@ -112,6 +112,8 @@ def test_starter_deck_and_guided_tour(page):
     page.click(".deck .btn.primary")                         # the tour waits for the player to do it
     _bubble(page, "Meet a new species")                      # it meets the species first
     assert page.locator(".intro-card").count() == 1
+    page.click("#intro-go")                                  # then "often confused with"
+    page.wait_for_selector(".intro-card.step-2")
     page.click("#intro-go")
     page.wait_for_selector(".choice", timeout=20000)
     _bubble(page, "A real wildlife photo")
@@ -248,12 +250,16 @@ def test_meet_a_new_species_first(page):
     page.goto(page.base + "/play/#/quiz/1")
     page.wait_for_selector(".intro-card", timeout=20000)
     card = page.inner_text(".intro-card")
-    assert "New species" in card and "is a bird" in card and "Often confused with" in card
+    # Two steps (0.9.1): first the species itself...
+    assert "New species" in card and "is a bird" in card and "Often confused with" not in card
     assert page.locator(".intro-photos img").count() >= 1
-    assert page.locator(".lookalikes figure").count() >= 2                 # this one + at least one lookalike
     assert page.get_attribute(".intro-card a[href*='inaturalist.org/taxa/']", "target") == "_blank"
     page.keyboard.press("1")                                              # answer keys do nothing yet
     assert page.locator(".ratings").count() == 0
+    page.keyboard.press("Enter")                                          # "Next: often confused with"
+    card = page.inner_text(".intro-card")                                 # ...then its lookalikes
+    assert "Often confused with" in card and "is a bird" not in card
+    assert page.locator(".lookalikes figure").count() >= 2                 # this one + at least one lookalike
     page.keyboard.press("Enter")                                          # "Got it, quiz me"
     page.wait_for_selector(".choice", timeout=5000)
     assert page.locator(".intro-card").count() == 0
@@ -422,7 +428,8 @@ def test_laptop_question_fits_one_screen(page):
 
 
 def test_meet_card_fits_one_screen(page):
-    """0.8.1: the meet card, including "Often confused with" and the button, fits on one screen."""
+    """0.8.1: the meet card fits on one screen; 0.9.1: in two steps (the species, then
+    "Often confused with"), each on one screen with big photos."""
     page.route("https://api.inaturalist.org/**", _fake_inat)
     page.route("https://inaturalist-open-data.s3.amazonaws.com/**",
                lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
@@ -435,12 +442,22 @@ def test_meet_card_fits_one_screen(page):
     for w, h in ((1366, 650), (390, 844)):
         page.set_viewport_size({"width": w, "height": h})
         page.goto(page.base + "/play/#/quiz/1")
-        page.wait_for_selector(".intro-card", timeout=20000)
+        page.reload()                                    # the same page again: start afresh
+        page.wait_for_selector(".intro-card.step-1", timeout=20000)
         page.wait_for_timeout(300)
         assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 2, f"no scrolling at {w}x{h}"
-        for sel in (".intro-right h3", ".lookalikes img", "#intro-go"):
+        for sel in (".intro-photos img", ".intro-summary", "#intro-go"):
             box = page.locator(sel).first.bounding_box()
-            assert box["y"] + box["height"] <= h, f"{sel} in view at {w}x{h}"
+            assert box and box["y"] + box["height"] <= h, f"{sel} in view at {w}x{h}"
+        page.keyboard.press("Enter")
+        page.wait_for_selector(".intro-card.step-2")
+        page.wait_for_timeout(200)
+        assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 2, f"no scrolling at {w}x{h}"
+        for sel in (".intro-right h3", ".lookalikes figure:last-child figcaption", "#intro-go"):
+            box = page.locator(sel).first.bounding_box()
+            assert box and box["y"] + box["height"] <= h, f"{sel} in view at {w}x{h}"
+        img = page.locator(".lookalikes img").first.bounding_box()
+        assert img["height"] >= 150, f"lookalike photos big enough at {w}x{h}: {img}"
 
 
 def test_phone_never_scrolls_sideways(page):

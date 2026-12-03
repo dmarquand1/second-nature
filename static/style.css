@@ -465,26 +465,6 @@ h2 .rl { font-size: .8rem; margin-left: 4px; }
   .rl-banner { font-size: .85rem; padding: 6px 10px; }
   .reveal .rl-banner { margin: 4px 0; }
 }
-/* Phones: the banner already says the status, so the badge by the name goes, and the photos
-   give up the banner's height so "Often confused with" and the button still fit. */
-@media (max-width: 600px) {
-  .intro-card:has(.rl-banner) .intro-top .rl { display: none; }
-  .intro-photos { height: clamp(100px, calc(100dvh - 530px), 250px); }
-  .intro-card:has(.rl-banner) .intro-photos { height: clamp(90px, calc(100dvh - 610px), 220px); }
-  .intro-card .rl-banner { margin-bottom: 8px; }
-  .intro-card .rl-banner .rl-icon { font-size: 1.15rem; }
-}
-
-/* Laptops (0.9.0): "Often confused with" fills the full height beside the photos, so the
-   lookalike photos are as tall as the space allows instead of thin strips. Credits are one
-   line (hover for the whole credit). */
-@media (min-width: 801px) {
-  .intro-right { display: flex; flex-direction: column; min-height: 0; }
-  .lookalikes { flex: 1; grid-auto-rows: 1fr; min-height: 0; }
-  .lookalikes figure { display: flex; flex-direction: column; min-height: 0; }
-  .lookalikes figure > a { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-  .lookalikes img, .lookalikes .this-one img { height: auto; flex: 1 1 0; min-height: 80px; }
-}
 .lookalikes figcaption { min-width: 0; }
 .lookalikes .credit { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -523,3 +503,37 @@ h2 .rl { font-size: .8rem; margin-left: 4px; }
 body { overflow-x: clip; }
 .photos, .side, .main-photo { min-width: 0; }
 .photo-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Meet card in two steps (0.9.1), each using the whole screen: step 1 the species itself
+   (photos, description, Red List), step 2 "Often confused with" (this one beside its
+   lookalikes, as big as the screen allows). */
+.intro-card .intro-body { grid-template-columns: minmax(0, 1fr); }
+.intro-card.step-1 .intro-right, .intro-card.step-2 .intro-left { display: none; }
+.intro-card.step-2 .intro-top .rl { display: none; }
+.intro-photos { height: clamp(160px, calc(100dvh - 330px), 620px); }
+.intro-card:has(.rl-banner) .intro-photos { height: clamp(150px, calc(100dvh - 390px), 580px); }
+.intro-summary { -webkit-line-clamp: 3; }
+.intro-right > p { display: block; }
+.lookalikes, .lookalikes.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.lookalikes.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lookalikes.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lookalikes img { height: auto; aspect-ratio: 1; max-height: max(160px, calc(100dvh - 380px)); }
+.intro-card { max-width: 1400px; }
+.lookalikes figcaption { font-size: .95rem; }
+.lookalikes figcaption .sci { display: inline; font-size: .85rem; }
+.lookalikes .credit { display: block; font-size: .72rem; }
+@media (max-width: 800px) {
+  .intro-photos { height: clamp(150px, calc(100dvh - 450px), 460px); }
+  .intro-card:has(.rl-banner) .intro-photos { height: clamp(130px, calc(100dvh - 530px), 420px); }
+  .intro-card:has(.rl-banner) .intro-top .rl { display: none; }
+  .intro-card .rl-banner { margin-bottom: 8px; }
+  .intro-card .rl-banner .rl-icon { font-size: 1.15rem; }
+  /* Phones: two big columns. */
+  .lookalikes, .lookalikes.n4, .lookalikes.n3, .lookalikes.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .lookalikes img { max-height: max(110px, calc((100dvh - 460px) / 2)); }
+  .lookalikes.n2 img { aspect-ratio: 3 / 4; max-height: max(150px, calc(100dvh - 440px)); }
+  .lookalikes figcaption { font-size: .85rem; }
+  .lookalikes figcaption .sci { display: none; }
+  .lookalikes .credit { display: block; font-size: .68rem; }
+  .intro-right > p { display: none; }
+}
