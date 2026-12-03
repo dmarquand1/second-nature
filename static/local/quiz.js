@@ -148,7 +148,8 @@ IQ.quiz = (() => {
     const intro = {
       taxon: { id: card.taxon_id, name: t.name, common_name: t.common_name ?? null,
                url: `https://www.inaturalist.org/taxa/${card.taxon_id}`,
-               wikipedia_url: t.wikipedia_url ?? null, summary: t.summary ?? null },
+               wikipedia_url: t.wikipedia_url ?? null, summary: t.summary ?? null,
+               red_list: t.red_list ?? null },
       photos: [], lookalikes: [],
     };
     try {

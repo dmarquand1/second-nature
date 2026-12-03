@@ -99,6 +99,26 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 45. Phone page wider than the screen
+*Reported 2026-12-03.* Status: **Done (0.9.0)**.
+
+On an iPhone the quiz needed scrolling sideways to see the answers and the map. Safari let the
+photo's own width stretch the page's column; the column can now never be wider than the screen.
+
+### 44. Bigger photos when comparing
+*Requested 2026-12-03.* Status: **Done (0.9.0)**.
+
+The lookalike photos on the meet card and the side-by-side photos after a wrong answer were thin
+strips, too small to compare. "Often confused with" stays on the meet card (most people wouldn't
+open it if it were optional), but now fills the height beside the photos; after a wrong answer
+the comparison fills the photo area.
+
+### 43. Red List status
+*Requested 2026-12-03.* Status: **Done (0.9.0)**.
+
+Show each species' IUCN Red List status, with special emphasis on telling the player when a
+species is threatened with extinction.
+
 ### 42. Everything on one screen
 *Requested 2026-12-03.* Status: **Done (0.8.1)**.
 
@@ -319,6 +339,9 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 | Compare after a mix-up | 0.7.0 |
 | Ready-made deck gallery | 0.8.0 |
 | Everything on one screen | 0.8.1 |
+| Red List status, with a warning for species threatened with extinction | 0.9.0 |
+| Bigger photos when comparing (meet card lookalikes, after a mix-up) | 0.9.0 |
+| Fixed: phone page wider than the screen (iPhone) | 0.9.0 |
 | Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |
 | Interrupted builds carry on, wait for 4 species, practice no longer stretches intervals | 0.5.4 |

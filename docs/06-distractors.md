@@ -53,9 +53,11 @@ lookalikes.
 
 ## Compare after a mix-up
 
-When you get one wrong, the answer panel shows a typical photo of the **right answer** and of
-**your pick**, side by side (green and red borders), each linking to its iNaturalist page,
-with the photographer's credit and licence. It appears at once: each choice comes with its
+When you get one wrong, the photo area shows **this photo**, a typical photo of the **right
+answer** and one of **your pick**, side by side and as big as the photo (green and red borders;
+phones show the right answer and your pick). Each name links to its iNaturalist page; the
+photographers' credits and licences are in the answer panel. "Hide comparison" (or the C key)
+brings the question's photos back; flicking through them hides it too. (0.7.0; big since 0.9.0.) It appears at once: each choice comes with its
 photo (the species' iNaturalist photo, already saved when the choices were picked), and the
 page downloads those photos along with the question, before you answer. Right answers show
 no comparison. If neither species has a usable photo, it's left out.

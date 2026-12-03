@@ -40,9 +40,19 @@ def test_wrong_answer_shows_both_side_by_side_at_once(page):
     wrong = page.locator(f".choice:not([data-id='{right}'])").first
     wrong.click()
     page.wait_for_selector(".compare", timeout=2000)
-    assert page.locator(".compare img").count() == 2
+    # 0.9.0: big, over the photo area: this photo, the right answer, your pick.
+    assert page.locator(".compare img").count() == 3
+    assert page.evaluate("document.querySelector('.main-photo').contains(document.querySelector('.compare'))")
     assert "Right answer" in page.inner_text(".compare .cmp-right")
     assert "Your pick" in page.inner_text(".compare .cmp-pick")
+    box = page.locator(".compare .cmp-right img").bounding_box()
+    assert box["height"] >= 250, box                     # not a thin strip
+    assert "Comparison photos:" in page.inner_text(".reveal .attribution")
+    assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0   # no sideways scroll
+    page.keyboard.press("c")                             # hide it to look at the question's photos again
+    assert page.locator(".compare.hidden").count() == 1
+    page.keyboard.press("c")
+    assert page.locator(".compare:not(.hidden)").count() == 1
     # A right answer shows no comparison.
     page.keyboard.press("Enter")
     page.wait_for_selector(".choice:not([disabled])", timeout=20000)

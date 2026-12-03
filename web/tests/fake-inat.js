@@ -13,6 +13,13 @@ const FakeInat = (() => {
   };
   const HIGHER = { [ORDER]: ["Passeriformes", "order"], [FAMILY]: ["Turdidae", "family"],
                    [GENUS]: ["Turdus", "genus"], [OTHER_GENUS]: ["Erithacus", "genus"] };
+  // Red List statuses (made up, as in tests/conftest.py): Song Thrush "Endangered" worldwide;
+  // Blackbird Least Concern worldwide, with a national status that must not be used.
+  const STATUSES = {
+    1: [{ authority: "Some National List", status: "en", iucn: 40, place: { id: 6857, name: "United Kingdom" } },
+        { authority: "IUCN Red List", status: "lc", iucn: 10, place: null, url: "https://www.iucnredlist.org/species/1/1" }],
+    2: [{ authority: "IUCN Red List", status: "en", iucn: 40, place: null, url: "https://www.iucnredlist.org/species/2/2" }],
+  };
   const state = { calls: [], omitAncestors: false, fail: false, noPhotos: new Set() };   // noPhotos: species with no research-grade photos
 
   const taxon = (id, withAncestors) => {
@@ -20,7 +27,8 @@ const FakeInat = (() => {
     const t = { id, name, preferred_common_name: common, rank: "species", iconic_taxon_name: "Aves",
                 ancestor_ids: [ORDER, FAMILY, genus, id],
                 default_photo: { square_url: `https://img.test/${id}/square.jpg`, license_code: "cc-by" },
-                observations_count: 1000 * (8 - id) };      // Blackbird (1) most observed, Nightingale (7) least
+                observations_count: 1000 * (8 - id),        // Blackbird (1) most observed, Nightingale (7) least
+                conservation_statuses: STATUSES[id] || [] };
     if (withAncestors) t.ancestors = [{ id: ORDER, rank: "order" }, { id: FAMILY, rank: "family" }, { id: genus, rank: "genus" }];
     return t;
   };

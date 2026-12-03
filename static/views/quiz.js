@@ -136,6 +136,10 @@ function QuizView(deckId) {
 
     quiz.querySelectorAll(".thumbs img").forEach((img) => img.addEventListener("click", () => setPhoto(+img.dataset.i)));
     quiz.querySelector(".main-photo").addEventListener("click", (e) => {
+      if (e.target.closest("#compare")) {
+        if (e.target.closest("#cmp-hide")) toggleCompare(false);
+        return;
+      }
       const m = e.target.closest("#map");
       if (!m) return openZoom();
       if (m.classList.contains("map-inset") && !e.target.closest(".leaflet-control")) {
@@ -166,11 +170,12 @@ function QuizView(deckId) {
     document.getElementById("quiz").innerHTML = `
       <section class="card intro-card">
         <div class="intro-top">
-          <div><span class="pill new">New species</span><h2>${taxonLabel(t)}</h2></div>
+          <div><span class="pill new">New species</span><h2>${taxonLabel(t)} ${redListBadge(t.red_list)}</h2></div>
           <button class="btn primary" id="intro-go">Got it, quiz me <kbd>Enter</kbd></button>
         </div>
         <div class="intro-body">
           <div class="intro-left">
+            ${redListBanner(t.red_list)}
             ${i.photos.length ? `<div class="intro-photos n${Math.min(i.photos.length, 3)}">${i.photos.slice(0, 3).map((p) =>
               `<figure><img src="${esc(p.url)}" alt="${esc(t.common_name || t.name)}" loading="eager"><figcaption>${small(p)}</figcaption></figure>`).join("")}</div>` : ""}
             ${t.summary ? `<p class="intro-summary">${esc(t.summary)}</p>` : ""}
@@ -184,7 +189,7 @@ function QuizView(deckId) {
             <div class="lookalikes n${Math.min(i.lookalikes.length + (me ? 1 : 0), 4)}">
               ${me ? `<figure class="this-one"><img src="${esc(me.url)}" alt=""><figcaption><b>This one</b><br>${taxonLabel(t)}</figcaption></figure>` : ""}
               ${i.lookalikes.map((l) => `<figure><a href="${esc(l.url)}" target="_blank" rel="noopener"><img src="${esc(l.photo_url)}" alt="${esc(l.common_name || l.name)}"></a>
-                <figcaption>${taxonLabel(l)}<span class="credit muted"><br>${small(l)}</span></figcaption></figure>`).join("")}
+                <figcaption>${taxonLabel(l)}<span class="credit muted" title="${esc(l.attribution || "")}">${small(l)}</span></figcaption></figure>`).join("")}
             </div>
           </div>` : ""}
         </div>
@@ -218,6 +223,7 @@ function QuizView(deckId) {
     const n = current.photos.length;
     photoIndex = (i + n) % n;
     showSharp(photoIndex);
+    toggleCompare(false);      // after a mix-up: looking through the photos hides the comparison
     document.querySelectorAll(".thumbs img").forEach((x) => x.classList.toggle("active", +x.dataset.i === photoIndex));
   }
 
@@ -326,31 +332,36 @@ function QuizView(deckId) {
       else if (id === taxonId) b.classList.add("wrong");
     });
     const o = r.observation;
+    const cmpCredits = r.correct ? "" : showCompare(r.answer.id, taxonId);
     const sheet = document.getElementById("reveal");
     sheet.className = `sheet ${r.correct ? "ok" : "bad"}`;
     sheet.innerHTML = `
       <div class="reveal ${r.correct ? "ok" : "bad"}">
-        <h3>${r.correct ? "Correct!" : "Not quite."}</h3>
-        <p>It's ${taxonLabel(r.answer)}</p>
-        ${r.correct ? "" : compareHtml(r.answer.id, taxonId)}
-        <p class="small">
-          <a href="${esc(o.uri)}" target="_blank" rel="noopener">View observation on iNaturalist</a> ·
-          <a href="${esc(r.answer.url)}" target="_blank" rel="noopener">About this species</a>
-          ${r.chosen && !r.correct ? ` · <a href="${esc(r.chosen.url)}" target="_blank" rel="noopener">About ${esc(r.chosen.common_name || r.chosen.name)}</a>` : ""}
-        </p>
-        <p class="muted small attribution">Photos: ${photoCredits(o)}</p>
-        ${r.warmup ? `
-        <p class="small warmup-note">That was a warm-up straight after meeting it, so it doesn't count yet.
-          It comes back in a few minutes for real.</p>
-        <div class="row"><button class="btn primary" id="warmup-next">Next <kbd>Enter</kbd></button></div>` : `
-        <p class="small muted rate-help">${r.correct ? "How well did you know it? Press Enter to keep the suggested rating." : "Wrong answers are rated Again, so you'll see it again soon."}</p>
-        <div class="ratings">
-          ${[1, 2, 3, 4].map((n) => `
-            <button class="rating r${n} ${n === r.rating ? "suggested" : ""}" data-r="${n}" ${!r.correct && n !== 1 ? "disabled" : ""}>
-              <span>${RATINGS[n]} <kbd>${n}</kbd></span>
-              <small>${esc(r.intervals[n])}</small>
-            </button>`).join("")}
-        </div>`}
+        <div class="rv-main">
+          <h3>${r.correct ? "Correct!" : "Not quite."}</h3>
+          <p>It's ${taxonLabel(r.answer)} ${r.answer.red_list && !r.answer.red_list.threatened ? redListBadge(r.answer.red_list) : ""}</p>
+          ${redListBanner(r.answer.red_list)}
+          ${r.warmup ? `<p class="small warmup-note">That was a warm-up straight after meeting it, so it doesn't count yet.
+            It comes back in a few minutes for real.</p>` : ""}
+        </div>
+        <div class="rv-side">
+          ${r.warmup ? `
+          <div class="row"><button class="btn primary" id="warmup-next">Next <kbd>Enter</kbd></button></div>` : `
+          <p class="small muted rate-help">${r.correct ? "How well did you know it? Press Enter to keep the suggested rating." : "Wrong answers are rated Again, so you'll see it again soon."}</p>
+          <div class="ratings">
+            ${[1, 2, 3, 4].map((n) => `
+              <button class="rating r${n} ${n === r.rating ? "suggested" : ""}" data-r="${n}" ${!r.correct && n !== 1 ? "disabled" : ""}>
+                <span>${RATINGS[n]} <kbd>${n}</kbd></span>
+                <small>${esc(r.intervals[n])}</small>
+              </button>`).join("")}
+          </div>`}
+          <p class="small links">
+            <a href="${esc(o.uri)}" target="_blank" rel="noopener">View observation on iNaturalist</a> ·
+            <a href="${esc(r.answer.url)}" target="_blank" rel="noopener">About this species</a>
+            ${r.chosen && !r.correct ? ` · <a href="${esc(r.chosen.url)}" target="_blank" rel="noopener">About ${esc(r.chosen.common_name || r.chosen.name)}</a>` : ""}
+          </p>
+          <p class="muted small attribution">Photos: ${photoCredits(o)}${cmpCredits ? `<br>Comparison photos: ${cmpCredits}` : ""}</p>
+        </div>
       </div>`;
     document.querySelectorAll(".rating").forEach((b) => b.addEventListener("click", () => rateAndNext(+b.dataset.r)));
     const go = document.getElementById("warmup-next");
@@ -363,17 +374,33 @@ function QuizView(deckId) {
 
   // After a mix-up: typical photos of the right answer and your pick, side by side. The
   // photos came with the question and were downloaded with it, so this shows at once.
-  function compareHtml(rightId, pickId) {
+  // After a mix-up (0.9.0): the photo area shows this photo, the right answer and your pick
+  // side by side, big (phones: the right answer and your pick). The typical photos came with
+  // the question and were downloaded with it, so this shows at once. "Hide" (or C) brings the
+  // question's photos back.
+  function showCompare(rightId, pickId) {
     const right = current.choices.find((c) => c.id === rightId), pick = current.choices.find((c) => c.id === pickId);
-    if (!right || !pick || (!right.photo && !pick.photo)) return "";
+    const stage = document.querySelector("#quiz .main-photo");
+    if (!right || !pick || (!right.photo && !pick.photo) || !stage) return "";
     const fig = (c, label, cls) => `
       <figure class="${cls}">
-        <a href="https://www.inaturalist.org/taxa/${c.id}" target="_blank" rel="noopener">${c.photo
-          ? `<img src="${esc(c.photo.url)}" alt="${esc(c.common_name || c.name)}">` : `<span class="no-photo">No photo</span>`}</a>
-        <figcaption><b>${label}</b><br>${taxonLabel(c)}${c.photo ? `<br><span class="muted credit">${esc(c.photo.attribution || "")}${c.photo.license_url
-          ? ` · <a href="${esc(c.photo.license_url)}" target="_blank" rel="noopener">${esc(c.photo.license_name)}</a>` : ""}</span>` : ""}</figcaption>
+        ${c.photo ? `<img src="${esc(c.photo.url)}" alt="${esc(c.common_name || c.name)}" title="${esc(c.photo.attribution || "")}">` : `<span class="no-photo">No photo</span>`}
+        <figcaption><b>${label}</b><br><a href="https://www.inaturalist.org/taxa/${c.id}" target="_blank" rel="noopener">${taxonLabel(c)}</a></figcaption>
       </figure>`;
-    return `<div class="compare">${fig(right, "Right answer", "cmp-right")}${fig(pick, "Your pick", "cmp-pick")}</div>`;
+    const here = document.getElementById("main-img");
+    stage.insertAdjacentHTML("beforeend", `
+      <div class="compare" id="compare">
+        <figure class="cmp-this"><img id="cmp-this-img" src="${esc(here ? here.src : "")}" alt="This photo"><figcaption><b>This photo</b></figcaption></figure>
+        ${fig(right, "✓ Right answer", "cmp-right")}${fig(pick, "✗ Your pick", "cmp-pick")}
+        <button class="cmp-hide" id="cmp-hide" title="Show the question's photos (C)">Hide comparison <kbd>C</kbd></button>
+      </div>`);
+    const credit = (c) => c.photo ? `${esc(c.common_name || c.name)}: ${esc(c.photo.attribution || "")}${c.photo.license_url
+      ? ` · <a href="${esc(c.photo.license_url)}" target="_blank" rel="noopener">${esc(c.photo.license_name)}</a>` : ""}` : "";
+    return [credit(right), credit(pick)].filter(Boolean).join("; ");
+  }
+  function toggleCompare(show) {
+    const c = document.getElementById("compare");
+    if (c) c.classList.toggle("hidden", show === undefined ? !c.classList.contains("hidden") : !show);
   }
 
   async function rateAndNext(rating) {
@@ -393,6 +420,7 @@ function QuizView(deckId) {
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
     if (meeting) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); startAfterIntro(); } return; }
     if (current && !current.done && (e.key === "z" || e.key === "Z")) { openZoom(); return; }
+    if (answered && (e.key === "c" || e.key === "C") && document.getElementById("compare")) { toggleCompare(); return; }
     if (current && !current.done && e.key === "ArrowLeft") { setPhoto(photoIndex - 1); return; }
     if (current && !current.done && e.key === "ArrowRight") { setPhoto(photoIndex + 1); return; }
     if (!answered && /^[1-6]$/.test(e.key) && current && !current.done) {

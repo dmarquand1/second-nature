@@ -65,6 +65,13 @@ Photos are not in the database: they're files in `data/images/` (see [08](08-spe
 * `decks.no_photos`: JSON list of species (`id`, `name`, `common_name`) taken out of the deck because
   iNaturalist has no research-grade photos of them that can be shown.
 
+## Version 0.9.0 (migration 13)
+
+* `taxa.red_list`: the species' worldwide IUCN Red List status as JSON: `code` (LC, NT, VU, EN, CR,
+  EW, EX or DD), `label`, `threatened` (true for VU, EN and CR) and `url` (the assessment). Empty if
+  iNaturalist has none. From iNaturalist's `conservation_statuses`; national lists are ignored.
+  The upgrade sets `details_fetched = 0` on every species so they're looked up again for it.
+
 ## Ready for stats (step 7)
 
 `reviews` records every answer with time, rating, response time, what you

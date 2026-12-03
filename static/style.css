@@ -113,7 +113,7 @@ kbd { font: 0.75rem ui-monospace, monospace; border: 1px solid var(--border); bo
 .hidden { display: none; }
 
 @media (max-width: 800px) {
-  .quiz { grid-template-columns: 1fr; }
+  .quiz { grid-template-columns: minmax(0, 1fr); }
   .main-photo { height: 55vh; }
 }
 
@@ -273,7 +273,7 @@ label.btn { cursor: pointer; }
 .lookalikes figcaption .sci { font-size: .8rem; }
 .lookalikes .credit { font-size: .7rem; }
 @media (max-width: 800px) {
-  .intro-body { grid-template-columns: 1fr; gap: 10px; }
+  .intro-body { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .intro-photos { height: clamp(130px, 26dvh, 280px); }
   .intro-summary { -webkit-line-clamp: 3; font-size: .95rem; margin-top: 6px; }
   .lookalikes, .lookalikes.n4 { grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -328,8 +328,8 @@ label.btn { cursor: pointer; }
   .main-photo { height: 42vh; }
   .thumbs { margin-top: 4px; }
   .thumbs img { width: 44px; height: 44px; }
-  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .choice { min-height: 56px; padding: 8px 10px; font-size: .95rem; line-height: 1.2; }
+  .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .choice { min-width: 0; overflow-wrap: anywhere; min-height: 56px; padding: 8px 10px; font-size: .95rem; line-height: 1.2; }
   .choice .sci { display: block; font-size: .8rem; }
   .photo-credit { font-size: .75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
 }
@@ -354,14 +354,6 @@ label.btn { cursor: pointer; }
 .form label.check input { width: auto; flex: none; margin-top: .3rem; }
 
 /* Compare after a mix-up (0.7.0) */
-.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
-.compare figure { margin: 0; }
-.compare img, .compare .no-photo { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 3px solid var(--border); }
-.compare .no-photo { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .85rem; }
-.compare .cmp-right img { border-color: var(--right); }
-.compare .cmp-pick img { border-color: var(--wrong); }
-.compare figcaption { font-size: .85rem; margin-top: 4px; line-height: 1.3; }
-.compare .credit { font-size: .75rem; }
 
 /* Ready-made deck gallery (0.8.0) */
 .gallery-head { max-width: 760px; }
@@ -405,20 +397,13 @@ label.btn { cursor: pointer; }
 #reveal.sheet.ok { border-top-color: var(--right); }
 #reveal.sheet.bad { border-top-color: var(--wrong); }
 #reveal.sheet .reveal { border: 0; max-width: 1200px; margin: 0 auto; padding: 10px 16px 12px;
-  display: grid; grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1fr); column-gap: 18px; align-items: start; }
-#reveal.sheet .reveal > * { grid-column: 1; margin: 2px 0; }
-#reveal.sheet .reveal > .compare { grid-column: 2; grid-row: 1 / span 6; width: 300px; margin: 0; }
-#reveal.sheet .reveal > .ratings, #reveal.sheet .reveal > .row, #reveal.sheet .reveal > .rate-help { grid-column: 3; }
-#reveal.sheet .reveal > .rate-help { grid-row: 1; }
-#reveal.sheet .reveal > .ratings, #reveal.sheet .reveal > .row { grid-row: 2 / span 4; }
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+#reveal.sheet .reveal p { margin: 2px 0; }
+#reveal.sheet .rv-side .links { margin-top: 8px; }
 #reveal.sheet.ok h3 { color: var(--right); }
 #reveal.sheet.bad h3 { color: var(--wrong); }
-#reveal.sheet .compare img, #reveal.sheet .compare .no-photo { height: 110px; aspect-ratio: auto; }
 @media (max-width: 800px) {
   #reveal.sheet .reveal { display: block; padding: 8px 12px 10px; }
-  #reveal.sheet .reveal > .compare { width: auto; margin: 6px 0; }
-  #reveal.sheet .compare img, #reveal.sheet .compare .no-photo { height: 90px; }
-  #reveal.sheet .compare figcaption .credit, #reveal.sheet .attribution { display: none; }
   #reveal.sheet .ratings { grid-template-columns: repeat(4, 1fr); }
   #reveal.sheet .rating small { font-size: .7rem; }
 }
@@ -427,15 +412,10 @@ label.btn { cursor: pointer; }
 }
 .quiz-page .site-footer { display: none; }
 /* Keep the result panel compact so the photo stays big. */
-#reveal.sheet .compare img, #reveal.sheet .compare .no-photo { height: 84px; }
-#reveal.sheet .compare figcaption { font-size: .8rem; }
-#reveal.sheet .compare .credit { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#reveal.sheet .compare .credit br, #reveal.sheet .compare figcaption > br:first-of-type + * { }
 @media (max-width: 800px) {
-  #reveal.sheet .compare img, #reveal.sheet .compare .no-photo { height: 64px; }
-  #reveal.sheet .compare figcaption .sci { display: none; }
-  #reveal.sheet .rate-help { display: none; }
-  #reveal.sheet .reveal > p { font-size: .9rem; }
+  #reveal.sheet .rate-help, #reveal.sheet .attribution { display: none; }
+  #reveal.sheet .rv-main p { font-size: .9rem; }
+  #reveal.sheet .rv-side .links { margin-top: 4px; }
 }
 /* New deck: the Create button stays in view while you fill the form in. */
 .create-row { position: sticky; bottom: 0; padding: 8px 0; background: var(--surface); margin-top: -6px; }
@@ -448,3 +428,98 @@ label.btn { cursor: pointer; }
 }
 .topbar nav .short { display: none; }
 @media (max-width: 600px) { .topbar nav .long { display: none; } .topbar nav .short { display: inline; } }
+
+/* ---- IUCN Red List status (0.9.0) ----
+   Badge colours are the Red List's own category colours. Threatened species get a banner
+   that can't be missed, on the meet card and the answer. */
+.rl { display: inline-flex; align-items: baseline; gap: 4px; font-size: .78rem; font-weight: 600; line-height: 1.3;
+      padding: 1px 7px; border-radius: 999px; text-decoration: none; vertical-align: middle; white-space: nowrap;
+      color: #1d2318; background: #cfd5c8; font-style: normal; }
+.rl b { font-weight: 800; letter-spacing: .03em; }
+.rl:hover { filter: brightness(.95); text-decoration: underline; }
+.rl-LC { background: #60c659; }
+.rl-NT { background: #cce226; }
+.rl-VU { background: #f9e814; }
+.rl-EN { background: #fc7f3f; }
+.rl-CR { background: #d81e05; color: #fff; }
+.rl-EW { background: #542344; color: #fff; }
+.rl-EX { background: #000; color: #fff; }
+.rl-DD { background: #d1d1c6; }
+h2 .rl { font-size: .8rem; margin-left: 4px; }
+.rl-banner { display: flex; gap: 10px; align-items: center; margin: 0 0 10px; padding: 8px 12px;
+             border-radius: var(--radius); border: 2px solid #d81e05; border-left-width: 8px;
+             background: #fde8e4; color: #5a0d04; font-size: .95rem; line-height: 1.35; }
+.rl-banner a { color: inherit; text-decoration: underline; }
+.rl-banner .rl-icon { font-size: 1.4rem; line-height: 1; }
+.rl-banner.rl-VU { border-color: #c9a800; background: #fff8cc; color: #4a3d00; }
+.rl-banner.rl-EN { border-color: #e2601d; background: #ffeadf; color: #5a2300; }
+.rl-banner.rl-EW, .rl-banner.rl-EX { border-color: #542344; background: #f3e6ef; color: #3a1530; }
+@media (prefers-color-scheme: dark) {
+  .rl-banner { background: #3d1610; color: #ffd9d2; }
+  .rl-banner.rl-VU { background: #3a3405; color: #fff1a8; }
+  .rl-banner.rl-EN { background: #43220f; color: #ffd6bd; }
+  .rl-banner.rl-EW, .rl-banner.rl-EX { background: #35192d; color: #f3d6ea; }
+}
+.reveal .rl-banner { margin: 6px 0; padding: 6px 10px; font-size: .9rem; }
+@media (max-width: 640px) {
+  .rl-banner { font-size: .85rem; padding: 6px 10px; }
+  .reveal .rl-banner { margin: 4px 0; }
+}
+/* Phones: the banner already says the status, so the badge by the name goes, and the photos
+   give up the banner's height so "Often confused with" and the button still fit. */
+@media (max-width: 600px) {
+  .intro-card:has(.rl-banner) .intro-top .rl { display: none; }
+  .intro-photos { height: clamp(100px, calc(100dvh - 530px), 250px); }
+  .intro-card:has(.rl-banner) .intro-photos { height: clamp(90px, calc(100dvh - 610px), 220px); }
+  .intro-card .rl-banner { margin-bottom: 8px; }
+  .intro-card .rl-banner .rl-icon { font-size: 1.15rem; }
+}
+
+/* Laptops (0.9.0): "Often confused with" fills the full height beside the photos, so the
+   lookalike photos are as tall as the space allows instead of thin strips. Credits are one
+   line (hover for the whole credit). */
+@media (min-width: 801px) {
+  .intro-right { display: flex; flex-direction: column; min-height: 0; }
+  .lookalikes { flex: 1; grid-auto-rows: 1fr; min-height: 0; }
+  .lookalikes figure { display: flex; flex-direction: column; min-height: 0; }
+  .lookalikes figure > a { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  .lookalikes img, .lookalikes .this-one img { height: auto; flex: 1 1 0; min-height: 80px; }
+}
+.lookalikes figcaption { min-width: 0; }
+.lookalikes .credit { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* After a mix-up (0.9.0): this photo, the right answer and your pick side by side, filling
+   the photo area so the differences are big enough to see. Phones: the two species only. */
+.main-photo .compare { position: absolute; inset: 0; z-index: 20; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px; background: #000; cursor: default; }
+.main-photo .compare.hidden { display: none; }
+.compare figure { position: relative; margin: 0; min-width: 0; min-height: 0; display: flex; }
+.compare img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.compare .cmp-this img { object-fit: contain; }
+.compare .no-photo { margin: auto; color: #ccc; font-size: .9rem; }
+.compare figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; color: #fff; font-size: .95rem;
+  line-height: 1.3; background: rgba(0, 0, 0, .6); }
+.compare figcaption a { color: #fff; text-decoration: none; }
+.compare figcaption a:hover { text-decoration: underline; }
+.compare figcaption .sci { color: #e5e5e5; }
+.compare .cmp-right figcaption { background: rgba(30, 110, 45, .88); }
+.compare .cmp-pick figcaption { background: rgba(165, 40, 28, .88); }
+.compare .cmp-right { box-shadow: inset 0 0 0 4px var(--right); }
+.compare .cmp-pick { box-shadow: inset 0 0 0 4px var(--wrong); }
+.compare .cmp-right img, .compare .cmp-pick img { padding: 4px; }
+.compare .cmp-hide { position: absolute; top: 8px; right: 8px; z-index: 2; background: rgba(0, 0, 0, .6); color: #fff; border: 0;
+  border-radius: 6px; padding: 4px 10px; font: inherit; font-size: .8rem; cursor: pointer; }
+.compare .cmp-hide kbd { color: #fff; border-color: rgba(255, 255, 255, .5); background: transparent; }
+@media (max-width: 800px) {
+  .main-photo .compare { grid-template-columns: 1fr 1fr; }
+  .compare .cmp-this { display: none; }
+  .compare figcaption { font-size: .8rem; padding: 4px 6px; }
+  .compare figcaption .sci { display: none; }
+  .compare .cmp-hide kbd { display: none; }
+}
+
+/* Never wider than the screen (0.9.0): long names, credits and places wrap or are cut short
+   instead of pushing the page sideways. */
+body { overflow-x: clip; }
+.photos, .side, .main-photo { min-width: 0; }
+.photo-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

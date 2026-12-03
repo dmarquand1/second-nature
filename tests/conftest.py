@@ -28,7 +28,19 @@ def taxon_obj(tid):
             "default_photo": {"square_url": f"https://img.test/{tid}/square.jpg",
                               "attribution": f"(c) photographer {tid}", "license_code": "cc-by"},
             "wikipedia_summary": f"<p>The <b>{common}</b> (<i>{name}</i>) is a bird.[1] It lives in gardens.</p>",
-            "observations_count": 1000 * (8 - tid)}       # Blackbird (1) most observed, Nightingale (7) least
+            "observations_count": 1000 * (8 - tid),       # Blackbird (1) most observed, Nightingale (7) least
+            "conservation_statuses": STATUSES.get(tid, [])}
+
+
+# Red List statuses (made up for the tests): the Song Thrush is "Endangered" worldwide, the
+# Blackbird is Least Concern worldwide but has a national status that must not be used.
+STATUSES = {
+    1: [{"authority": "Some National List", "status": "en", "iucn": 40, "place": {"id": 6857, "name": "United Kingdom"}},
+        {"authority": "IUCN Red List", "status": "lc", "iucn": 10, "place": None,
+         "url": "https://www.iucnredlist.org/species/1/1"}],
+    2: [{"authority": "IUCN Red List", "status": "en", "iucn": 40, "place": None,
+         "url": "https://www.iucnredlist.org/species/2/2"}],
+}
 
 
 class FakeClient:

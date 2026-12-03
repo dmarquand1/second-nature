@@ -184,3 +184,19 @@ instead. The deck page lists them under **"N species taken out"**, with links to
 iNaturalist. If photos appear later, add them again from **Edit deck**. A failed
 connection never takes a species out: only an answer from iNaturalist saying
 there are no usable photos does.
+
+## Red List status
+
+Since 0.9.0 each species shows its worldwide **IUCN Red List** status, from iNaturalist, as a
+coloured badge in the Red List's own colours (LC Least Concern, NT Near Threatened, VU Vulnerable,
+EN Endangered, CR Critically Endangered, EW Extinct in the Wild, EX Extinct, DD Data Deficient).
+
+* **Meet card and answer**: the badge next to the name. Species **threatened with extinction**
+  (VU, EN, CR) get a banner: "Threatened with extinction. Listed as Endangered on the IUCN Red
+  List", linking to the assessment.
+* **A deck's species list**: a badge on threatened (and extinct in the wild) species only.
+* **Never on the question**, where it could give the answer away.
+
+Only the worldwide assessment is used: national or regional lists (which iNaturalist also has)
+can call a species endangered in one country while it's common elsewhere. Species without an
+IUCN assessment show nothing.

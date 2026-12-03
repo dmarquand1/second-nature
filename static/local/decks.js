@@ -271,7 +271,7 @@ IQ.decks = (() => {
       const s = stats.get(c.id) || { seen: 0, right: 0 };
       return { card_id: c.id, taxon_id: c.taxon_id, name: t.name, common_name: t.common_name ?? null,
                photo_url: T.photoFor(t), seen: s.seen, right: s.right, lapses: c.lapses, state: c.state,
-               due: c.due, stability: c.stability };
+               due: c.due, stability: c.stability, red_list: t.red_list ?? null };
     }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     d.jobs = J.deckJobs(deckId);
     return d;

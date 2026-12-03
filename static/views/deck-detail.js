@@ -62,6 +62,7 @@ async function DeckDetailView(deckId) {
       <div class="card sp">
         ${c.photo_url ? `<img src="${esc(c.photo_url)}" alt="" loading="lazy">` : `<div class="noimg"></div>`}
         <div>${taxonLabel(c)}</div>
+        ${c.red_list && (c.red_list.threatened || ["EW", "EX"].includes(c.red_list.code)) ? `<div class="small">${redListBadge(c.red_list)}</div>` : ""}
         <div class="muted small">${c.seen ? `${c.right}/${c.seen} correct · ${esc(dueLabel(c))}` : "new"}</div>
         <div class="small"><a href="https://www.inaturalist.org/taxa/${c.taxon_id}" target="_blank" rel="noopener">iNat page</a></div>
       </div>`).join("") || `<p class="muted">${d.num_cards ? "No species match." : "No species yet."}</p>`;

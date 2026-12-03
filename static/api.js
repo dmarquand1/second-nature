@@ -35,6 +35,30 @@ function taxonLabel(t) {
     : `<i class="sci">${esc(t.name)}</i>`;
 }
 
+// IUCN Red List status (global). A small coloured badge, e.g. "EN Endangered"; short: just "EN".
+function redListBadge(rl, short = false) {
+  if (!rl) return "";
+  return `<a class="rl rl-${esc(rl.code)}" href="${esc(rl.url)}" target="_blank" rel="noopener"
+    title="IUCN Red List: ${esc(rl.label)}"><b>${esc(rl.code)}</b>${short ? "" : ` ${esc(rl.label)}`}</a>`;
+}
+
+// For species threatened with extinction (or already extinct in the wild): a banner that
+// can't be missed. Other statuses get just the badge.
+function redListBanner(rl) {
+  if (!rl) return "";
+  if (rl.threatened) {
+    return `<div class="rl-banner rl-${esc(rl.code)}" role="note"><span class="rl-icon" aria-hidden="true">⚠</span>
+      <div><b>Threatened with extinction.</b> Listed as <b>${esc(rl.label)}</b> on the
+      <a href="${esc(rl.url)}" target="_blank" rel="noopener">IUCN Red List</a>.</div></div>`;
+  }
+  if (rl.code === "EW" || rl.code === "EX") {
+    return `<div class="rl-banner rl-${esc(rl.code)}" role="note"><span class="rl-icon" aria-hidden="true">⚠</span>
+      <div><b>${esc(rl.label)}.</b> So listed on the
+      <a href="${esc(rl.url)}" target="_blank" rel="noopener">IUCN Red List</a>.</div></div>`;
+  }
+  return "";
+}
+
 function toast(msg, isError = false) {
   const el = document.getElementById("toast");
   el.textContent = msg;

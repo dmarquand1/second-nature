@@ -5,6 +5,15 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.9.0", date: "3 December 2026", items: [
+      "<b>Red List status</b>: species show their IUCN Red List status, and species <b>threatened with extinction</b> get a clear warning when you meet them and when you answer.",
+      "Get one wrong and the <b>comparison now fills the photo area</b>: this photo, the right answer and your pick, big enough to see the differences. Press C to hide it.",
+      "Bigger photos in <b>Often confused with</b> on the meet card.",
+      "Phones: the menu now says <b>Create</b> (new deck) and <b>Updates</b>, which are easier to tell apart.",
+      "Fixed: on iPhones the quiz was wider than the screen, so you had to scroll sideways to see all the answers.",
+    ],
+  },
+  {
     version: "0.8.1", date: "3 December 2026", items: [
       "<b>Everything on one screen</b>: the photo, place and all the answers fit without scrolling, and the result slides up from the bottom. On phones the map sits in the corner of the photo (tap it to make it bigger).",
       "The <b>meet a new species</b> card fits on one screen too, with \"Often confused with\" beside the photos.",

@@ -3,6 +3,7 @@ import html
 import json
 import re
 import time
+from urllib.parse import quote
 
 from .db import get_conn
 from .inat_client import get_client
@@ -60,6 +61,29 @@ def upsert_taxon(conn, t: dict) -> None:
 
 RANKS = ("genus", "family", "order")
 
+# IUCN Red List categories, by the number iNaturalist gives them ("iucn" field).
+RED_LIST = {5: ("DD", "Data Deficient"), 10: ("LC", "Least Concern"), 20: ("NT", "Near Threatened"),
+            30: ("VU", "Vulnerable"), 40: ("EN", "Endangered"), 50: ("CR", "Critically Endangered"),
+            60: ("EW", "Extinct in the Wild"), 70: ("EX", "Extinct")}
+_BY_CODE = {code.lower(): n for n, (code, _) in RED_LIST.items()}
+
+
+def red_list(t: dict) -> dict | None:
+    """The species' global IUCN Red List status, from iNat's conservation_statuses.
+    National or regional lists are left out: only the worldwide assessment says whether
+    a species is threatened with extinction."""
+    for cs in t.get("conservation_statuses") or []:
+        if cs.get("place") or cs.get("place_id") or "iucn" not in (cs.get("authority") or "").lower():
+            continue
+        n = cs.get("iucn") if cs.get("iucn") in RED_LIST else _BY_CODE.get((cs.get("status") or "").lower())
+        if n is None:
+            continue
+        code, label = RED_LIST[n]
+        url = cs.get("url") if str(cs.get("url") or "").startswith("http") else None
+        return {"code": code, "label": label, "threatened": 30 <= n <= 50,
+                "url": url or f"https://www.iucnredlist.org/search?query={quote(t.get('name') or '')}"}
+    return None
+
 
 def _save_details(t: dict, rank_of: dict[int, tuple[str, int]] | None = None) -> None:
     """Store a taxon with its genus/family/order ids.
@@ -77,8 +101,8 @@ def _save_details(t: dict, rank_of: dict[int, tuple[str, int]] | None = None) ->
     with get_conn() as conn:
         upsert_taxon(conn, t)
         conn.execute(
-            "UPDATE taxa SET genus_id = ?, family_id = ?, order_id = ?, details_fetched = 1 WHERE id = ?",
-            (ids["genus"], ids["family"], ids["order"], t["id"]),
+            "UPDATE taxa SET genus_id = ?, family_id = ?, order_id = ?, red_list = ?, details_fetched = 1 WHERE id = ?",
+            (ids["genus"], ids["family"], ids["order"], json.dumps(red_list(t)), t["id"]),
         )
 
 
@@ -133,7 +157,14 @@ def public(t: dict) -> dict:
         "photo_url": t.get("photo_url"),
         "url": f"https://www.inaturalist.org/taxa/{t['id']}",
         "wikipedia_url": t.get("wikipedia_url"),
+        "red_list": red_list_of(t),
     }
+
+
+def red_list_of(t: dict) -> dict | None:
+    """The saved Red List status of a taxa row (stored as JSON)."""
+    rl = t.get("red_list")
+    return json.loads(rl) if isinstance(rl, str) else rl
 
 
 def ensure_obs_counts(deck_id: int) -> int:

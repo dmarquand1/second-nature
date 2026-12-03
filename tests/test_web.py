@@ -441,3 +441,46 @@ def test_meet_card_fits_one_screen(page):
         for sel in (".intro-right h3", ".lookalikes img", "#intro-go"):
             box = page.locator(sel).first.bounding_box()
             assert box["y"] + box["height"] <= h, f"{sel} in view at {w}x{h}"
+
+
+def test_phone_never_scrolls_sideways(page):
+    """0.9.0: on an iPhone the page could be wider than the screen (the photo's own width and
+    long names, credits and places stretched it), so you had to scroll sideways to see the answers."""
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    page.route("https://inaturalist-open-data.s3.amazonaws.com/**",
+               lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
+    page.route("https://img.test/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
+    page.goto(page.base + "/play/#/new")
+    page.check("input[name=source_type][value=list]")
+    page.fill("input[name=name]", "Thrushes")
+    page.fill("textarea[name=species]", "Turdus merula\nSong Thrush\nRedwing\nFieldfare")
+    page.click("#more-options summary")
+    page.uncheck("input[name=introduce_new]")
+    page.click("button[type=submit]")
+    page.wait_for_url("**/#/deck/*")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(page.base + "/play/#/quiz/1")
+    page.wait_for_selector(".choice:not([disabled])", timeout=20000)
+    # Safari counts a photo's full pixel width when sizing the page's column (Chrome doesn't):
+    # make Chrome do the same, so this test catches what Dan saw on his iPhone.
+    page.add_style_tag(content=".main-photo img { min-width: 600px; }")
+    page.evaluate("""() => {
+        document.getElementById('photo-credit').textContent =
+            'Photo: (c) Somebody With A Long Name, some rights reserved (CC BY-NC-SA), uploaded by Somebody With A Long Name · CC BY-NC-SA · via iNaturalist';
+        document.querySelector('.photo-meta').textContent = '📍 9CHR+8X, Coventry CV4 7ES, United Kingdom · 2 December 2026';
+        document.querySelectorAll('.choice').forEach((b, i) => { if (i % 2) b.innerHTML =
+            '<kbd>2</kbd> <span class="common">Black-throated Thrush</span> <i class="sci">Turdus atrogularis atrogularisssssssss</i>'; });
+        window.dispatchEvent(new Event('resize'));
+    }""")
+    page.wait_for_timeout(300)
+    assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
+    for sel in (".choice", ".main-photo", "#photo-credit"):
+        for i in range(page.locator(sel).count()):
+            box = page.locator(sel).nth(i).bounding_box()
+            assert box["x"] >= 0 and box["x"] + box["width"] <= 390 + 1, f"{sel} {i} {box}"
+    page.locator(".choice").first.click()
+    page.wait_for_selector(".sheet.open", timeout=5000)
+    page.wait_for_timeout(400)
+    assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
+    box = page.locator("#reveal").bounding_box()
+    assert box["x"] >= 0 and box["x"] + box["width"] <= 391

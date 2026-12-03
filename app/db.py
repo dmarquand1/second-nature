@@ -220,6 +220,12 @@ MIGRATIONS = [
     ALTER TABLE observations ADD COLUMN retired INTEGER NOT NULL DEFAULT 0;
     UPDATE observations SET retired = 1;
     """,
+    # 13: IUCN Red List status (version 0.9.0). Species saved before this are looked up
+    # again (30 per request) so they get their status too.
+    """
+    ALTER TABLE taxa ADD COLUMN red_list TEXT;   -- JSON {code, label, threatened, url}, NULL = none
+    UPDATE taxa SET details_fetched = 0;
+    """,
 ]
 
 

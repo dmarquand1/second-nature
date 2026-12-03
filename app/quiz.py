@@ -13,7 +13,7 @@ from .scheduler import (apply_rating, pick_next_card, queue_counts, rating_from_
                         restore_state, save_state, schedule, state_json, to_state)
 from .images import local_url
 from .inat_client import InatError
-from .taxa import get_taxon, public, upsert_taxon
+from .taxa import get_taxon, public, red_list_of, upsert_taxon
 
 
 class QuizError(Exception):
@@ -197,7 +197,8 @@ def build_intro(card, deck, quiz_obs: dict, raw_urls: bool = False) -> dict:
     intro = {
         "taxon": {"id": card["taxon_id"], "name": t.get("name"), "common_name": t.get("common_name"),
                   "url": f"https://www.inaturalist.org/taxa/{card['taxon_id']}",
-                  "wikipedia_url": t.get("wikipedia_url"), "summary": t.get("summary")},
+                  "wikipedia_url": t.get("wikipedia_url"), "summary": t.get("summary"),
+                  "red_list": red_list_of(t)},
         "photos": [], "lookalikes": [],
     }
     try:

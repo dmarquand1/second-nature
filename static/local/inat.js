@@ -127,8 +127,16 @@ IQ.inat = (() => {
     if (t.wikipedia_summary) out.wikipedia_summary = IQ.util.shortSummary(t.wikipedia_summary);
     if (t.ancestors) out.ancestors = t.ancestors.map((a) => ({ id: a.id, rank: a.rank }));
     if (t.default_photo) out.default_photo = pick(t.default_photo, ["square_url", "medium_url", "url", "license_code", "attribution"]);
+    // Red List status (0.9.0): only worldwide assessments, which say whether a species is
+    // threatened with extinction. Always present (maybe empty) so answers saved before 0.9.0,
+    // which don't have it, can be told apart and fetched again.
+    out.conservation_statuses = (t.conservation_statuses || []).filter((c) => !c.place && !c.place_id)
+      .map((c) => pick(c, ["authority", "status", "iucn", "url"]));
     return out;
   }
+  // A saved answer about taxa from before 0.9.0 has no Red List statuses: ask again.
+  const savedBeforeRedList = (path, row) => /^\/taxa\/[\d,]+$/.test(path)
+    && (row.response?.results || []).some((t) => t.conservation_statuses === undefined);
   function slimObservation(o) {
     const out = pick(o, ["id", "observed_on", "place_guess", "location", "obscured", "positional_accuracy", "faves_count"]);
     if (o.user) out.user = { login: o.user.login };
@@ -161,7 +169,7 @@ IQ.inat = (() => {
     const p = (async () => {
       const ttl = cfg.CACHE_TTL[ttlKind] ?? cfg.CACHE_TTL.default;
       const row = o.noCache ? null : await IQ.store.cacheGet(key);
-      if (row && IQ.util.now() - row.fetched_at < ttl) return row.response;
+      if (row && IQ.util.now() - row.fetched_at < ttl && !savedBeforeRedList(path, row)) return row.response;
       let data;
       try { data = slim(path, await fetchJson(path, params, !!o.bg)); }
       catch (e) { if (row) return row.response; throw e; }

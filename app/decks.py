@@ -16,7 +16,7 @@ from .db import get_conn
 from .images import local_url
 from .inat_client import InatError, get_client
 from .scheduler import queue_counts
-from .taxa import upsert_taxon
+from .taxa import red_list_of, upsert_taxon
 
 
 class DeckError(ValueError):
@@ -351,6 +351,7 @@ def get_deck(deck_id: int) -> dict | None:
                 "common_name": c["common_name"], "photo_url": local_url(c["photo_url"]),
                 "seen": c["seen"], "right": c["right"], "lapses": c["lapses"],
                 "state": c["card_state"], "due": c["due"], "stability": c["stability"],
+                "red_list": red_list_of(dict(c)),
             }
             for c in cards
         ]

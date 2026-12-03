@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.9.0 (2026-12-03) - Red List status, bigger comparisons
+
+- **IUCN Red List status.** Each species now shows its worldwide IUCN Red List status as a coloured badge
+  (e.g. "EN Endangered") on the meet card and the answer. Species **threatened with extinction** (Vulnerable,
+  Endangered, Critically Endangered) get a banner that can't be missed: "Threatened with extinction. Listed as
+  Endangered on the IUCN Red List", linking to the assessment. They also get a badge in the deck's species list.
+  Never shown on the question itself, where it could give the answer away. Only the worldwide assessment is used
+  (national lists are left out). Comes from iNaturalist (`conservation_statuses`) with the rest of a species'
+  details, so no extra requests; species saved by older versions are looked up again once (database migration
+  13 in the local app; on the website, saved iNaturalist answers without the status are fetched again).
+- **Compare after a mix-up, big.** After a wrong answer, the photo area shows this photo, the right answer and
+  your pick side by side, as big as the photo (phones: the right answer and your pick). "Hide comparison" or C
+  brings the question's photos back. The result panel is shorter, with the ratings and links on the right.
+- **Meet card: bigger lookalikes.** On a laptop "Often confused with" fills the full height beside the photos,
+  so the lookalike photos are tall instead of thin strips. Their credits take one line.
+- **Fixed: on iPhones the quiz was wider than the screen**, so you had to scroll sideways to see the answers
+  and the map. Safari counted the photo's full pixel width when sizing the page; the layout now always fits
+  the screen, and long names, places and credits wrap or are cut short.
+- Phones: the menu now says **Create** and **Updates** (instead of New and News, which looked too alike).
+  The welcome tour names the right button on each screen size.
+- Tests: new `tests/test_red_list.py` (API and browser), updated `tests/test_compare.py`, `test_phone_never_scrolls_sideways` (fails on 0.8.1's layout), and a live check
+  (`pytest -m live`) that iNaturalist still gives the Red List status (Tiger: Endangered).
+
 ## 0.8.1 (2026-12-03) - everything on one screen
 
 - **No scrolling to play.** The quiz photo is sized to the space left, so the photo, the place and date, and all the

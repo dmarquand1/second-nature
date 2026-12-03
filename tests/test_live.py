@@ -112,3 +112,16 @@ def test_every_gallery_deck_exists(live):
             if not any(n == want or n.split(",")[0].strip() == want for n in names):
                 missing.append(f"{g['id']}: place {g['place']} (found {names[:3]})")
     assert not missing, missing
+
+
+def test_red_list_status_comes_through(live):
+    """iNaturalist still gives the worldwide IUCN Red List status (0.9.0): the Tiger is
+    Endangered, the Blackbird Least Concern."""
+    from app.taxa import red_list
+    found = {}
+    for name in ("Panthera tigris", "Turdus merula"):
+        t = [t for t in live.search_taxa(name, rank="species") if t["name"] == name]
+        assert t, name
+        found[name] = red_list(live.taxa_by_ids([t[0]["id"]])[0])
+    assert found["Panthera tigris"] and found["Panthera tigris"]["code"] == "EN" and found["Panthera tigris"]["threatened"]
+    assert found["Turdus merula"] and found["Turdus merula"]["code"] == "LC"

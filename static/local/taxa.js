@@ -3,6 +3,27 @@ IQ.taxa = (() => {
   const S = IQ.store, U = IQ.util, cfg = IQ.config;
   const RANKS = ["genus", "family", "order"];
 
+  // IUCN Red List categories, by the number iNaturalist gives them ("iucn" field).
+  const RED_LIST = { 5: ["DD", "Data Deficient"], 10: ["LC", "Least Concern"], 20: ["NT", "Near Threatened"],
+                     30: ["VU", "Vulnerable"], 40: ["EN", "Endangered"], 50: ["CR", "Critically Endangered"],
+                     60: ["EW", "Extinct in the Wild"], 70: ["EX", "Extinct"] };
+  const BY_CODE = Object.fromEntries(Object.entries(RED_LIST).map(([n, [code]]) => [code.toLowerCase(), +n]));
+
+  // The species' global IUCN Red List status, from iNaturalist's conservation_statuses.
+  // National or regional lists are left out: only the worldwide assessment says whether a
+  // species is threatened with extinction.
+  function redList(t) {
+    for (const cs of t.conservation_statuses || []) {
+      if (cs.place || cs.place_id || !/iucn/i.test(cs.authority || "")) continue;
+      const n = RED_LIST[cs.iucn] ? cs.iucn : BY_CODE[(cs.status || "").toLowerCase()];
+      if (n == null) continue;
+      const [code, label] = RED_LIST[n];
+      const url = /^https?:/.test(cs.url || "") ? cs.url : `https://www.iucnredlist.org/search?query=${encodeURIComponent(t.name || "")}`;
+      return { code, label, threatened: n >= 30 && n <= 50, url };
+    }
+    return null;
+  }
+
   async function upsert(t) {
     const old = S.get("taxa", t.id) || {};
     const p = t.default_photo || {};
@@ -36,12 +57,17 @@ IQ.taxa = (() => {
       for (const aid of t.ancestor_ids || []) { const r = rankOf.get(aid); if (r in ids) ids[r] = aid; }
     }
     await upsert(t);
-    await S.update("taxa", t.id, { genus_id: ids.genus, family_id: ids.family, order_id: ids.order, details_fetched: 1 });
+    await S.update("taxa", t.id, { genus_id: ids.genus, family_id: ids.family, order_id: ids.order,
+                                   red_list: redList(t), details_fetched: 1 });
   }
 
-  // Genus/family/order for many taxa at once: 30 per iNaturalist request.
+  // Species saved before version 0.9.0 have no Red List status yet (undefined, not null):
+  // they are looked up again.
+  const needsDetails = (row) => !row || !row.details_fetched || row.red_list === undefined;
+
+  // Genus/family/order (and Red List status) for many taxa at once: 30 per iNaturalist request.
   async function ensureDetailsMany(taxonIds, o = {}) {
-    const todo = U.unique(taxonIds.map(Number)).filter((id) => !(S.get("taxa", id) || {}).details_fetched);
+    const todo = U.unique(taxonIds.map(Number)).filter((id) => needsDetails(S.get("taxa", id)));
     if (!todo.length) return 0;
     const found = await IQ.inat.taxaByIds(todo, o);
     const missing = new Set();
@@ -56,7 +82,7 @@ IQ.taxa = (() => {
 
   async function ensureDetails(taxonId, o = {}) {
     const row = S.get("taxa", taxonId);
-    if (row && row.details_fetched) return row;
+    if (!needsDetails(row)) return row;
     await ensureDetailsMany([taxonId], o);
     return S.get("taxa", taxonId) || {};
   }
@@ -72,6 +98,7 @@ IQ.taxa = (() => {
     return {
       id: t.id, name: t.name, common_name: t.common_name ?? null, rank: t.rank ?? null,
       photo_url: photoFor(t), url: `https://www.inaturalist.org/taxa/${t.id}`, wikipedia_url: t.wikipedia_url ?? null,
+      red_list: t.red_list ?? null,
     };
   }
 
@@ -86,5 +113,5 @@ IQ.taxa = (() => {
     return found.length;
   }
 
-  return { ensureObsCounts, upsert, ensureDetails, ensureDetailsMany, photoFor, public: pub, get: (id) => S.get("taxa", id) };
+  return { ensureObsCounts, redList, upsert, ensureDetails, ensureDetailsMany, photoFor, public: pub, get: (id) => S.get("taxa", id) };
 })();

@@ -18,6 +18,8 @@ const Tutorial = (() => {
   const onQuiz = () => /^#\/quiz\//.test(location.hash);
   const onDecks = () => /^#?\/?$/.test(location.hash) || location.hash === "";
   const navLink = (href) => [...document.querySelectorAll(".topbar nav a")].find((a) => a.getAttribute("href") === href);
+  // The menu says "Create" on a phone (short labels), "New deck" on bigger screens.
+  const newDeckLabel = () => (window.matchMedia("(max-width: 600px)").matches ? "Create" : "New deck");
 
   // Each step: where it applies, what to highlight, what to say, and how it moves on:
   //   next: true      - a "Next" button
@@ -31,7 +33,7 @@ const Tutorial = (() => {
       title: "Welcome to Second Nature!",
       text: () => document.querySelector(".deck")
         ? "We've made you a starter deck to warm up: big cats of the world. Tap the green button to start."
-        : "Start by making a deck: the species you want to learn. Tap <b>New deck</b>.",
+        : `Start by making a deck: the species you want to learn. Tap <b>${newDeckLabel()}</b>.`,
       done: () => onQuiz() || location.hash === "#/new",
     },
     {
@@ -88,7 +90,7 @@ const Tutorial = (() => {
     {
       target: () => navLink("#/new"),
       title: "Make your own decks",
-      text: () => "When you're ready, make a deck of your own: pick a group (like thrushes or fungi), paste a list of species, or choose a place. Tap <b>New deck</b> to try it now, or browse the <b>Gallery</b> of ready-made decks. Enjoy!",
+      text: () => `When you're ready, make a deck of your own: pick a group (like thrushes or fungi), paste a list of species, or choose a place. Tap <b>${newDeckLabel()}</b> to try it now, or browse the <b>Gallery</b> of ready-made decks. Enjoy!`,
       next: true, last: true,
     },
   ];
