@@ -82,7 +82,7 @@ function NewDeckView() {
           Leave out introduced species (where iNaturalist's checklists say so)</label>
       </details>
 
-      <button class="btn primary" type="submit">Create deck</button>
+      <div class="create-row"><button class="btn primary" type="submit">Create deck</button></div>
       <p id="form-status" class="muted"></p>
     </form></div>`;
   // The first time someone opens this page, walk them through the form (skippable).

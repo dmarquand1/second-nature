@@ -99,6 +99,13 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 42. Everything on one screen
+*Requested 2026-12-03.* Status: **Done (0.8.1)**.
+
+The result box appeared below the fold, phones showed only two answers without scrolling, the map
+was easy to miss on phones, and "Often confused with" was below the fold on the meet card. Aim: no
+scrolling to play. Reference pages (gallery, stats, settings, a deck's species list) still scroll.
+
 ### 41. Ready-made deck gallery
 *Requested 2026-12-02.* Status: **Done (0.8.0)**.
 
@@ -311,6 +318,7 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 | Tested sooner after meeting new species; no double meet cards | 0.6.5 |
 | Compare after a mix-up | 0.7.0 |
 | Ready-made deck gallery | 0.8.0 |
+| Everything on one screen | 0.8.1 |
 | Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |
 | Interrupted builds carry on, wait for 4 species, practice no longer stretches intervals | 0.5.4 |

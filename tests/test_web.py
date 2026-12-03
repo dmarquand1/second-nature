@@ -315,8 +315,18 @@ def test_phone_layout(page):
     page.wait_for_url("**/#/deck/*")
     page.goto(page.base + "/play/#/quiz/1")
     quiz_ready(page, ".choice")
-    choices, mapbox = page.locator(".choices").bounding_box(), page.locator("#map").bounding_box()
-    assert choices["y"] < mapbox["y"], "answers before the map"
+    # One screen (0.8.1): the map sits inside the photo, and everything fits without scrolling.
+    assert page.locator(".main-photo #map.map-inset").count() == 1, "map in the photo's corner"
+    choices = page.locator(".choices").bounding_box()
+    assert choices["y"] + choices["height"] <= 844 - 56, "all four answers above the menu"
+    assert "Oxford" in page.inner_text(".photo-meta"), "place written on the photo"
+    assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 2, "no scrolling"
+    # The result slides up from the bottom, in view, above the menu.
+    page.locator(".choice").first.click()
+    page.wait_for_selector("#reveal.sheet.open")
+    page.wait_for_timeout(300)
+    sheet = page.locator("#reveal.sheet").bounding_box()
+    assert sheet["y"] >= 0 and sheet["y"] + sheet["height"] <= 844 - 50, "result fully in view"
     nav = page.locator(".topbar nav").bounding_box()
     assert nav["y"] + nav["height"] >= 844 - 2, "menu along the bottom"
     assert page.evaluate("document.documentElement.scrollWidth") <= 390, "nothing wider than the screen"
@@ -382,3 +392,52 @@ def test_new_species_order_on_edit_page(page):
     page.select_option("#e-order", "grouped")
     page.click("#save")
     page.wait_for_function("IQ.store.get('decks', 1).new_order === 'grouped'")
+
+
+def test_laptop_question_fits_one_screen(page):
+    """0.8.1: on a small laptop screen the photo, place and all the answers fit without scrolling,
+    and the result panel slides up from the bottom without hiding the answers."""
+    page.set_viewport_size({"width": 1366, "height": 650})
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    page.route("https://inaturalist-open-data.s3.amazonaws.com/**",
+               lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
+    page.goto(page.base + "/play/#/new")
+    page.fill("input[name=name]", "Thrushes")
+    page.check("input[name=source_type][value=list]")
+    page.fill("textarea[name=species]", "Turdus merula\nSong Thrush\nRedwing")
+    no_meet_cards(page)
+    page.click("button[type=submit]")
+    page.wait_for_url("**/#/deck/*")
+    page.goto(page.base + "/play/#/quiz/1")
+    quiz_ready(page, ".choice")
+    page.wait_for_timeout(300)
+    assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 2, "no scrolling"
+    page.locator(".choice").first.click()
+    page.wait_for_selector("#reveal.sheet.open")
+    page.wait_for_timeout(300)
+    sheet = page.locator("#reveal.sheet").bounding_box()
+    last = page.locator(".choice").last.bounding_box()
+    assert sheet["y"] + sheet["height"] <= 650 + 1, "result fully in view"
+    assert last["y"] + last["height"] <= sheet["y"] + 1, "answers still visible above the result"
+
+
+def test_meet_card_fits_one_screen(page):
+    """0.8.1: the meet card, including "Often confused with" and the button, fits on one screen."""
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    page.route("https://inaturalist-open-data.s3.amazonaws.com/**",
+               lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
+    page.goto(page.base + "/play/#/new")
+    page.fill("input[name=name]", "Thrushes")
+    page.check("input[name=source_type][value=list]")
+    page.fill("textarea[name=species]", "Turdus merula\nSong Thrush\nRedwing\nFieldfare")
+    page.click("button[type=submit]")
+    page.wait_for_url("**/#/deck/*")
+    for w, h in ((1366, 650), (390, 844)):
+        page.set_viewport_size({"width": w, "height": h})
+        page.goto(page.base + "/play/#/quiz/1")
+        page.wait_for_selector(".intro-card", timeout=20000)
+        page.wait_for_timeout(300)
+        assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 2, f"no scrolling at {w}x{h}"
+        for sel in (".intro-right h3", ".lookalikes img", "#intro-go"):
+            box = page.locator(sel).first.bounding_box()
+            assert box["y"] + box["height"] <= h, f"{sel} in view at {w}x{h}"

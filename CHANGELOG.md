@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.1 (2026-12-03) - everything on one screen
+
+- **No scrolling to play.** The quiz photo is sized to the space left, so the photo, the place and date, and all the
+  answers fit on one screen, on a laptop or a phone. Phones show the answers as a 2 x 2 grid of big buttons.
+- **The result slides up from the bottom** (like a game's feedback bar): verdict, name, the side-by-side comparison,
+  ratings and Next, always in view. On a laptop the photo shrinks to make room, so the coloured answers stay visible.
+- **Phones: the map sits in the photo's corner** (tap to enlarge), and the place and date are written on the photo.
+- **The meet card fits on one screen**: photos and description on the left, "Often confused with" on the right
+  (stacked on phones, lookalikes in one row), and "Got it, quiz me" always in view.
+- New deck: the Create button stays in view. Phones: shorter menu labels (New, News) so the tab bar fits on one line.
+  The footer is hidden while you play.
+- Tests: the quiz, result and meet card fit without scrolling at laptop (1366 x 650) and phone (390 x 844) sizes.
+
 ## 0.8.0 (2026-12-02) - ready-made deck gallery
 
 - **Gallery**: about 30 ready-made decks, to show you can learn any group of species, anywhere in the world:

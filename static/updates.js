@@ -5,6 +5,12 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.8.1", date: "3 December 2026", items: [
+      "<b>Everything on one screen</b>: the photo, place and all the answers fit without scrolling, and the result slides up from the bottom. On phones the map sits in the corner of the photo (tap it to make it bigger).",
+      "The <b>meet a new species</b> card fits on one screen too, with \"Often confused with\" beside the photos.",
+    ],
+  },
+  {
     version: "0.8.0", date: "2 December 2026", items: [
       "<b>Gallery</b>: about 30 ready-made decks, from garden birds and British fungi to safari mammals, proteas and reef fish. One tap adds one. Find it in the menu.",
     ],

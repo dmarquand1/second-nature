@@ -7,6 +7,7 @@ const AHEAD = 2;
 
 function QuizView(deckId) {
   const app = document.getElementById("app");
+  document.body.classList.add("quiz-page");      // no footer: the quiz fills the screen
   app.innerHTML = `
     <div class="row between quiz-head">
       <a href="#/deck/${deckId}" class="muted">← Deck</a>
@@ -70,7 +71,7 @@ function QuizView(deckId) {
       try { w = await api.get(`/api/decks/${deckId}/warmup`); } catch { return; }
       if (!w || !["queued", "running"].includes(w.status)) { box.classList.add("hidden"); return; }
       box.classList.remove("hidden");
-      box.innerHTML = `Getting the next species ready in the background: ${w.done} of ${w.total || "?"}
+      box.innerHTML = `Getting species ready: ${w.done} of ${w.total || "?"}
         <span class="bar"><span style="width:${w.total ? (100 * w.done / w.total) : 0}%"></span></span>`;
       await new Promise((r) => setTimeout(r, 2000));
     }
@@ -112,6 +113,8 @@ function QuizView(deckId) {
     quiz.innerHTML = `
       <section class="photos">
         <div class="main-photo" title="Click to zoom (Z)"><img id="main-img" src="${esc(q.photos[0].url)}" alt="Mystery organism">
+          <p class="photo-meta">${q.is_new ? `<span class="pill new">New</span> ` : ""}${loc.place_guess ? `📍 ${esc(loc.place_guess)}` : ""}${
+            q.observed_on ? `${loc.place_guess ? " · " : ""}${esc(formatDate(q.observed_on))}` : ""}</p>
           <button class="zoom-btn" id="zoom-btn" title="Zoom (Z)">⤢ Zoom</button></div>
         <p class="photo-credit muted small" id="photo-credit"></p>
         ${q.photos.length > 1 ? `<div class="thumbs">${q.photos.map((p, i) =>
@@ -132,11 +135,20 @@ function QuizView(deckId) {
       </aside>`;
 
     quiz.querySelectorAll(".thumbs img").forEach((img) => img.addEventListener("click", () => setPhoto(+img.dataset.i)));
-    quiz.querySelector(".main-photo").addEventListener("click", openZoom);
+    quiz.querySelector(".main-photo").addEventListener("click", (e) => {
+      const m = e.target.closest("#map");
+      if (!m) return openZoom();
+      if (m.classList.contains("map-inset") && !e.target.closest(".leaflet-control")) {
+        m.classList.toggle("map-big");
+        if (map) setTimeout(() => map && map.invalidateSize(), 0);
+      }
+    });
     quiz.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => answer(+b.dataset.id)));
     drawMap(loc);
+    placeMap();
     showSharp(0);
-    if (narrow() && window.scrollY > 0) window.scrollTo({ top: 0, behavior: "smooth" });
+    if (window.scrollY > 0) window.scrollTo({ top: 0 });
+    fit();
     startedAt = performance.now();
     fillAhead();
   }
@@ -146,31 +158,39 @@ function QuizView(deckId) {
   function showIntro(q) {
     meeting = true;
     const i = q.intro, t = i.taxon;
-    const credit = (p) => `<figcaption class="muted small">${esc(p.attribution || "")}${p.license_url
-      ? ` · <a href="${esc(p.license_url)}" target="_blank" rel="noopener">${esc(p.license_name)}</a>` : ""}</figcaption>`;
     const me = i.photos[0];
+    // One screen, no scrolling: the photos and summary on the left, "Often confused with" on
+    // the right (stacked on a phone, with the lookalikes in one row), the button always in view.
+    const small = (p) => `${esc(p.attribution || "")}${p.license_url
+      ? ` · <a href="${esc(p.license_url)}" target="_blank" rel="noopener">${esc(p.license_name)}</a>` : ""}`;
     document.getElementById("quiz").innerHTML = `
       <section class="card intro-card">
-        <p><span class="pill new">New species</span></p>
-        <h2>${taxonLabel(t)}</h2>
-        ${i.photos.length ? `<div class="intro-photos">${i.photos.map((p) =>
-          `<figure><img src="${esc(p.url)}" alt="${esc(t.common_name || t.name)}" loading="eager">${credit(p)}</figure>`).join("")}</div>` : ""}
-        ${t.summary ? `<p class="intro-summary">${esc(t.summary)}${t.wikipedia_url
-          ? ` <a href="${esc(t.wikipedia_url)}" target="_blank" rel="noopener" class="small">Wikipedia</a>` : ""}</p>` : ""}
-        <p><a href="${esc(t.url)}" target="_blank" rel="noopener">See it on iNaturalist ↗</a></p>
-        ${i.lookalikes.length ? `
-          <h3>Often confused with</h3>
-          <p class="muted small">People on iNaturalist mix these up most. Compare them side by side.</p>
-          <div class="lookalikes">
-            ${me ? `<figure class="this-one"><img src="${esc(me.url)}" alt=""><figcaption><b>This one:</b> ${taxonLabel(t)}</figcaption></figure>` : ""}
-            ${i.lookalikes.map((l) => `<figure><a href="${esc(l.url)}" target="_blank" rel="noopener"><img src="${esc(l.photo_url)}" alt="${esc(l.common_name || l.name)}"></a>
-              <figcaption>${taxonLabel(l)}<br><span class="muted small">${esc(l.attribution || "")}${l.license_url
-                ? ` · <a href="${esc(l.license_url)}" target="_blank" rel="noopener">${esc(l.license_name)}</a>` : ""}</span></figcaption></figure>`).join("")}
+        <div class="intro-top">
+          <div><span class="pill new">New species</span><h2>${taxonLabel(t)}</h2></div>
+          <button class="btn primary" id="intro-go">Got it, quiz me <kbd>Enter</kbd></button>
+        </div>
+        <div class="intro-body">
+          <div class="intro-left">
+            ${i.photos.length ? `<div class="intro-photos n${Math.min(i.photos.length, 3)}">${i.photos.slice(0, 3).map((p) =>
+              `<figure><img src="${esc(p.url)}" alt="${esc(t.common_name || t.name)}" loading="eager"><figcaption>${small(p)}</figcaption></figure>`).join("")}</div>` : ""}
+            ${t.summary ? `<p class="intro-summary">${esc(t.summary)}</p>` : ""}
+            <p class="small intro-links">${t.wikipedia_url ? `<a href="${esc(t.wikipedia_url)}" target="_blank" rel="noopener">Wikipedia</a> · ` : ""}<a
+              href="${esc(t.url)}" target="_blank" rel="noopener">See it on iNaturalist ↗</a></p>
+          </div>
+          ${i.lookalikes.length ? `
+          <div class="intro-right">
+            <h3>Often confused with</h3>
+            <p class="muted small">People on iNaturalist mix these up most.</p>
+            <div class="lookalikes n${Math.min(i.lookalikes.length + (me ? 1 : 0), 4)}">
+              ${me ? `<figure class="this-one"><img src="${esc(me.url)}" alt=""><figcaption><b>This one</b><br>${taxonLabel(t)}</figcaption></figure>` : ""}
+              ${i.lookalikes.map((l) => `<figure><a href="${esc(l.url)}" target="_blank" rel="noopener"><img src="${esc(l.photo_url)}" alt="${esc(l.common_name || l.name)}"></a>
+                <figcaption>${taxonLabel(l)}<span class="credit muted"><br>${small(l)}</span></figcaption></figure>`).join("")}
+            </div>
           </div>` : ""}
-        <div class="row intro-go-row"><button class="btn primary" id="intro-go">Got it, quiz me <kbd>Enter</kbd></button></div>
+        </div>
       </section>`;
     document.getElementById("intro-go").onclick = startAfterIntro;
-    if (narrow() && window.scrollY > 0) window.scrollTo({ top: 0, behavior: "smooth" });
+    if (window.scrollY > 0) window.scrollTo({ top: 0 });
     fillAhead();
   }
   function startAfterIntro() {
@@ -226,6 +246,52 @@ function QuizView(deckId) {
     document.getElementById("practice-btn").onclick = () => { practice = true; ahead = []; show(loadQuestion()); };
   }
 
+  // ---- One screen, no scrolling ------------------------------------------------
+  // The photo takes whatever height is left once everything else (choices, credit, and the
+  // result panel when it's open) has its room, so the whole question is always in view.
+  // On phones the map sits in a corner of the photo (tap to enlarge), with the place and
+  // date written on the photo, so nobody misses them.
+  function placeMap() {
+    const el = document.getElementById("map"), photo = document.querySelector("#quiz .main-photo");
+    if (!el || !photo) return;
+    if (narrow()) { if (el.parentElement !== photo) photo.appendChild(el); el.classList.add("map-inset"); }
+    else { const side = document.querySelector("#quiz .side"); if (el.parentElement !== side) side.prepend(el); el.classList.remove("map-inset", "map-big"); }
+    if (map) setTimeout(() => map && map.invalidateSize(), 0);
+  }
+  function fit() {
+    const photo = document.querySelector("#quiz .main-photo");
+    if (!photo) return;
+    const sheet = document.querySelector("#reveal.sheet");
+    const sheetH = sheet ? sheet.offsetHeight : 0;
+    const nav = narrow() && window.matchMedia("(max-width: 600px)").matches ? 64 : 0;   // bottom tab bar
+    const top = photo.getBoundingClientRect().top + window.scrollY;
+    const below = (el) => (el ? el.getBoundingClientRect().height + 8 : 0);
+    let rest = below(document.getElementById("photo-credit")) + below(document.querySelector("#quiz .thumbs"));
+    if (narrow()) {
+      rest += below(document.querySelector("#quiz .choices")) + 8;
+      // On a phone the result panel covers the choices (it names both answers), so only a
+      // panel taller than the choices takes room from the photo.
+      rest = Math.max(rest, sheetH + below(document.getElementById("photo-credit")));
+    } else rest += sheetH;
+    const h = Math.round(window.innerHeight - top - rest - nav - 12);
+    photo.style.height = `${Math.max(narrow() ? 160 : 220, Math.min(h, 680))}px`;
+    if (!narrow()) {
+      // The side column must fit too: the map gives way (and hides while the result is shown).
+      const m = document.getElementById("map");
+      if (m) {
+        const side = document.querySelector("#quiz .side");
+        const other = side.getBoundingClientRect().height - m.getBoundingClientRect().height;
+        const room = window.innerHeight - side.getBoundingClientRect().top - window.scrollY - other - sheetH - 16;
+        const mh = Math.min(220, room);
+        m.style.display = mh < 90 ? "none" : "";
+        m.style.height = `${Math.max(mh, 90)}px`;
+        if (map) map.invalidateSize();
+      }
+    }
+  }
+  const onResize = () => { placeMap(); fit(); };
+  window.addEventListener("resize", onResize);
+
   function drawMap(loc) {
     if (map) { map.remove(); map = null; }
     const el = document.getElementById("map");
@@ -260,7 +326,9 @@ function QuizView(deckId) {
       else if (id === taxonId) b.classList.add("wrong");
     });
     const o = r.observation;
-    document.getElementById("reveal").innerHTML = `
+    const sheet = document.getElementById("reveal");
+    sheet.className = `sheet ${r.correct ? "ok" : "bad"}`;
+    sheet.innerHTML = `
       <div class="reveal ${r.correct ? "ok" : "bad"}">
         <h3>${r.correct ? "Correct!" : "Not quite."}</h3>
         <p>It's ${taxonLabel(r.answer)}</p>
@@ -289,7 +357,8 @@ function QuizView(deckId) {
     if (go) go.onclick = () => rateAndNext(null);
     (document.querySelector(".rating.suggested") || go).focus({ preventScroll: true });
     // On a phone the answer is below the photo: bring it into view.
-    if (narrow()) document.getElementById("reveal").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    fit();
+    requestAnimationFrame(() => sheet.classList.add("open"));
   }
 
   // After a mix-up: typical photos of the right answer and your pick, side by side. The
@@ -340,6 +409,8 @@ function QuizView(deckId) {
     alive = false;
     document.removeEventListener("keydown", onKey);
     if (map) map.remove();
+    window.removeEventListener("resize", onResize);
+    document.body.classList.remove("quiz-page");
     if (Viewer.isOpen()) Viewer.close();
   };
   document.getElementById("help-btn").onclick = () => Shortcuts.toggle();

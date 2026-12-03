@@ -248,29 +248,48 @@ label.btn { cursor: pointer; }
 .no-photos { margin: 10px 0; }
 .no-photos summary { cursor: pointer; }
 
-/* "Meet a new species" card, before its first question (static/views/quiz.js) */
-.intro-card { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 900px; }
-.intro-card h2 { margin: 4px 0 10px; }
-.intro-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px; }
-.intro-card figure { margin: 0; }
-.intro-photos img { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; background: #000; }
-.intro-summary { line-height: 1.5; }
-.lookalikes { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 8px 0 14px; }
-.lookalikes img { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; background: #000; display: block; }
+/* "Meet a new species" card, before its first question (static/views/quiz.js).
+   One screen, no scrolling (0.8.1): heights follow the window (dvh), the button is always in view. */
+.intro-card { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: 1150px; padding: 14px 16px; }
+.intro-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+.intro-top h2 { margin: 4px 0 0; }
+.intro-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; }
+.intro-card figure { margin: 0; min-width: 0; }
+.intro-card figcaption { font-size: .75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.intro-photos { display: grid; gap: 8px; height: clamp(160px, calc(100dvh - 400px), 420px); }
+.intro-photos.n3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+.intro-photos.n3 figure:first-child { grid-row: 1 / 3; }
+.intro-photos.n2 { grid-template-columns: 1fr 1fr; }
+.intro-photos figure { display: flex; flex-direction: column; min-height: 0; }
+.intro-photos img { width: 100%; flex: 1; min-height: 0; object-fit: cover; border-radius: 8px; background: #000; }
+.intro-summary { line-height: 1.45; margin: 10px 0 4px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.intro-links { margin: 4px 0 0; }
+.intro-right h3 { margin: 0; }
+.intro-right > p { margin: 2px 0 8px; }
+.lookalikes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lookalikes img { width: 100%; height: clamp(70px, calc((100dvh - 470px) / 2), 190px); object-fit: cover; border-radius: 8px; background: #000; display: block; }
 .lookalikes .this-one img { outline: 3px solid var(--accent); outline-offset: -3px; }
-.lookalikes figcaption { margin-top: 4px; font-size: .9rem; }
-/* "Got it, quiz me" stays in reach while you scroll through the card. */
-.intro-go-row { position: sticky; bottom: 8px; padding-top: 6px; }
-.intro-go-row .btn { box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+.lookalikes figcaption { margin-top: 3px; font-size: .85rem; color: var(--text); white-space: normal; line-height: 1.25; }
+.lookalikes figcaption .sci { font-size: .8rem; }
+.lookalikes .credit { font-size: .7rem; }
+@media (max-width: 800px) {
+  .intro-body { grid-template-columns: 1fr; gap: 10px; }
+  .intro-photos { height: clamp(130px, 26dvh, 280px); }
+  .intro-summary { -webkit-line-clamp: 3; font-size: .95rem; margin-top: 6px; }
+  .lookalikes, .lookalikes.n4 { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .lookalikes.n3 { grid-template-columns: repeat(3, 1fr); }
+  .lookalikes img { height: clamp(60px, 11dvh, 120px); }
+  .lookalikes figcaption { font-size: .75rem; }
+  .lookalikes figcaption .sci, .lookalikes .credit { display: none; }
+  .intro-right > p { display: none; }
+}
 @media (max-width: 600px) {
-  .intro-photos { grid-template-columns: 1fr 1fr; }
-  .intro-photos figure:first-child { grid-column: 1 / -1; }
-  .intro-photos img { height: 150px; }
-  .intro-photos figure:first-child img { height: 220px; }
-  .lookalikes { grid-template-columns: 1fr 1fr; }
-  .lookalikes img { height: 130px; }
-  .intro-go-row { bottom: calc(72px + env(safe-area-inset-bottom)); }
-  .intro-go-row .btn { width: 100%; }
+  .intro-card { padding: 10px; }
+  .intro-top h2 { font-size: 1.15rem; }
+  /* The button sits above the tab bar, always in reach. */
+  #intro-go { position: fixed; left: 10px; right: 10px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 1500;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+  .intro-card { margin-bottom: 56px; }
 }
 
 /* New deck: "More options" (closed by default) */
@@ -302,15 +321,17 @@ label.btn { cursor: pointer; }
 
 /* ---- phones and tablets (v0.5) ---- */
 @media (max-width: 800px) {
-  /* Answers straight under the photo, so nobody has to scroll past the map to play. */
-  .quiz .side { display: flex; flex-direction: column; }
-  .quiz .side .choices { order: 1; }
-  .quiz .side #reveal { order: 2; }
-  .quiz .side .meta { order: 3; }
-  .quiz .side .map { order: 4; height: 200px; }
+  /* One screen (0.8.1): photo (with the map in its corner and the place and date on it),
+     then the choices in a 2 x 2 grid. quiz.js sizes the photo to what's left. */
+  .quiz { gap: 8px; }
+  .quiz .side .meta { display: none; }
   .main-photo { height: 42vh; }
-  .thumbs img { width: 52px; height: 52px; }
-  .choice { min-height: 48px; }
+  .thumbs { margin-top: 4px; }
+  .thumbs img { width: 44px; height: 44px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .choice { min-height: 56px; padding: 8px 10px; font-size: .95rem; line-height: 1.2; }
+  .choice .sci { display: block; font-size: .8rem; }
+  .photo-credit { font-size: .75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
 }
 @media (max-width: 600px) {
   /* Menu becomes a tab bar along the bottom, easy to reach with a thumb. */
@@ -357,3 +378,73 @@ label.btn { cursor: pointer; }
 .pill-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .gallery-card[hidden], .gallery-section[hidden] { display: none; }
 .kind { font-weight: 600; }
+
+/* ---- One screen, no scrolling (0.8.1) ---- */
+.main-photo { position: relative; }
+/* Place and date on the photo: phones only (laptops have them beside the map). */
+.photo-meta { display: none; position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 110px); margin: 0;
+  background: rgba(0, 0, 0, .6); color: #fff; padding: 4px 8px; border-radius: 6px; font-size: .85rem; line-height: 1.3; }
+.photo-meta .pill { background: #fff; color: var(--text); padding: 0 6px; font-size: .75rem; }
+.photo-meta:empty { display: none !important; }
+/* Phones: the map in the photo's top-right corner; tap it to make it big. */
+.map.map-inset { position: absolute; top: 8px; right: 8px; width: 34%; max-width: 160px; aspect-ratio: 1; height: auto !important;
+  z-index: 5; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); cursor: pointer; }
+.map.map-inset.map-big { left: 8px; width: auto; max-width: none; bottom: 8px; aspect-ratio: auto; }
+.map.map-inset .leaflet-control-zoom { display: none; }
+.map.map-inset.map-big .leaflet-control-zoom { display: block; }
+.map.map-inset .leaflet-control-attribution { font-size: 8px; }
+@media (max-width: 800px) {
+  .photo-meta { display: block; }
+}
+/* The result slides up from the bottom of the screen, always in view (like a game's
+   feedback bar). It holds the verdict, the comparison, the ratings and Next. */
+#reveal.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1500; background: var(--surface);
+  border-top: 4px solid var(--border); box-shadow: 0 -6px 24px rgba(0, 0, 0, .18); max-height: 70dvh; overflow-y: auto;
+  transform: translateY(100%); transition: transform .18s ease-out; }
+#reveal.sheet.open { transform: none; }
+#reveal.sheet.ok { border-top-color: var(--right); }
+#reveal.sheet.bad { border-top-color: var(--wrong); }
+#reveal.sheet .reveal { border: 0; max-width: 1200px; margin: 0 auto; padding: 10px 16px 12px;
+  display: grid; grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1fr); column-gap: 18px; align-items: start; }
+#reveal.sheet .reveal > * { grid-column: 1; margin: 2px 0; }
+#reveal.sheet .reveal > .compare { grid-column: 2; grid-row: 1 / span 6; width: 300px; margin: 0; }
+#reveal.sheet .reveal > .ratings, #reveal.sheet .reveal > .row, #reveal.sheet .reveal > .rate-help { grid-column: 3; }
+#reveal.sheet .reveal > .rate-help { grid-row: 1; }
+#reveal.sheet .reveal > .ratings, #reveal.sheet .reveal > .row { grid-row: 2 / span 4; }
+#reveal.sheet.ok h3 { color: var(--right); }
+#reveal.sheet.bad h3 { color: var(--wrong); }
+#reveal.sheet .compare img, #reveal.sheet .compare .no-photo { height: 110px; aspect-ratio: auto; }
+@media (max-width: 800px) {
+  #reveal.sheet .reveal { display: block; padding: 8px 12px 10px; }
+  #reveal.sheet .reveal > .compare { width: auto; margin: 6px 0; }
+  #reveal.sheet .compare img, #reveal.sheet .compare .no-photo { height: 90px; }
+  #reveal.sheet .compare figcaption .credit, #reveal.sheet .attribution { display: none; }
+  #reveal.sheet .ratings { grid-template-columns: repeat(4, 1fr); }
+  #reveal.sheet .rating small { font-size: .7rem; }
+}
+@media (max-width: 600px) {
+  #reveal.sheet { bottom: calc(57px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 140px); }
+}
+.quiz-page .site-footer { display: none; }
+/* Keep the result panel compact so the photo stays big. */
+#reveal.sheet .compare img, #reveal.sheet .compare .no-photo { height: 84px; }
+#reveal.sheet .compare figcaption { font-size: .8rem; }
+#reveal.sheet .compare .credit { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#reveal.sheet .compare .credit br, #reveal.sheet .compare figcaption > br:first-of-type + * { }
+@media (max-width: 800px) {
+  #reveal.sheet .compare img, #reveal.sheet .compare .no-photo { height: 64px; }
+  #reveal.sheet .compare figcaption .sci { display: none; }
+  #reveal.sheet .rate-help { display: none; }
+  #reveal.sheet .reveal > p { font-size: .9rem; }
+}
+/* New deck: the Create button stays in view while you fill the form in. */
+.create-row { position: sticky; bottom: 0; padding: 8px 0; background: var(--surface); margin-top: -6px; }
+.create-row .btn { width: 100%; }
+@media (max-width: 600px) {
+  .create-row { bottom: calc(57px + env(safe-area-inset-bottom)); }
+  /* Tab bar: six tabs on one line each, no "?" (there's no keyboard to show shortcuts for). */
+  #nav-help { display: none; }
+  .topbar nav a { font-size: .78rem; white-space: nowrap; padding: 12px 2px; }
+}
+.topbar nav .short { display: none; }
+@media (max-width: 600px) { .topbar nav .long { display: none; } .topbar nav .short { display: inline; } }

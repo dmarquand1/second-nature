@@ -43,3 +43,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] Leave out introduced species from group and place decks (0.6.2); new decks start with common species (0.6.3)
 - [x] Compare after a mix-up: the right answer and your pick side by side, instantly (0.7.0)
 - [x] Ready-made deck gallery: about 30 decks, animals, plants and fungi, all over the world (0.8.0)
+- [x] Everything on one screen while playing: result panel at the bottom, map in the photo on phones (0.8.1)
