@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.7 (2026-12-03) - starter deck starts with the Leopard
+
+- New players' starter deck now starts with the **Leopard**. The Tiger's first iNaturalist photo, a new
+  player's very first photo, was of a paw print in sand, which gives the wrong idea of the game. The Tiger
+  is now fifth (after the Cheetah) and the Lion sixth. Only affects starter decks made from now on.
+
 ## 0.9.6 (2026-12-03) - anonymous visit counts
 
 - **The website can count visits**, so you can see how much it's used, with GoatCounter (free for

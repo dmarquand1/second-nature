@@ -13,13 +13,14 @@ const Starter = (() => {
   const KEY = "sn.starterMade";
   const NAME = "Starter: big cats of the world";
   // In the order they're met. The first is a new player's very first photo, so it starts with
-  // the Tiger (0.9.4: the Lion's main iNaturalist photo, shown first, was of it eating a carcass).
+  // the Leopard (0.9.4: the Lion's first photo was of it eating a carcass; 0.9.7: the Tiger's
+  // was a paw print in sand).
   const SPECIES = [
-    "Panthera tigris",            // Tiger
     "Panthera pardus",            // Leopard
     "Panthera onca",              // Jaguar
     "Panthera uncia",             // Snow Leopard
     "Acinonyx jubatus",           // Cheetah
+    "Panthera tigris",            // Tiger
     "Panthera leo",               // Lion
     "Puma concolor",              // Puma (cougar, mountain lion)
     "Neofelis nebulosa",          // Clouded Leopard

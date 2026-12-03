@@ -99,6 +99,11 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 52. Friendlier first photo (again)
+*Requested 2026-12-03.* Status: **Done (0.9.7)**.
+
+The Tiger's first photo was a paw print in sand. The starter deck now starts with the Leopard.
+
 ### 51. See activity on the website
 *Requested 2026-12-03.* Status: **Done (0.9.6)**.
 
@@ -386,6 +391,7 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 | Starter deck starts with the Tiger (friendlier first photo) | 0.9.4 |
 | Guess first, then meet a new species | 0.9.5 |
 | Anonymous visit counts on the website (GoatCounter) | 0.9.6 |
+| Starter deck starts with the Leopard (the Tiger's first photo was a paw print) | 0.9.7 |
 | Fixed: phone page wider than the screen (iPhone) | 0.9.0 |
 | Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |
