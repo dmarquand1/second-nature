@@ -99,6 +99,13 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 51. See activity on the website
+*Requested 2026-12-03.* Status: **Done (0.9.6)**.
+
+"Is there any way for me to see activity on my site?" Anonymous visit counts with GoatCounter:
+free for non-commercial sites, no cookies, nothing that follows a person around. Off until the
+site's GoatCounter code is filled in (docs/12-website.md, "Visit counts").
+
 ### 50. Guess first, then meet
 *Requested 2026-12-03.* Status: **Done (0.9.5)**.
 
@@ -378,6 +385,7 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 | Loading bar while a question is prepared | 0.9.3 |
 | Starter deck starts with the Tiger (friendlier first photo) | 0.9.4 |
 | Guess first, then meet a new species | 0.9.5 |
+| Anonymous visit counts on the website (GoatCounter) | 0.9.6 |
 | Fixed: phone page wider than the screen (iPhone) | 0.9.0 |
 | Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |

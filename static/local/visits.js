@@ -1,0 +1,55 @@
+// Anonymous visit counts for the website, with GoatCounter (goatcounter.com): free for
+// non-commercial sites, no cookies, nothing stored in the browser, and no way to follow
+// one person around. Each screen someone opens sends one tiny request with only:
+//   - which screen it was, with deck numbers taken out ("/quiz", "/new", "/settings" ...)
+//   - the site the visitor came from, if any (for example a link on social media)
+// GoatCounter also sees the browser's IP address and type, like any website, and uses them
+// only to count unique visitors without storing them. See docs/12-website.md.
+//
+// Off until a GoatCounter code is filled in below. Never counts on your own computer
+// (localhost), nor when the browser asks sites not to track it (Do Not Track / GPC).
+window.IQ = window.IQ || {};
+
+IQ.visits = (() => {
+  // Your GoatCounter code: the "mysite" part of https://mysite.goatcounter.com.
+  // Leave it empty ("") to turn counting off.
+  const GOATCOUNTER_CODE = "";
+
+  const LOCAL_HOSTS = ["localhost", "127.0.0.1", "::1", "[::1]", ""];
+
+  function enabled() {
+    if (!/^[a-z0-9-]+$/i.test(GOATCOUNTER_CODE)) return false;
+    if (LOCAL_HOSTS.includes(location.hostname)) return false;
+    if (navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return false;
+    return true;
+  }
+
+  // "#/quiz/12" -> "/quiz", "#/deck/3/edit" -> "/deck/edit", "" -> "/"
+  function screenName(hash) {
+    const path = (hash || "").replace(/^#/, "").split("?")[0].replace(/\/\d+/g, "");
+    return path && path !== "/" ? path : "/";
+  }
+
+  function countUrl(code, screen, referrer) {
+    let url = `https://${code}.goatcounter.com/count?p=${encodeURIComponent(screen)}`;
+    // Only where the visitor came from on their first screen, and never this site itself.
+    if (referrer && !referrer.startsWith(location.origin)) url += `&r=${encodeURIComponent(referrer)}`;
+    return url + `&rnd=${Math.random().toString(36).slice(2)}`;    // stops the browser reusing a cached answer
+  }
+
+  let last = null, first = true;
+  function count() {
+    if (!enabled()) return;
+    const screen = screenName(location.hash);
+    if (screen === last) return;           // the same screen again (for example the next question)
+    last = screen;
+    new Image().src = countUrl(GOATCOUNTER_CODE, screen, first ? document.referrer : "");
+    first = false;
+  }
+
+  window.addEventListener("hashchange", count);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", count);
+  else count();
+
+  return { enabled, screenName, countUrl };
+})();

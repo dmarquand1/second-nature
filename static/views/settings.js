@@ -50,9 +50,9 @@ async function SettingsView() {
 
     <section class="card" id="privacy">
       <h2>Privacy</h2>
-      <p class="small">This site has no accounts, no cookies, no analytics and no adverts. Your decks and answers
-        are stored only in this browser. To work, your browser connects directly to these services, which see your
-        IP address like any website you visit:</p>
+      <p class="small">This site has no accounts, no cookies and no adverts, and nothing that follows you around.
+        Your decks and answers are stored only in this browser. To work, your browser connects directly to these
+        services, which see your IP address like any website you visit:</p>
       <ul class="small">
         <li><b>GitHub Pages</b>, which hosts this site</li>
         <li><b>iNaturalist</b> (api.inaturalist.org): species names and observations you search or study
@@ -61,6 +61,10 @@ async function SettingsView() {
         <li><b>OpenStreetMap</b>, for the map tiles
           (<a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">privacy policy</a>)</li>
         <li><b>cdnjs (Cloudflare)</b>, which serves the map code (Leaflet)</li>
+        ${IQ.visits && IQ.visits.enabled() ? `<li><b>GoatCounter</b>, which counts visits anonymously: which screen
+          was opened (without deck details) and the site you came from. No cookies, nothing stored in your browser,
+          and it can't follow you from visit to visit
+          (<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">privacy policy</a>)</li>` : ""}
       </ul>
     </section>
 

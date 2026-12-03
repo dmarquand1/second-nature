@@ -48,3 +48,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] Bigger comparisons: after a mix-up the comparison fills the photo area (0.9.0); meet card in two steps, the species then its lookalikes (0.9.1), square photos (0.9.2)
 - [x] Loading bar while the next question and its photo are fetched, honest steps (0.9.3)
 - [x] Guess first, then meet a new species (0.9.5)
+- [x] Anonymous visit counts on the website, with GoatCounter (0.9.6)

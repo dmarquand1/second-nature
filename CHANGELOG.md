@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.6 (2026-12-03) - anonymous visit counts
+
+- **The website can count visits**, so you can see how much it's used, with GoatCounter (free for
+  non-commercial sites, no cookies, nothing saved in the browser, can't follow anyone between visits). Each
+  screen opened sends only its name, with deck numbers taken out (`/quiz`, `/new`...), and the referring site
+  on the first screen. Off until the site's GoatCounter code is filled in (`static/local/visits.js`; steps in
+  docs/12-website.md). Never counts on localhost, nor for browsers that send Do Not Track or Global Privacy
+  Control. Website only: the local app has no counting.
+- The footer now says "No accounts, no cookies, nothing that follows you around: just anonymous visit counts".
+  **Settings → Privacy** lists GoatCounter once it's switched on. docs/13-compliance.md updated.
+- Tests: `tests/test_visits.py`.
+
 ## 0.9.5 (2026-12-03) - guess first, then meet
 
 - **A new species is now guessed first, then met.** Its first question looks like any other (marked "New

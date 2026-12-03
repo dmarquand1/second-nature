@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.9.6", date: "3 December 2026", items: [
+      "The website now counts visits anonymously, so we can see how much it's used: no cookies, nothing saved in your browser, and nothing that follows you around. Details in Settings, Privacy.",
+    ],
+  },
+  {
     version: "0.9.5", date: "3 December 2026", items: [
       "<b>Guess first, then meet.</b> A new species now comes up as a normal question: have a guess, then meet it properly. Guessing first helps it stick, even when you're wrong, and that first guess doesn't count.",
     ],

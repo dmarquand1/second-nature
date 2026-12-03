@@ -132,6 +132,30 @@ licences' and OpenStreetMap's rules, and the few things only you can decide.
 * After an update, browsers pick up the new files because every script has the
   version number on it (`?v=0.4.0`).
 
+## Visit counts
+
+To see how many people use the website, it can count visits with
+[GoatCounter](https://www.goatcounter.com): free for non-commercial sites, no cookies,
+nothing saved in the player's browser, and no way to follow one person between visits.
+Each screen a player opens sends one tiny request saying only which screen it was, with
+deck numbers taken out (`/quiz`, `/new`, `/settings`...), plus the site they came from
+on their first screen. Opening the next question doesn't count again. Nothing is sent
+from your own computer (`localhost`) or from browsers set to Do Not Track.
+
+It is **off** until you fill in your GoatCounter code:
+
+1. Go to <https://www.goatcounter.com> and choose **Sign up**.
+2. Pick a **code**, for example `second-nature`. Your stats page will be
+   `https://second-nature.goatcounter.com`. (Choose another if it's taken.)
+3. Enter your email and a password, and tick that it's a non-commercial site.
+4. In `static/local/visits.js`, put the code between the quotes:
+   `const GOATCOUNTER_CODE = "second-nature";`
+5. Commit and push. After the site updates, open it on your phone (not your own
+   computer's local copy) and check that your stats page shows the visit.
+
+**Settings → Privacy** mentions GoatCounter only once the code is filled in.
+To turn counting off again, set the code back to `""`.
+
 ## Files
 
 | File | What it does |
@@ -143,6 +167,7 @@ licences' and OpenStreetMap's rules, and the few things only you can decide.
 | `static/local/fsrs.js`, `scheduler.js` | Spaced repetition (same numbers as `app/fsrs.py`, checked by a test) |
 | `static/local/taxa.js`, `decks.js`, `distractors.js`, `quiz.js`, `warmup.js`, `stats.js`, `jobs.js` | Same as the Python modules with the same names |
 | `static/local/router.js` | Answers the screens' `/api/...` requests |
+| `static/local/visits.js` | Anonymous visit counts with GoatCounter (off until its code is filled in) |
 | `static/updates.js` | What's new page (add an entry for each version players would notice) |
 | `static/starter.js` | The starter deck a first-time player gets (big cats of the world, twelve species) |
 | `static/tutorial.js` | Guided tours (welcome tour, New deck tour): highlights each part of the screen and waits for each step (shared with the local app) |
