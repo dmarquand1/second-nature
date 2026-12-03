@@ -16,7 +16,7 @@ function QuizView(deckId) {
         <button class="btn small-btn" id="help-btn" title="Keyboard shortcuts (?)">?</button></span>
     </div>
     <div id="warmup" class="warmup muted small hidden"></div>
-    <div id="quiz" class="quiz"><p class="loading">Fetching a question from iNaturalist…</p></div>`;
+    <div id="quiz" class="quiz"></div>`;
 
   const session = { right: 0, total: 0, streak: 0 };
   const narrow = () => window.matchMedia("(max-width: 800px)").matches;
@@ -84,17 +84,56 @@ function QuizView(deckId) {
       : `<span class="pill due">${c.due} due</span> <span class="pill new">${c.new_available} new</span>`;
   }
 
-  async function show(promise) {
+  // Loading bar (0.9.3). Honest: its steps are real (finding a photo on iNaturalist, then
+  // downloading it), and it only reaches the end when the question is ready. Within a step it
+  // eases towards that step's end, so it always looks alive, slowing down rather than lying
+  // about being done. It only appears if the wait lasts more than a moment (no flicker), and
+  // after a few seconds it says that iNaturalist is being slow, which is then true.
+  function startLoading(quiz, text) {
+    quiz.innerHTML = `<div class="loading-box" role="status"><p class="loading-text">${esc(text)}</p>
+      <div class="lbar"><span></span></div><p class="loading-hint muted small"></p></div>`;
+    const bar = quiz.querySelector(".lbar span"), label = quiz.querySelector(".loading-text"),
+      hint = quiz.querySelector(".loading-hint");
+    const t0 = performance.now();
+    let from = 0, to = 60, stageStart = t0, pos = 0, done = false;
+    const tick = () => {
+      if (done || !bar.isConnected) return;
+      const s = (performance.now() - stageStart) / 1000;
+      pos = from + (to - from) * (1 - Math.exp(-s / 1.2));
+      bar.style.width = `${pos}%`;
+      if (performance.now() - t0 > 6000 && !hint.textContent) {
+        hint.textContent = "iNaturalist is taking a little longer than usual. Nearly there…";
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    return {
+      step(text, end) { from = pos; to = end; stageStart = performance.now(); label.textContent = text; },
+      finish() { done = true; if (bar.isConnected) bar.style.width = "100%"; },
+    };
+  }
+  // Resolves once a photo has downloaded (or failed, or after `ms`: never wait forever).
+  function photoReady(url, ms = 10000) {
+    return new Promise((resolve) => {
+      if (!url) return resolve();
+      const im = new Image(), t = setTimeout(resolve, ms);
+      im.onload = im.onerror = () => { clearTimeout(t); resolve(); };
+      im.src = url;
+    });
+  }
+
+  async function show(promise, loading) {
     const quiz = document.getElementById("quiz");
-    quiz.innerHTML = `<p class="loading">Fetching a question from iNaturalist…</p>`;
+    // One bar for the whole wait, even while the deck is still finding its species.
+    if (!loading || !document.querySelector("#quiz .lbar")) loading = startLoading(quiz, "Finding a photo on iNaturalist…");
     let q0;
     try { q0 = await (promise || nextFromQueue()); } catch (e) {
       if (!alive) return;
       if (/no species yet|still finding its species/i.test(e.message) && alive) {
         // The deck is still being built in the background: wait for its first few species.
         const n = (e.message.match(/\((\d+) so far\)/) || [])[1];
-        quiz.innerHTML = `<p class="loading">Finding the species for this deck on iNaturalist${n ? ` (${n} so far)` : ""}…</p>`;
-        setTimeout(() => alive && show(loadQuestion()), 1000);
+        loading.step(`Finding the species for this deck on iNaturalist${n ? ` (${n} so far)` : ""}…`, 40);
+        setTimeout(() => alive && show(loadQuestion(), loading), 1000);
         return;
       }
       quiz.innerHTML = `<p class="error">${esc(e.message)}</p><button class="btn" id="retry">Try again</button>`;
@@ -102,6 +141,13 @@ function QuizView(deckId) {
       return;
     }
     if (!alive) return;
+    if (!q0.done) {
+      // Wait for the first photo, so the question appears whole rather than as a black box.
+      loading.step(q0.intro && !q0.met ? "Downloading the photos…" : "Downloading the photo…", 95);
+      await photoReady(q0.intro && !q0.met ? (q0.intro.photos[0] || {}).url : q0.photos[0].url);
+      if (!alive) return;
+    }
+    loading.finish();
     current = q0;
     showQueue(current.counts);
     if (current.done) return showDone(current.counts);

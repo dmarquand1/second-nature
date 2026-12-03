@@ -5,6 +5,12 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.9.3", date: "3 December 2026", items: [
+      "A <b>loading bar</b> while the next photo is fetched from iNaturalist, and the question appears once its photo is ready.",
+      "New players: the starter deck's first big cat photos are ready sooner.",
+    ],
+  },
+  {
     version: "0.9.2", date: "3 December 2026", items: [
       "Meeting a new species on a laptop: three equal square photos in a row.",
       "Phones: the map is back below the answers, full size. Scroll down to see it.",

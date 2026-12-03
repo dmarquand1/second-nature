@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.3 (2026-12-03) - loading bar
+
+- **A loading bar while a question is prepared**, instead of a line of grey text. It shows the real steps,
+  "Finding a photo on iNaturalist…" then "Downloading the photo…", and eases along within each step so it
+  always looks alive, but only reaches the end when the question is ready (it slows down rather than
+  pretending to be done). It appears only if the wait lasts more than a moment, so quick questions don't
+  flicker. After 6 seconds it says iNaturalist is taking longer than usual.
+- **The starter deck's first photos are ready sooner.** A new player's first screen is the meet card for the
+  first big cat, but only the question's photo was downloaded ahead of time, so the meet card's photos and
+  lookalikes only started downloading when it opened. Now they're all fetched in the background while the
+  player reads the welcome. If the deck is still finding its species when Study is tapped, the same bar says
+  so ("Finding the species for this deck…") instead of grey text.
+- The question now appears once its photo has downloaded (up to 10 seconds), so you no longer see a black box
+  where the photo will be.
+- Tests: `test_loading_bar_while_the_photo_downloads` holds the photo back and checks the bar moves, stays
+  short of the end, and the question appears once the photo arrives.
+
 ## 0.9.2 (2026-12-03) - square photos, map back below on phones
 
 - **Meet card, laptops: the species' photos are three equal squares in one row**, as big as the screen allows

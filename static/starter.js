@@ -57,7 +57,15 @@ const Starter = (() => {
       try { d = await api.get(`/api/decks/${deckId}`); } catch { return; }
       if (d && (d.num_cards >= 4 || (d.num_cards > 0 && !d.building))) {
         const promise = api.get(`/api/decks/${deckId}/next`);
-        promise.then((q) => (q.photos || []).slice(0, 1).forEach((p) => { const im = new Image(); im.src = p.url; }), () => {});
+        // Download its photos now, including the "meet a new species" card's (photos and
+        // lookalikes), which is what a new player sees first (0.9.3: only the question's
+        // photo was fetched ahead, so the big cats' meet card was slow to fill in).
+        promise.then((q) => {
+          if (!q || q.done) return;
+          const urls = [...(q.intro ? q.intro.photos.map((p) => p.url) : []), ...(q.photos || []).slice(0, 1).map((p) => p.url),
+                        ...(q.intro ? q.intro.lookalikes.map((l) => l.photo_url) : [])];
+          urls.filter(Boolean).forEach((u) => { const im = new Image(); im.src = u; });
+        }, () => {});
         first = { deckId, promise };
         return;
       }

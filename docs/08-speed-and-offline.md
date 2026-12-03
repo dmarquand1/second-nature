@@ -38,6 +38,10 @@ work in the 1-per-second queue (`RateLimiter` in `app/inat_client.py`).
 - A **brand-new deck**: the first question takes about 5-10 seconds (the first
   species found is added straight away). Questions get faster as the warm-up progresses.
 - A **warmed-up deck**: the next question appears almost instantly.
+- While you wait, a **loading bar** (0.9.3) shows the real steps: "Finding a photo on
+  iNaturalist…", then "Downloading the photo…". Within a step it eases towards the step's end
+  (it never claims to be done early), and it only appears if the wait lasts more than about
+  a third of a second. The question appears once its photo has downloaded (at most 10 seconds).
 
 ## Offline photo cache
 

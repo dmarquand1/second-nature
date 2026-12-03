@@ -46,3 +46,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] Everything on one screen while playing: result panel at the bottom, map in the photo on phones (0.8.1; back below the answers in 0.9.2)
 - [x] IUCN Red List status, with a clear warning for species threatened with extinction (0.9.0)
 - [x] Bigger comparisons: after a mix-up the comparison fills the photo area (0.9.0); meet card in two steps, the species then its lookalikes (0.9.1), square photos (0.9.2)
+- [x] Loading bar while the next question and its photo are fetched, honest steps (0.9.3)

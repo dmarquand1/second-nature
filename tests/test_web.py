@@ -502,3 +502,35 @@ def test_phone_never_scrolls_sideways(page):
     assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
     box = page.locator("#reveal").bounding_box()
     assert box["x"] >= 0 and box["x"] + box["width"] <= 391
+
+
+def test_loading_bar_while_the_photo_downloads(page):
+    """0.9.3: while a question is prepared, a bar shows real steps (finding a photo, then
+    downloading it) and the question appears only once its photo is there."""
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    held = []
+    page.route("https://inaturalist-open-data.s3.amazonaws.com/**", lambda r: held.append(r))   # a slow photo
+    page.route("https://img.test/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
+    page.goto(page.base + "/play/#/new")
+    page.check("input[name=source_type][value=list]")
+    page.fill("input[name=name]", "Thrushes")
+    page.fill("textarea[name=species]", "Turdus merula\nSong Thrush\nRedwing")
+    page.click("#more-options summary")
+    page.uncheck("input[name=introduce_new]")
+    page.click("button[type=submit]")
+    page.wait_for_url("**/#/deck/*")
+    page.goto(page.base + "/play/#/quiz/1")
+    page.wait_for_selector(".loading-box", state="visible", timeout=20000)
+    page.wait_for_function("document.querySelector('.loading-text')?.textContent.includes('Downloading the photo')",
+                           timeout=20000)
+    page.wait_for_timeout(800)
+    width = page.evaluate("parseFloat(document.querySelector('.lbar span').style.width)")
+    assert 60 < width < 95, width                        # moving, but not claiming to be done
+    assert page.locator(".choice").count() == 0          # no question with a black box for a photo
+    for r in held:
+        r.fulfill(status=200, content_type="image/png", body=PNG)
+    page.unroute("https://inaturalist-open-data.s3.amazonaws.com/**")
+    page.route("https://inaturalist-open-data.s3.amazonaws.com/**",
+               lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
+    page.wait_for_selector(".choice:not([disabled])", timeout=5000)
+    assert page.locator(".loading-box").count() == 0
