@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.4 (2026-12-03) - starter deck starts with the Tiger
+
+- New players' starter deck now starts with the **Tiger** instead of the Lion, whose main iNaturalist photo
+  (the first photo a new player saw) showed it eating a carcass. The Lion is now sixth. Only affects starter
+  decks made from now on.
+
 ## 0.9.3 (2026-12-03) - loading bar
 
 - **A loading bar while a question is prepared**, instead of a line of grey text. It shows the real steps,
