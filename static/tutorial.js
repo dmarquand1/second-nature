@@ -48,7 +48,7 @@ const Tutorial = (() => {
       when: onQuiz,
       target: () => document.querySelector(".choices"),
       title: "What is it?",
-      text: () => "Pick the species you think it is. You haven't met it yet, so take a guess: guessing first helps it stick, even when you're wrong.",
+      text: () => "Pick the species you think it is. You haven't met it yet, so have a go: trying first helps it stick, even when you're wrong.",
       done: () => !!document.querySelector(".reveal"),
     },
     {
@@ -56,7 +56,7 @@ const Tutorial = (() => {
       target: () => document.querySelector(".reveal"),
       title: () => document.querySelector(".ratings") ? "How well did you know it?" : "That was a new species",
       text: () => !document.querySelector(".ratings")
-        ? "A first guess doesn't count. Now meet it properly: tap the green button."
+        ? "A wrong first answer doesn't count against you. Now meet it properly: tap the green button."
         : document.querySelector(".reveal.ok")
         ? "Well done! Now say how easy it was. We've picked a rating for you: tap it (or another) to carry on."
         : "Not this time, but now you know. Tap <b>Again</b> and it will come back soon.",
@@ -68,7 +68,7 @@ const Tutorial = (() => {
       when: onQuiz,
       target: () => document.getElementById("intro-go"),
       title: "Meet the species",
-      text: () => "Photos and a short description, then (tap <b>Next</b>) the species it's most often confused with. It comes back in a few minutes for real. Tap <b>Got it, carry on</b> when you're ready.",
+      text: () => "Photos and a short description, then (tap <b>Next</b>) the species it's most often confused with. It comes back soon. Tap <b>Got it, carry on</b> when you're ready.",
       done: () => !document.querySelector(".intro-card") && !!document.querySelector(".choices, .card.done"),
       doneEarly: true, noDim: true,
     },

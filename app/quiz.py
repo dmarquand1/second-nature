@@ -345,19 +345,23 @@ def answer_question(question_id: int, chosen_taxon_id: int, response_ms: int | N
             "photos": [{**p, **licence_info(p.get("license"))}
                        for p in json.loads(obs["photos"])[: config.MAX_PHOTOS_PER_QUESTION]],
         }
-        # A new species' first answer is a guess before you meet it (0.9.5; before that, a warm-up
-        # straight after meeting it), so it doesn't count:
-        # no review, FSRS untouched. The species is marked as met and comes back for real soon.
+        # A new species is asked before you meet it (0.9.5), then you meet it. A right answer
+        # counts like any other (0.9.9). A wrong one doesn't count against you: no review, FSRS
+        # untouched, and the species comes back for real a few minutes after you meet it.
         if q["introduced"]:
             if not q["answered"]:
                 conn.execute("UPDATE cards SET met_at = ? WHERE id = ? AND state = 0 AND met_at IS NULL",
                              (time.time(), card["id"]))
-                conn.execute("UPDATE questions SET answered = 1, chosen_taxon_id = ? WHERE id = ?",
-                             (int(chosen_taxon_id), question_id))
-            answer = get_taxon(conn, card["taxon_id"])
-            chosen = get_taxon(conn, int(chosen_taxon_id))
-            return {"correct": correct, "rating": None, "intervals": {}, "warmup": True,
-                    "answer": public(answer), "chosen": public(chosen) if chosen else None, "observation": observation}
+            reviewed = conn.execute("SELECT 1 FROM reviews WHERE question_id = ?", (question_id,)).fetchone()
+            if (q["answered"] and not reviewed) or (not q["answered"] and not correct):
+                if not q["answered"]:
+                    conn.execute("UPDATE questions SET answered = 1, chosen_taxon_id = ? WHERE id = ?",
+                                 (int(chosen_taxon_id), question_id))
+                answer = get_taxon(conn, card["taxon_id"])
+                chosen = get_taxon(conn, int(chosen_taxon_id))
+                return {"correct": False, "rating": None, "intervals": {}, "warmup": True, "meet": True,
+                        "answer": public(answer), "chosen": public(chosen) if chosen else None,
+                        "observation": observation}
         if not q["answered"]:
             rating = rating_from_answer(correct, response_ms)
             before, after = apply_rating(conn, card, rating)
@@ -378,6 +382,7 @@ def answer_question(question_id: int, chosen_taxon_id: int, response_ms: int | N
         "correct": correct,
         "rating": review["rating"],
         "intervals": intervals,      # e.g. {"1": "1 min", "3": "3 days"}
+        "meet": bool(q["introduced"]),   # a new species, right first time: meet it next (0.9.9)
         "answer": public(answer),
         "chosen": public(chosen) if chosen else None,
         "observation": observation,
@@ -415,9 +420,9 @@ def rate_question(question_id: int, rating: int) -> dict:
         raise QuizError("Rating must be 1 (Again), 2 (Hard), 3 (Good) or 4 (Easy).")
     with get_conn() as conn:
         q = conn.execute("SELECT introduced FROM questions WHERE id = ?", (question_id,)).fetchone()
-        if q and q["introduced"]:
-            raise QuizError("A first guess at a new species has no rating.")
         review = conn.execute("SELECT * FROM reviews WHERE question_id = ?", (question_id,)).fetchone()
+        if q and q["introduced"] and not review:
+            raise QuizError("A wrong first answer to a new species has no rating.")
         if not review:
             raise QuizError("Answer the question first.")
         if not review["card_before"]:

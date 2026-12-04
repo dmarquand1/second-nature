@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.9.9", date: "4 December 2026", items: [
+      "Get a new species right first time and it <b>counts as a normal answer</b>, then you meet it. Get it wrong and it doesn't count against you.",
+    ],
+  },
+  {
     version: "0.9.6", date: "3 December 2026", items: [
       "The website now counts visits anonymously, so we can see how much it's used: no cookies, nothing saved in your browser, and nothing that follows you around. Details in Settings, Privacy.",
     ],

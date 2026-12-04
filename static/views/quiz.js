@@ -403,8 +403,9 @@ function QuizView(deckId) {
           <h3>${r.correct ? "Correct!" : "Not quite."}</h3>
           <p>It's ${taxonLabel(r.answer)} ${r.answer.red_list && !r.answer.red_list.threatened ? redListBadge(r.answer.red_list) : ""}</p>
           ${redListBanner(r.answer.red_list)}
-          ${r.warmup ? `<p class="small warmup-note"><b>That was a new species</b>, so this guess doesn't count.
-            Meet it now, and it comes back in a few minutes for real.</p>` : ""}
+          ${r.warmup ? `<p class="small warmup-note"><b>That was a new species</b>, so this one doesn't count against you.
+            Meet it now, and it comes back in a few minutes.</p>`
+            : r.meet && current.intro ? `<p class="small warmup-note"><b>New species!</b> Meet it properly next.</p>` : ""}
         </div>
         <div class="rv-side">
           ${r.warmup ? `
@@ -475,10 +476,10 @@ function QuizView(deckId) {
       try { await api.post(`/api/questions/${current.question_id}/rate`, { rating }); }
       catch (e) { toast(e.message, true); }
     }
-    // A new species' first guess (0.9.5): guess first, then meet it. Research on "pretesting"
-    // shows a guess before being taught makes the lesson stick better, even when the guess
-    // is wrong. Its answer doesn't count; the species comes back in a few minutes for real.
-    if (r.warmup && current && current.intro) {
+    // A new species (0.9.5): asked first, then you meet it. Research on "pretesting" shows a
+    // go before being taught makes the lesson stick better, even when it's wrong. A right
+    // answer counts as normal (0.9.9); a wrong one doesn't count against you.
+    if (r.meet && current && current.intro) {
       answered = false;
       return showIntro(current);
     }

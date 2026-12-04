@@ -1,7 +1,7 @@
 """Each new species is met once (0.6.5): two questions prepared ahead at the same time
 could both pick the same new species, so its meet card came up twice. And after meeting
 MAX_NEW_IN_PROGRESS species you're quizzed on them before meeting more."""
-from tests.test_web import _fake_inat, PNG  # noqa
+from tests.test_web import _fake_inat, PNG, wrong_key  # noqa
 from tests.test_ui import page, server, fresh_player  # noqa: F401
 
 
@@ -27,13 +27,13 @@ def test_each_species_is_met_once(page):
             continue
         if page.locator(".card.done").count():
             log.append("DONE"); break
-        page.keyboard.press("1")
+        page.keyboard.press(wrong_key(page))      # wrong, so met species aren't learned at once (0.9.9)
         page.wait_for_selector(".reveal")
         log.append("Q")
         page.keyboard.press("Enter")
     met = [x for x in log if x.startswith("MEET")]
     assert len(met) >= 3 and len(met) == len(set(met)), repr(log)
     # First guess then meet (0.9.5), three times; then quizzed on those before meeting a fourth
-    # (whether a fourth comes within 20 steps depends on which answers were right).
+    # (every answer here is wrong, so the three met are never learned within 20 steps).
     assert [x[:4] for x in log[:7]] == ["Q", "MEET", "Q", "MEET", "Q", "MEET", "Q"], repr(log)
     assert log[7][:4] == "Q", repr(log)

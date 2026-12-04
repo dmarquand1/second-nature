@@ -11,6 +11,9 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 
 ## Later
 
+- [ ] **Mix-ups count against your pick too**: when you pick species X but it was Y, and X is
+  in the deck, bring X's next review forward (say within 10 minutes) without changing its
+  score, so the model judges X on a real answer. Explored 4 Dec; waiting for Dan's go-ahead.
 - [ ] **End-of-session summary**: "8 answered, 2 new species learned, 3-day streak", with a
   gentle daily goal.
 - [ ] **Bird sounds**: "Which bird is singing?" using iNaturalist sound recordings.
@@ -49,3 +52,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] Loading bar while the next question and its photo are fetched, honest steps (0.9.3)
 - [x] Guess first, then meet a new species (0.9.5)
 - [x] Anonymous visit counts on the website, with GoatCounter (0.9.6)
+- [x] A right first answer to a new species counts as normal (0.9.9)

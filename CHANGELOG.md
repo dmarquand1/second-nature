@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.9 (2026-12-04) - a right first answer counts
+
+- **A right first answer to a new species now counts like any other answer**: you rate it as usual (the
+  suggested rating is kept with Enter), it's in your stats, and it's scheduled as normal. The result says
+  "New species! Meet it properly next", and after rating, its meet card opens. Note that FSRS takes a new
+  species answered Good straight to a few days away (Hard: a few minutes), so choose Hard if it was a lucky
+  guess.
+- A wrong first answer still doesn't count against you, now worded "That was a new species, so this one
+  doesn't count against you". No more talk of "guesses". The setting is now **Meet each new species after
+  its first question**.
+- Local app and website. Tests: a right first answer counts (API and website); the tests that need the
+  "doesn't count" path now pick a wrong answer on purpose.
+
 ## 0.9.8 (2026-12-03) - screen sizes in visit counts
 
 - Visit counts now include the **screen size** (width, height and pixel density, as GoatCounter's own script

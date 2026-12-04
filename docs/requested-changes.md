@@ -99,6 +99,13 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 54. A right first answer counts
+*Requested 2026-12-04.* Status: **Done (0.9.9)**.
+
+"I think it should count as normal and there's no need to call it a guess." A right first
+answer to a new species is now rated and scheduled like any other, then you meet the species.
+A wrong one still doesn't count against you.
+
 ### 53. Screen sizes in visit counts
 *Requested 2026-12-03.* Status: **Done (0.9.8)**.
 
@@ -398,6 +405,7 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 | Anonymous visit counts on the website (GoatCounter) | 0.9.6 |
 | Starter deck starts with the Leopard (the Tiger's first photo was a paw print) | 0.9.7 |
 | Screen sizes in visit counts | 0.9.8 |
+| A right first answer to a new species counts as normal | 0.9.9 |
 | Fixed: phone page wider than the screen (iPhone) | 0.9.0 |
 | Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |

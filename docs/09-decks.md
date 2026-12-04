@@ -84,12 +84,18 @@ Deck page > **Edit deck**:
 
 ## Meeting new species
 
-The first time a species comes up, you **guess first, then meet it** (0.9.5). The question
-looks like any other, marked "New species". Your guess doesn't count (no rating, no change to
-its spaced repetition schedule, not in your stats): the result says "That was a new species"
-and **Meet the …** (or Enter) opens its **meet** card. Guessing before being taught makes the
-lesson stick better, even when the guess is wrong (the "pretesting effect"), and it's more
-fun than being handed the answer. (Before 0.9.5 the meet card came first, then a warm-up.)
+The first time a species comes up, you **answer first, then meet it** (0.9.5). The question
+looks like any other, marked "New species".
+
+* **Right first time:** it counts like any other answer (0.9.9): you rate it as usual, and
+  the result says "New species! Meet it properly next". After rating, its meet card opens.
+* **Wrong:** it doesn't count against you (no rating, no change to its spaced repetition
+  schedule, not in your stats): the result says "That was a new species" and **Meet the …**
+  (or Enter) opens its meet card.
+
+Having a go before being taught makes the lesson stick better, even when the answer is wrong
+(the "pretesting effect"), and it's more fun than being handed the answer. (Before 0.9.5 the
+meet card came first, then a warm-up; in 0.9.5 a right first answer didn't count either.)
 
 The meet card has two steps so the photos can be big on any screen (0.9.1). Step 1, the
 species itself:
@@ -108,15 +114,15 @@ species itself:
   it (iNaturalist's "similar species", which comes from real misidentifications), side by
   side with a photo of this one.
 
-Then **Got it, carry on** (or Enter) moves on. The species
+Then **Got it, carry on** (or Enter) moves on. After a wrong first answer the species
 comes back about 3 minutes later (`MET_AGAIN_SECONDS`) for its first real review, which
-counts as normal. It does use up one of the day's new species.
+counts as normal; after a right one it follows its normal schedule. It does use up one of the day's new species.
 You meet at most 3 new species (`MAX_NEW_IN_PROGRESS`) before you're quizzed on them: once
 3 are met but not yet learned, they come back (a little early if need be) before the next
 new one, so you're never facing a long run of brand-new species. Everything on the card comes from
 what the question needs anyway or from saved answers, and its photos are downloaded with
-the question, so it appears at once. Turn it off with **Meet each new species after a
-first guess** (under **More options** on the New deck page, or **Edit**). It's on by default.
+the question, so it appears at once. Turn it off with **Meet each new species after its
+first question** (under **More options** on the New deck page, or **Edit**). It's on by default.
 
 Not every species has a Wikipedia article, and none of this says which features to look
 for; the side-by-side lookalikes are the most useful part for that.

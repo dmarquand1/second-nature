@@ -88,7 +88,7 @@ website screens.
 | `test_job_priority.py` | A new deck is built straight away while another deck is warming up (the warm-up pauses, then carries on) |
 | `test_new_order.py` | New species order: default and setting via the API, added/common/rare, counts looked up for older species, relatives of hardest/easiest, one group at a time, variety, the quiz follows the order |
 | `test_answer_source.py` | Wrong answers from: anywhere by default, only this deck (fewer choices, no extra lookups), mostly this deck tops up, big decks stay inside, one-species decks still get choices, relatives score higher, setting via the API |
-| `test_meet_species.py` | Meet card for new species (photos other than the question's, description, lookalikes with credits), turning it off, none for species already seen, description cleaning |
+| `test_meet_species.py` | Meet card for new species (photos other than the question's, description, lookalikes with credits), turning it off, none for species already seen, description cleaning; a right first answer counts, a wrong one doesn't (0.9.9) |
 | `test_tiny_decks.py` | Practice doesn't push the next review away (wrong answers still count), a deck still finding its species waits for a few, interrupted builds carry on when the app starts |
 | `test_photo_choice.py` | Favourites stored, best first, mixed tilts towards favourites, every photo still comes round, setting via the API (and bad values refused), older photos get favourites, photos fetched in default order, old favourite pools retired |
 | `test_native_filter.py` | Introduced species left out by default (and can be kept), new decks start with common species |

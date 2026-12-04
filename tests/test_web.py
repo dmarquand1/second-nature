@@ -92,6 +92,29 @@ def test_website_end_to_end(page):
     assert data["app"] == "inat-quiz" and len(data["tables"]["reviews"]) == 1
 
 
+def wrong_key(page):
+    """The key (1-6) of a wrong answer to the question on screen (website). Since 0.9.9 a
+    right first answer to a new species counts as normal, so tests that want the
+    "That was a new species" path pick a wrong one on purpose."""
+    return str(page.evaluate("""() => {
+        const shown = [...document.querySelectorAll('.choice')].map((b) => +b.dataset.id);
+        const q = IQ.store.all('questions').filter((q) => !q.answered)
+            .find((q) => JSON.stringify([...q.choices].sort()) === JSON.stringify([...shown].sort()));
+        const right = IQ.store.get('cards', q.card_id).taxon_id;
+        return shown.findIndex((id) => id !== right) + 1;
+    }"""))
+
+
+def right_key(page):
+    """The key (1-6) of the right answer to the question on screen (website)."""
+    return str(page.evaluate("""() => {
+        const shown = [...document.querySelectorAll('.choice')].map((b) => +b.dataset.id);
+        const q = IQ.store.all('questions').filter((q) => !q.answered)
+            .find((q) => JSON.stringify([...q.choices].sort()) === JSON.stringify([...shown].sort()));
+        return shown.indexOf(IQ.store.get('cards', q.card_id).taxon_id) + 1;
+    }"""))
+
+
 def _bubble(page, text):
     page.wait_for_function(f"document.querySelector('.guide-bubble') && "
                            f"document.querySelector('.guide-bubble').innerText.includes({text!r})", timeout=15000)
@@ -116,9 +139,10 @@ def test_starter_deck_and_guided_tour(page):
     _bubble(page, "A real wildlife photo")
     page.click(".guide-bubble [data-next]")
     _bubble(page, "What is it?")
-    page.click(".choice >> nth=0")
+    page.wait_for_selector(".choice:not([disabled])")
+    page.keyboard.press(wrong_key(page))                     # a wrong first answer
     page.wait_for_function(f"IQ.store.get('questions', {first}).answered", timeout=10000)   # it was that question
-    _bubble(page, "That was a new species")                   # a first guess doesn't count
+    _bubble(page, "That was a new species")                   # a wrong first answer doesn't count
     assert page.locator(".ratings").count() == 0
     page.click("#warmup-next")                                # "Meet the ..."
     _bubble(page, "Meet the species")
@@ -255,7 +279,7 @@ def test_meet_a_new_species_first(page):
     # 0.9.5: guess first, then meet it. The question comes first, marked as a new species.
     page.wait_for_selector(".choice:not([disabled])", timeout=20000)
     assert page.locator(".intro-card").count() == 0
-    page.keyboard.press("1")                                              # a first guess: no ratings
+    page.keyboard.press(wrong_key(page))                                  # wrong first time: no ratings
     page.wait_for_selector("#warmup-next", timeout=5000)
     reveal = page.inner_text(".reveal")
     assert page.locator(".ratings").count() == 0 and "That was a new species" in reveal and "doesn't count" in reveal
@@ -278,6 +302,35 @@ def test_meet_a_new_species_first(page):
     # The next species is being prepared behind the deck's warm-up (the test clicks through
     # in a second or two, far faster than anyone reads the meet card), so allow it time.
     page.wait_for_selector(".choice:not([disabled]), #intro-go", timeout=20000)
+
+
+def test_right_first_time_counts(page):
+    """0.9.9: a right first answer to a new species counts as normal (rated, in the stats),
+    and then you meet the species."""
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    page.route("https://inaturalist-open-data.s3.amazonaws.com/**",
+               lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
+    page.goto(page.base + "/play/#/new")
+    page.fill("input[name=name]", "Thrushes")
+    page.check("input[name=source_type][value=list]")
+    page.fill("textarea[name=species]", "Turdus merula\nSong Thrush\nRedwing\nFieldfare")
+    page.click("button[type=submit]")
+    page.wait_for_url("**/#/deck/*")
+    page.goto(page.base + "/play/#/quiz/1")
+    page.wait_for_selector(".choice:not([disabled])", timeout=20000)
+    page.keyboard.press(right_key(page))
+    page.wait_for_selector(".ratings", timeout=5000)
+    reveal = page.inner_text(".reveal")
+    assert "Correct!" in reveal and "New species!" in reveal and "doesn't count" not in reveal and "guess" not in reveal
+    assert page.locator("#warmup-next").count() == 0
+    assert page.evaluate("IQ.store.all('reviews').length") == 1           # it counts
+    page.keyboard.press("Enter")                                          # keep the suggested rating
+    page.wait_for_selector(".intro-card.step-1", timeout=5000)            # then meet it
+    page.keyboard.press("Enter")
+    page.wait_for_selector(".intro-card.step-2")
+    page.keyboard.press("Enter")
+    page.wait_for_selector(".choice:not([disabled]), #intro-go", timeout=20000)
+    assert page.evaluate("IQ.store.all('reviews').length") == 1
 
 
 def test_new_deck_tour(page):
@@ -452,7 +505,7 @@ def test_meet_card_fits_one_screen(page):
         page.goto(page.base + "/play/#/quiz/1")
         page.reload()                                    # the same page again: start afresh
         page.wait_for_selector(".choice:not([disabled])", timeout=20000)
-        page.keyboard.press("1")                         # a new species: guess first (0.9.5), then meet it
+        page.keyboard.press(wrong_key(page))             # a new species: asked first (0.9.5), then met
         page.wait_for_selector("#warmup-next", timeout=5000)
         page.keyboard.press("Enter")
         page.wait_for_selector(".intro-card.step-1", timeout=20000)

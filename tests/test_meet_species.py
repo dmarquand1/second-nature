@@ -51,7 +51,8 @@ def test_short_summary():
     assert short_summary(None) is None
 
 
-def test_answer_straight_after_meeting_is_a_warm_up(fake):
+def test_right_first_answer_counts(fake):
+    """0.9.9: a right first answer to a new species counts like any other; then you meet it."""
     d = make_deck(species=("Turdus merula", "Song Thrush", "Redwing", "Fieldfare"))
     with TestClient(app) as c:
         q = c.get(f"/api/decks/{d['id']}/next").json()
@@ -60,7 +61,29 @@ def test_answer_straight_after_meeting_is_a_warm_up(fake):
             card_id = conn.execute("SELECT card_id FROM questions WHERE id = ?", (q["question_id"],)).fetchone()[0]
             tid = conn.execute("SELECT taxon_id FROM cards WHERE id = ?", (card_id,)).fetchone()[0]
         r = c.post(f"/api/questions/{q['question_id']}/answer", json={"taxon_id": tid}).json()
-        assert r["correct"] and r["warmup"] and r["rating"] is None
+        assert r["correct"] and not r.get("warmup") and r["meet"] and r["rating"] in (2, 3, 4)
+        assert c.post(f"/api/questions/{q['question_id']}/rate", json={"rating": 2}).status_code == 200
+        again = c.post(f"/api/questions/{q['question_id']}/answer", json={"taxon_id": tid}).json()
+        assert again["rating"] == 2 and again["meet"]                        # answering twice changes nothing
+        with get_conn() as conn:
+            card = conn.execute("SELECT * FROM cards WHERE id = ?", (card_id,)).fetchone()
+            assert card["state"] != 0 and card["met_at"]                     # scheduled, and met
+            assert conn.execute("SELECT COUNT(*) FROM reviews").fetchone()[0] == 1   # in the stats
+
+
+def test_wrong_first_answer_does_not_count(fake):
+    d = make_deck(species=("Turdus merula", "Song Thrush", "Redwing", "Fieldfare"))
+    with TestClient(app) as c:
+        q = c.get(f"/api/decks/{d['id']}/next").json()
+        assert q["intro"]
+        with get_conn() as conn:
+            card_id = conn.execute("SELECT card_id FROM questions WHERE id = ?", (q["question_id"],)).fetchone()[0]
+            tid = conn.execute("SELECT taxon_id FROM cards WHERE id = ?", (card_id,)).fetchone()[0]
+        wrong = next(ch["id"] for ch in q["choices"] if ch["id"] != tid)
+        r = c.post(f"/api/questions/{q['question_id']}/answer", json={"taxon_id": wrong}).json()
+        assert not r["correct"] and r["warmup"] and r["meet"] and r["rating"] is None
+        again = c.post(f"/api/questions/{q['question_id']}/answer", json={"taxon_id": tid}).json()
+        assert again["warmup"] and not again["correct"]                      # can't be answered again
         assert c.post(f"/api/questions/{q['question_id']}/rate", json={"rating": 4}).status_code == 400
         with get_conn() as conn:
             card = conn.execute("SELECT * FROM cards WHERE id = ?", (card_id,)).fetchone()
@@ -96,7 +119,10 @@ def test_quizzed_after_a_few_new_species(fake):
                 card_id = conn.execute("SELECT card_id FROM questions WHERE id = ?", (q["question_id"],)).fetchone()[0]
                 tid = conn.execute("SELECT taxon_id FROM cards WHERE id = ?", (card_id,)).fetchone()[0]
             seen.append(("meet" if q["intro"] else "quiz", card_id))
-            r = c.post(f"/api/questions/{q['question_id']}/answer", json={"taxon_id": tid}).json()
+            # A wrong first answer, so the species is met but not yet learned (since 0.9.9 a right
+            # one counts as normal, and Good takes a new species straight to a few days away).
+            pick = next(ch["id"] for ch in q["choices"] if ch["id"] != tid) if q["intro"] else tid
+            r = c.post(f"/api/questions/{q['question_id']}/answer", json={"taxon_id": pick}).json()
             if not r.get("warmup"):
                 c.post(f"/api/questions/{q['question_id']}/rate", json={"rating": r["rating"]})
     kinds = [k for k, _ in seen]

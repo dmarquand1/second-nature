@@ -39,7 +39,7 @@ async function EditDeckView(deckId) {
       <label class="check"><input type="checkbox" id="e-hide-dead" ${d.hide_dead === 0 || d.hide_dead === false ? "" : "checked"}>
         Hide photos of dead organisms (observations that iNaturalist users tagged "Dead")</label>
       <label class="check"><input type="checkbox" id="e-introduce" ${d.introduce_new === 0 || d.introduce_new === false ? "" : "checked"}>
-        Meet each new species after a first guess (photos, description and lookalikes)</label>
+        Meet each new species after its first question (photos, description and lookalikes)</label>
       <div>
         <label>Focus place (photos and look-alikes come from here)
           <input id="place-q" autocomplete="off" placeholder="Search a place, or leave empty for worldwide">

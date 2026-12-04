@@ -278,18 +278,18 @@ IQ.quiz = (() => {
       id: obs.id, uri: `https://www.inaturalist.org/observations/${obs.id}`, observer: obs.observer, observed_on: obs.observed_on, place_guess: obs.place_guess,
       photos: usablePhotos(obs).slice(0, cfg.MAX_PHOTOS_PER_QUESTION).map((p) => ({ ...p, ...licenceInfo(p.license) })),
     };
-    // A new species' first answer is a guess before you meet it (0.9.5; before that, a warm-up
-    // straight after meeting it), so it doesn't count:
-    // no review, FSRS untouched. The species is marked as met and comes back for real soon.
-    if (q.introduced) {
-      if (!q.answered) {
-        if (card.state === F.NEW && card.met_at == null) await S.update("cards", card.id, { met_at: U.now() });
-        await S.update("questions", questionId, { answered: 1, chosen_taxon_id: chosenTaxonId });
-      }
-      return { correct: chosenTaxonId === card.taxon_id, rating: null, intervals: {}, warmup: true,
-               answer: T.public(ans), chosen: chosen ? T.public(chosen) : null, observation };
-    }
+    // A new species is asked before you meet it (0.9.5), then you meet it. A right answer
+    // counts like any other (0.9.9). A wrong one doesn't count against you: no review, FSRS
+    // untouched, and the species comes back for real a few minutes after you meet it.
     let review = S.where("reviews", (r) => r.question_id === questionId)[0];
+    if (q.introduced) {
+      if (!q.answered && card.state === F.NEW && card.met_at == null) await S.update("cards", card.id, { met_at: U.now() });
+      if ((q.answered && !review) || (!q.answered && chosenTaxonId !== card.taxon_id)) {
+        if (!q.answered) await S.update("questions", questionId, { answered: 1, chosen_taxon_id: chosenTaxonId });
+        return { correct: false, rating: null, intervals: {}, warmup: true, meet: true,
+                 answer: T.public(ans), chosen: chosen ? T.public(chosen) : null, observation };
+      }
+    }
     if (!q.answered || !review) {
       const correct = chosenTaxonId === card.taxon_id;
       const rating = Sch.ratingFromAnswer(correct, responseMs);
@@ -303,6 +303,7 @@ IQ.quiz = (() => {
     }
     return {
       correct: !!review.correct, rating: review.rating, intervals: ratingPreviews(review.card_before, review.reviewed_at),
+      meet: !!q.introduced,      // a new species, right first time: meet it next (0.9.9)
       answer: T.public(ans), chosen: chosen ? T.public(chosen) : null, observation,
     };
   }
@@ -310,8 +311,8 @@ IQ.quiz = (() => {
   async function rate(questionId, rating) {
     rating = Number(rating);
     if (![1, 2, 3, 4].includes(rating)) throw U.error("Rating must be 1 (Again), 2 (Hard), 3 (Good) or 4 (Easy).");
-    if ((S.get("questions", questionId) || {}).introduced) throw U.error("A first guess at a new species has no rating.");
     const review = S.where("reviews", (r) => r.question_id === questionId)[0];
+    if ((S.get("questions", questionId) || {}).introduced && !review) throw U.error("A wrong first answer to a new species has no rating.");
     if (!review) throw U.error("Answer the question first.");
     if (!review.correct && rating !== 1) throw U.error("A wrong answer is always rated Again.");
     if (S.where("reviews", (r) => r.card_id === review.card_id && r.id > review.id).length) {
