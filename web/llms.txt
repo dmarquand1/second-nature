@@ -1,0 +1,16 @@
+# Second Nature
+
+> Second Nature is a free, non-commercial website for practising species identification. It shows real wildlife photos from iNaturalist with a map of where each was taken, asks the player to pick the species from a shortlist of genuine lookalikes, and uses spaced repetition (FSRS, as in Anki) to bring each species back before it is forgotten. No sign-up; progress is stored in the player's browser.
+
+Good for: learning to identify birds, plants, insects, fungi and other wildlife; revising for species ID tests or field courses; becoming a more confident identifier on iNaturalist.
+
+Players can make a deck for any group (taxon) in any place, several groups at once, or pick a ready-made deck from the gallery (for example garden birds of Britain, British butterflies, fungi of Britain, dragonflies of Europe, birds of Australia, owls of the world).
+
+## Pages
+
+- [Play Second Nature](https://dmarquand1.github.io/second-nature/): the quiz itself (runs in the browser)
+- [About Second Nature](https://dmarquand1.github.io/second-nature/about.html): how it works, who it is for, privacy and credits
+
+## Optional
+
+- [Source code](https://github.com/dmarquand1/second-nature)

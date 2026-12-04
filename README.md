@@ -120,6 +120,7 @@ inat-quiz/
 | [11 Testing](docs/11-testing.md) | Running the tests, including the browser tests |
 | [12 The website version](docs/12-website.md) | How it works, trying it locally, publishing on GitHub Pages |
 | [13 Putting it online responsibly](docs/13-compliance.md) | iNaturalist, photo licence, map and privacy rules, and what to decide before publishing |
+| [14 Getting found](docs/14-getting-found.md) | Showing up in Google, Bing and AI answers: what the site does, your steps (Search Console), getting linked |
 | [Roadmap](docs/roadmap.md) | What's done and what's next |
 | [Requested changes](docs/requested-changes.md) | Wish list of changes and their status |
 | [Changelog](CHANGELOG.md) | What changed in each version |

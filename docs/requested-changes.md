@@ -423,6 +423,7 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 | A right first answer to a new species counts as normal | 0.9.9 |
 | After a mix-up, your wrong pick comes back soon too | 0.9.10 |
 | More than one group in a deck (e.g. two moth families) | 0.9.11 |
+| Getting found: search engine tags, link previews, About page, sitemap, llms.txt | 0.9.12 |
 | Fixed: phone page wider than the screen (iPhone) | 0.9.0 |
 | Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |

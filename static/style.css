@@ -547,3 +547,8 @@ body { overflow-x: clip; }
 .lbar span { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--accent); }
 .loading-hint { min-height: 1.4em; margin: 10px 0 0; }
 @media (prefers-reduced-motion: reduce) { .loading-box { animation: none; } }
+
+/* About page (web/about.html, 0.9.12): a plain page for people and search engines. */
+.about-page { max-width: 760px; }
+.about-page h2 { margin-top: 1.6rem; }
+.about-page li { margin-bottom: 6px; }

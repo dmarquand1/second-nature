@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.9.12", date: "4 December 2026", items: [
+      "The website has a new <b>About page</b> (link at the bottom), and links to Second Nature now show a picture when you share them.",
+    ],
+  },
+  {
     version: "0.9.11", date: "4 December 2026", items: [
       "Make a deck from <b>more than one group</b>, like geometrid and noctuid moths together: on the New deck page, just pick another group.",
     ],

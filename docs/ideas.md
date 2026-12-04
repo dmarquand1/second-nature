@@ -23,10 +23,17 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
   checklist's "occurrence" (e.g. vagrant), use that instead of the record-count rule.
 - [ ] **Harder modes**: hide the place name until the answer, typed answers.
 - [ ] **Tune FSRS to you**: optimise the spaced repetition settings from your own answers.
+- [ ] **Own domain name**: easier to remember and share; best done early if at all, since the address
+  changes (GitHub Pages supports it).
 - [ ] **Sign-in so progress follows you between devices** (needs a small server; for now,
   Settings → Back up / Restore).
 
 ## Before sharing more widely
+
+- [ ] **Tell Google and Bing about the site**: Search Console verification, sitemap, Bing import,
+  GitHub repo "About" box ([14 Getting found](14-getting-found.md), steps 1 to 4; only you can do these).
+- [ ] **Ask for links**: iNatGuessr's maker, identifi.life, ID course tutors, natural history
+  societies ([14 Getting found](14-getting-found.md), step 5).
 
 - [ ] Lower the daily iNaturalist request limits per browser, and email iNaturalist
   (help@inaturalist.org) to tell them about the site.
@@ -52,3 +59,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] A right first answer to a new species counts as normal (0.9.9)
 - [x] After a mix-up, your wrong pick comes back soon too, score unchanged (0.9.10)
 - [x] Decks from more than one group, e.g. two moth families (0.9.11)
+- [x] Getting found: title, description, link previews, About page, sitemap, llms.txt (0.9.12). Your steps: [14 Getting found](14-getting-found.md)

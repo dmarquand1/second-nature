@@ -10,7 +10,7 @@ from . import config, decks, images, jobs, quiz, stats, warmup
 from .db import init_db
 from .inat_client import InatError, get_client
 
-__version__ = "0.9.11"
+__version__ = "0.9.12"
 
 
 @asynccontextmanager
@@ -256,6 +256,12 @@ def play():
 
 
 app.mount("/play/tests", StaticFiles(directory=config.WEB_DIR / "tests"), name="play-tests")
+
+
+@app.get("/play/about.html")
+def play_about():
+    """The About page of the website version (0.9.12)."""
+    return FileResponse(config.WEB_DIR / "about.html")
 
 
 @app.get("/play/tests.html")

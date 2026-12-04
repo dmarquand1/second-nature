@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The pages search engines should know about. Submit this address in Google Search
+     Console and Bing Webmaster Tools: https://dmarquand1.github.io/second-nature/sitemap.xml
+     See docs/14-getting-found.md. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://dmarquand1.github.io/second-nature/</loc></url>
+  <url><loc>https://dmarquand1.github.io/second-nature/about.html</loc></url>
+</urlset>

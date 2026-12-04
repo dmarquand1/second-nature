@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.12 (2026-12-04) - getting found
+
+- **Search engines and link previews**: a clearer page title and description, the site's one true
+  address (canonical link), link-preview tags with a picture (`static/share.png`), so pasting the link
+  into WhatsApp, Reddit, Bluesky and so on shows a card, and a note in Google's format giving the site's
+  name ("Second Nature" instead of "github.io").
+- **Readable text in the page**: a heading and two short paragraphs about the site, shown for a moment
+  while the quiz loads, for search engines and anyone without JavaScript.
+- **About page** (`web/about.html`, linked from the footer): what it is, how it works, who it's for,
+  privacy and credits. No JavaScript needed.
+- **Sitemap** (`web/sitemap.xml`) and **llms.txt** (`web/llms.txt`, a proposed summary file for AI
+  models; few read it yet). The publish workflow copies them, and Google's verification file if you add
+  one to `web/`. Local preview: `/play/about.html`.
+- New guide: [docs/14-getting-found.md](docs/14-getting-found.md), with the steps for Google Search
+  Console, Bing, the GitHub repo page and getting linked.
+- Tests: `tests/test_getting_found.py`.
+
 ## 0.9.11 (2026-12-04) - more than one group in a deck
 
 - **A deck can now be made from several groups**, e.g. geometrid and noctuid moths: on the New deck page,
