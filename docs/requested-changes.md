@@ -99,6 +99,14 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 55. A mix-up counts against your pick too
+*Requested 2026-12-04.* Status: **Done (0.9.10)**.
+
+"If someone picks the wrong answer, is there a way that could also lower their score on that
+false positive as well?" Of three ways explored, Dan chose: the wrong pick, if it's a learned
+species in the deck, comes back within 10 minutes with its score unchanged, so it's judged on
+a real answer.
+
 ### 54. A right first answer counts
 *Requested 2026-12-04.* Status: **Done (0.9.9)**.
 
@@ -406,6 +414,7 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 | Starter deck starts with the Leopard (the Tiger's first photo was a paw print) | 0.9.7 |
 | Screen sizes in visit counts | 0.9.8 |
 | A right first answer to a new species counts as normal | 0.9.9 |
+| After a mix-up, your wrong pick comes back soon too | 0.9.10 |
 | Fixed: phone page wider than the screen (iPhone) | 0.9.0 |
 | Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |

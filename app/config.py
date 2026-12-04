@@ -27,6 +27,9 @@ CACHE_TTL = {
 # Quiz defaults
 DEFAULT_NUM_CHOICES = 4          # allowed range 4-6
 MET_AGAIN_SECONDS = 180
+# After a mix-up, the species you wrongly picked (if it's in the deck and already learned)
+# comes back within this long, with its score unchanged (0.9.10).
+PICK_BACK_SECONDS = 600
 # At most this many new species met but not yet past their learning steps: then you're
 # quizzed on those before meeting more (so you aren't shown 20 answers in a row).
 MAX_NEW_IN_PROGRESS = 3          # a species you've just met comes back for real after this

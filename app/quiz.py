@@ -9,7 +9,7 @@ from .db import get_conn
 from .distractors import pick_distractors
 from .inat_client import get_client
 from .fsrs import CardState
-from .scheduler import (apply_rating, pick_next_card, queue_counts, rating_from_answer,
+from .scheduler import (apply_rating, bring_pick_back, pick_next_card, queue_counts, rating_from_answer,
                         restore_state, save_state, schedule, state_json, to_state)
 from .images import local_url
 from .inat_client import InatError
@@ -354,15 +354,21 @@ def answer_question(question_id: int, chosen_taxon_id: int, response_ms: int | N
                              (time.time(), card["id"]))
             reviewed = conn.execute("SELECT 1 FROM reviews WHERE question_id = ?", (question_id,)).fetchone()
             if (q["answered"] and not reviewed) or (not q["answered"] and not correct):
+                pick_back = False
                 if not q["answered"]:
                     conn.execute("UPDATE questions SET answered = 1, chosen_taxon_id = ? WHERE id = ?",
                                  (int(chosen_taxon_id), question_id))
+                    pick_back = bring_pick_back(conn, q["deck_id"], int(chosen_taxon_id))
                 answer = get_taxon(conn, card["taxon_id"])
                 chosen = get_taxon(conn, int(chosen_taxon_id))
                 return {"correct": False, "rating": None, "intervals": {}, "warmup": True, "meet": True,
+                        "pick_back": pick_back,
                         "answer": public(answer), "chosen": public(chosen) if chosen else None,
                         "observation": observation}
+        pick_back = False
         if not q["answered"]:
+            if not correct:          # a mix-up: your pick comes back soon too (0.9.10)
+                pick_back = bring_pick_back(conn, q["deck_id"], int(chosen_taxon_id))
             rating = rating_from_answer(correct, response_ms)
             before, after = apply_rating(conn, card, rating)
             conn.execute(
@@ -383,6 +389,7 @@ def answer_question(question_id: int, chosen_taxon_id: int, response_ms: int | N
         "rating": review["rating"],
         "intervals": intervals,      # e.g. {"1": "1 min", "3": "3 days"}
         "meet": bool(q["introduced"]),   # a new species, right first time: meet it next (0.9.9)
+        "pick_back": pick_back,          # your wrong pick is a learned species here: back soon (0.9.10)
         "answer": public(answer),
         "chosen": public(chosen) if chosen else None,
         "observation": observation,

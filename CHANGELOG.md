@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.10 (2026-12-04) - your wrong pick comes back too
+
+- **After a mix-up, the species you wrongly picked comes back soon too**, if it's in the deck and you've
+  already learned it: within 10 minutes (`PICK_BACK_SECONDS`), so you're checked on it with a real answer.
+  Its score is left alone: get it right and it goes up as normal, get it wrong and it drops as normal. (A
+  mix-up alone can't tell whether you don't know your pick or the right answer.) The result says "Your pick
+  (…) comes back soon too". Species still being learned, or not met yet, are left alone. Local app and
+  website. See docs/07-spaced-repetition.md.
+- Tests: `tests/test_pick_back.py`.
+
 ## 0.9.9 (2026-12-04) - a right first answer counts
 
 - **A right first answer to a new species now counts like any other answer**: you rate it as usual (the

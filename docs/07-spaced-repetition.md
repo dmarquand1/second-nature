@@ -66,6 +66,17 @@ While a deck is still finding its species, studying waits until it has at least
 
 The same species never appears twice in a row when there's another option.
 
+## Your wrong pick comes back too
+
+When you mix two species up (you pick X, but it was Y), Y is rated Again as usual. If X is
+also in the deck and already learned, X comes back within 10 minutes (`PICK_BACK_SECONDS`)
+as well (0.9.10). Only its due time moves: its score (stability and difficulty) is left
+alone, so FSRS judges it on a real answer when it comes back. Get it right and its score
+goes up as normal; get it wrong and it drops as normal. A mix-up doesn't tell us whether
+you don't know X or don't know Y, so this checks rather than guesses. Species still being
+learned are coming back soon anyway, and species you haven't met are left alone. The result
+says "Your pick (…) comes back soon too".
+
 ## Settings
 
 | Setting | Where | Default |

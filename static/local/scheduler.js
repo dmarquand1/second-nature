@@ -186,6 +186,18 @@ IQ.scheduler = (() => {
     return card;
   }
 
-  return { fsrs, schedule, replayOnce, LEARN_AHEAD_SECONDS, ratingFromAnswer, dayStart, toState, saveState, applyRating,
+  // After a mix-up (0.9.10): the species you wrongly picked, if it's in this deck and already
+  // learned, comes back within PICK_BACK_SECONDS. Only its due time moves: its score (FSRS
+  // stability and difficulty) is untouched, so it's judged on a real answer when it comes back.
+  // Species still being learned are coming back soon anyway, and new ones are left alone.
+  // True if the pick is a learned species in this deck (so it's coming back soon).
+  async function bringPickBack(deckId, taxonId, now = U.now()) {
+    const soon = now + cfg.PICK_BACK_SECONDS;
+    const cards = S.where("cards", (c) => c.deck_id === deckId && c.taxon_id === taxonId && c.state === F.REVIEW);
+    for (const c of cards) if (c.due == null || c.due > soon) await S.update("cards", c.id, { due: soon });
+    return cards.length > 0;
+  }
+
+  return { fsrs, schedule, replayOnce, bringPickBack, LEARN_AHEAD_SECONDS, ratingFromAnswer, dayStart, toState, saveState, applyRating,
            queueCounts, orderNew, pickNextCard, isMet, isFresh };
 })();

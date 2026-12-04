@@ -406,6 +406,8 @@ function QuizView(deckId) {
           ${r.warmup ? `<p class="small warmup-note"><b>That was a new species</b>, so this one doesn't count against you.
             Meet it now, and it comes back in a few minutes.</p>`
             : r.meet && current.intro ? `<p class="small warmup-note"><b>New species!</b> Meet it properly next.</p>` : ""}
+          ${!r.correct && r.pick_back && r.chosen ? `<p class="small muted pick-back">Your pick
+            (${esc(r.chosen.common_name || r.chosen.name)}) comes back soon too, to check you still know it.</p>` : ""}
         </div>
         <div class="rv-side">
           ${r.warmup ? `

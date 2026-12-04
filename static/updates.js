@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.9.10", date: "4 December 2026", items: [
+      "Mix two species up and <b>your pick comes back soon too</b>, if you've already learned it, to check you still know it.",
+    ],
+  },
+  {
     version: "0.9.9", date: "4 December 2026", items: [
       "Get a new species right first time and it <b>counts as a normal answer</b>, then you meet it. Get it wrong and it doesn't count against you.",
     ],

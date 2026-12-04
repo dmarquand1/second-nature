@@ -261,3 +261,19 @@ def pick_next_card(conn, deck_id: int, rng: random.Random | None = None, now: fl
         ).fetchall()
         return first(soonest)
     return card
+
+
+def bring_pick_back(conn, deck_id: int, taxon_id: int, now: float | None = None) -> bool:
+    """After a mix-up (0.9.10): the species you wrongly picked, if it's in this deck and already
+    learned, comes back within PICK_BACK_SECONDS. Only its due time moves: its score (FSRS
+    stability and difficulty) is untouched, so it's judged on a real answer when it comes back.
+    Species still being learned are coming back soon anyway, and new ones are left alone.
+    Returns True if the pick is a learned species in this deck (so it's coming back soon)."""
+    now = now or time.time()
+    soon = now + config.PICK_BACK_SECONDS
+    rows = conn.execute("SELECT id, due FROM cards WHERE deck_id = ? AND taxon_id = ? AND state = ?",
+                        (deck_id, taxon_id, REVIEW)).fetchall()
+    for r in rows:
+        if r["due"] is None or r["due"] > soon:
+            conn.execute("UPDATE cards SET due = ? WHERE id = ?", (soon, r["id"]))
+    return bool(rows)

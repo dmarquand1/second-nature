@@ -95,6 +95,7 @@ website screens.
 | `test_meet_once.py` | Browser: each new species is met once (after a first guess), even with questions prepared ahead |
 | `test_compare.py` | Compare after a mix-up: every choice has a photo with credit; a wrong answer shows this photo, the right answer and your pick, big, over the photo (C hides it), a right one doesn't |
 | `test_visits.py` | Website visit counts: only the screen is sent (no deck numbers), off on localhost and until a code is filled in, listed in Privacy only when on |
+| `test_pick_back.py` | After a mix-up, your wrong pick (a learned species in the deck) comes back within 10 minutes with its score untouched; species not learned are left alone (local app and website) |
 | `test_red_list.py` | Red List status: only the worldwide IUCN status counts; shown in the deck list, meet card and answer, never on the question; threatened species get the banner; species saved before 0.9.0 are looked up again (local app and website) |
 | `test_gallery.py` | Gallery file well formed (unique ids, a range of kinds and places); adding a deck from the gallery (browser); every deck shown, filter by kind |
 | `test_web.py` (one screen) | Quiz, result and meet card fit without scrolling at laptop and phone sizes; phone map below the answers; never wider than a phone screen, even when the photo is wide (as Safari sizes it) and names and credits are long |

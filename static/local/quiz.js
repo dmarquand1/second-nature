@@ -285,13 +285,19 @@ IQ.quiz = (() => {
     if (q.introduced) {
       if (!q.answered && card.state === F.NEW && card.met_at == null) await S.update("cards", card.id, { met_at: U.now() });
       if ((q.answered && !review) || (!q.answered && chosenTaxonId !== card.taxon_id)) {
-        if (!q.answered) await S.update("questions", questionId, { answered: 1, chosen_taxon_id: chosenTaxonId });
-        return { correct: false, rating: null, intervals: {}, warmup: true, meet: true,
+        let pickBack = false;
+        if (!q.answered) {
+          await S.update("questions", questionId, { answered: 1, chosen_taxon_id: chosenTaxonId });
+          pickBack = await Sch.bringPickBack(q.deck_id, chosenTaxonId);
+        }
+        return { correct: false, rating: null, intervals: {}, warmup: true, meet: true, pick_back: pickBack,
                  answer: T.public(ans), chosen: chosen ? T.public(chosen) : null, observation };
       }
     }
+    let pickBack = false;
     if (!q.answered || !review) {
       const correct = chosenTaxonId === card.taxon_id;
+      if (!correct) pickBack = await Sch.bringPickBack(q.deck_id, chosenTaxonId);   // a mix-up: your pick comes back soon too (0.9.10)
       const rating = Sch.ratingFromAnswer(correct, responseMs);
       const [before] = await Sch.applyRating(card, rating);
       review = await S.insert("reviews", {
@@ -304,6 +310,7 @@ IQ.quiz = (() => {
     return {
       correct: !!review.correct, rating: review.rating, intervals: ratingPreviews(review.card_before, review.reviewed_at),
       meet: !!q.introduced,      // a new species, right first time: meet it next (0.9.9)
+      pick_back: pickBack,       // your wrong pick is a learned species here: back soon (0.9.10)
       answer: T.public(ans), chosen: chosen ? T.public(chosen) : null, observation,
     };
   }

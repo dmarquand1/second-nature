@@ -28,6 +28,7 @@ IQ.config = {
     // quizzed on those before meeting more (so you aren't shown 20 answers in a row).
     MAX_NEW_IN_PROGRESS: 3,
   MET_AGAIN_SECONDS: 180,         // a species you've just met comes back for real after this
+  PICK_BACK_SECONDS: 600,         // after a mix-up, your wrong pick (if learned, in the deck) comes back within this (0.9.10)
   INTRO_PHOTOS: 3,                // "meet a new species": photos of it
   INTRO_LOOKALIKES: 3,            // ...and species it's often confused with        // while a deck is still finding species, wait until it has this many
   MAX_PHOTOS_PER_QUESTION: 4,
