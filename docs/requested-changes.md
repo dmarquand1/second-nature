@@ -99,6 +99,13 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 56. More than one group in a deck
+*Requested 2026-12-04.* Status: **Done (0.9.11)**.
+
+"Can we make it possible to add multiple taxa to a deck, like geometrid and noctuid moths in a
+single deck?" Pick as many groups as you like on the New deck page; their species are ranked
+together by how often they're observed.
+
 ### 55. A mix-up counts against your pick too
 *Requested 2026-12-04.* Status: **Done (0.9.10)**.
 
@@ -415,6 +422,7 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 | Screen sizes in visit counts | 0.9.8 |
 | A right first answer to a new species counts as normal | 0.9.9 |
 | After a mix-up, your wrong pick comes back soon too | 0.9.10 |
+| More than one group in a deck (e.g. two moth families) | 0.9.11 |
 | Fixed: phone page wider than the screen (iPhone) | 0.9.0 |
 | Meet new species first (photos, description, lookalikes side by side) | 0.6.0 |
 | More options section on New deck, 4 choices by default | 0.5.5 |

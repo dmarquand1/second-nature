@@ -118,12 +118,12 @@ IQ.decks = (() => {
       let counts;
       const skip_introduced = params.skip_introduced !== false;
       if (params.lat != null && !params.place_id) {
-        counts = await IQ.inat.speciesCounts({ taxon_id: params.taxon_id ?? null, lat: params.lat, lng: params.lng,
+        counts = await IQ.inat.speciesCounts({ taxon_id: taxonFilter(params), lat: params.lat, lng: params.lng,
                                                radius_km: params.radius_km ?? null, per_page: Math.min(limit, 500),
                                                skip_introduced }, o);
       } else {
         counts = await IQ.inat.speciesCountsMany(limit, (n) => progress(n, limit, `Found ${n} species`),
-          { taxon_id: params.taxon_id ?? null, place_id: params.place_id ?? null, skip_introduced }, o);
+          { taxon_id: taxonFilter(params), place_id: params.place_id ?? null, skip_introduced }, o);
       }
       result.skipped_introduced = skip_introduced;
       await add(counts.slice(0, limit).map((c) => c.taxon));
@@ -133,9 +133,17 @@ IQ.decks = (() => {
     return result;
   });
 
+  // The group(s) a deck's species come from, as iNaturalist's taxon_id parameter: one id,
+  // or several separated by commas (0.9.11: e.g. geometrid and noctuid moths in one deck,
+  // ranked together by how often they're observed).
+  function taxonFilter(p) {
+    const ids = (p.taxon_ids && p.taxon_ids.length ? p.taxon_ids : p.taxon_id ? [p.taxon_id] : []).map(Number);
+    return ids.length ? [...new Set(ids)].join(",") : null;
+  }
+
   function validateSource(type, p) {
     if (type === "list") { if (!cleanNames(p.species || []).length) throw U.error("Add at least one species name."); }
-    else if (type === "taxon") { if (!p.taxon_id) throw U.error("Choose a group (taxon) first."); }
+    else if (type === "taxon") { if (!taxonFilter(p)) throw U.error("Choose a group (taxon) first."); }
     else if (type === "place") { if (!p.place_id && p.lat == null) throw U.error("Choose a place first."); }
     else throw U.error(`Unknown deck type: ${type}`);
   }

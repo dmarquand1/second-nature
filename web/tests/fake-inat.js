@@ -59,8 +59,9 @@ const FakeInat = (() => {
     }
     if (path === "/places/autocomplete") return { results: [{ id: 6857, display_name: "United Kingdom", place_type: 12 }] };
     if (path === "/observations/species_counts") {
-      const tx = params.get("taxon_id") ? Number(params.get("taxon_id")) : null;
-      const ids = Object.keys(SPECIES).map(Number).filter((t) => [null, ORDER, FAMILY].includes(tx) || SPECIES[t][2] === tx);
+      // One group, or several separated by commas (0.9.11).
+      const groups = params.get("taxon_id") ? params.get("taxon_id").split(",").map(Number) : [];
+      const ids = Object.keys(SPECIES).map(Number).filter((t) => !groups.length || groups.some((g) => [ORDER, FAMILY].includes(g)) || groups.includes(SPECIES[t][2]));
       const results = ids.map((t) => ({ count: 100 - t, taxon: taxon(t) }));
       return { total_results: results.length, results };
     }

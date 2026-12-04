@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.9.11", date: "4 December 2026", items: [
+      "Make a deck from <b>more than one group</b>, like geometrid and noctuid moths together: on the New deck page, just pick another group.",
+    ],
+  },
+  {
     version: "0.9.10", date: "4 December 2026", items: [
       "Mix two species up and <b>your pick comes back soon too</b>, if you've already learned it, to check you still know it.",
     ],

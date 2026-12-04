@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.11 (2026-12-04) - more than one group in a deck
+
+- **A deck can now be made from several groups**, e.g. geometrid and noctuid moths: on the New deck page,
+  pick a group, then search and pick another (each has a × to take it out). Their species are ranked
+  together by how often they're observed, so "30 species" means the 30 most seen across all of them. The
+  deck is named after its groups ("Geometrid Moths and Owlet Moths") unless you type your own name. Works
+  for place decks too ("Only these groups"). Local app and website; decks made before are unchanged.
+- Tests: `tests/test_multi_group.py`.
+
 ## 0.9.10 (2026-12-04) - your wrong pick comes back too
 
 - **After a mix-up, the species you wrongly picked comes back soon too**, if it's in the deck and you've

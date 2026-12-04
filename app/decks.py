@@ -101,6 +101,15 @@ def _card_count(deck_id: int) -> int:
         return conn.execute("SELECT COUNT(*) FROM cards WHERE deck_id = ?", (deck_id,)).fetchone()[0]
 
 
+def taxon_filter(params: dict) -> str | None:
+    """The group(s) a deck's species come from, as iNaturalist's taxon_id parameter: one id,
+    or several separated by commas (0.9.11: e.g. geometrid and noctuid moths in one deck,
+    ranked together by how often they're observed)."""
+    ids = params.get("taxon_ids") or ([params["taxon_id"]] if params.get("taxon_id") else [])
+    ids = list(dict.fromkeys(int(i) for i in ids))
+    return ",".join(str(i) for i in ids) if ids else None
+
+
 @jobs.handler("build")
 def _build_job(job_id: int, deck_id: int, params: dict, progress) -> dict:
     """Background job: find species and add them to the deck as they're found."""
@@ -161,13 +170,13 @@ def _build_job(job_id: int, deck_id: int, params: dict, progress) -> dict:
         progress(0, limit, "Asking iNaturalist for the most-observed species", force=True)
         skip_introduced = params.get("skip_introduced", True)
         if params.get("lat") is not None and not params.get("place_id"):
-            counts = client.species_counts(taxon_id=params.get("taxon_id"), lat=params["lat"],
+            counts = client.species_counts(taxon_id=taxon_filter(params), lat=params["lat"],
                                            lng=params["lng"], radius_km=params.get("radius_km"),
                                            per_page=min(limit, 500), skip_introduced=skip_introduced)
         else:
             counts = client.species_counts_many(
                 limit, progress=lambda n: progress(n, limit, f"Found {n} species"),
-                taxon_id=params.get("taxon_id"), place_id=params.get("place_id"),
+                taxon_id=taxon_filter(params), place_id=params.get("place_id"),
                 skip_introduced=skip_introduced)
         result["skipped_introduced"] = bool(skip_introduced)
         add([c["taxon"] for c in counts[:limit]])
@@ -183,7 +192,7 @@ def _validate_source(source_type: str, params: dict) -> None:
         if not clean_names(params.get("species") or []):
             raise DeckError("Add at least one species name.")
     elif source_type == "taxon":
-        if not params.get("taxon_id"):
+        if not taxon_filter(params):
             raise DeckError("Choose a group (taxon) first.")
     elif source_type == "place":
         if not params.get("place_id") and params.get("lat") is None:

@@ -6,9 +6,9 @@
 
 | Source | You give | Notes |
 |---|---|---|
-| A group (taxon) (default since 0.6.4) | e.g. *Turdus*, Odonata, Fungi | The most-observed species in it (optionally in a place). |
+| A group (taxon) (default since 0.6.4) | e.g. *Turdus*, Odonata, Fungi, or **several groups** (0.9.11), e.g. Geometridae and Noctuidae | The most-observed species in it (optionally in a place). With several groups, their species are ranked together, so "30 species" means the 30 most observed across all of them. |
 | A species list | Names, one per line, or a **.txt / .csv file** | Scientific names, common names or iNat taxon ids. For CSV the first column is used; a header row and `#` comments are skipped; duplicates removed. |
-| Common species in a place | e.g. United Kingdom | Optionally only one group, e.g. Odonata in Norfolk. |
+| Common species in a place | e.g. United Kingdom | Optionally only some groups, e.g. Odonata in Norfolk. |
 
 Up to **5,000 species** per deck (`MAX_DECK_SPECIES` in `app/config.py`).
 

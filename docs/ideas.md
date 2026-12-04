@@ -51,3 +51,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] Anonymous visit counts on the website, with GoatCounter (0.9.6)
 - [x] A right first answer to a new species counts as normal (0.9.9)
 - [x] After a mix-up, your wrong pick comes back soon too, score unchanged (0.9.10)
+- [x] Decks from more than one group, e.g. two moth families (0.9.11)

@@ -25,7 +25,7 @@ function NewDeckView() {
       </div>
 
       <div data-for="taxon place">
-        <label><span data-for="taxon">Group</span><span data-for="place">Only this group (optional)</span>
+        <label><span data-for="taxon">Groups (one or more)</span><span data-for="place">Only these groups (optional)</span>
           <input id="taxon-q" autocomplete="off" placeholder="Search, e.g. Turdus, Fungi, Odonata">
           <ul id="taxon-results" class="ac"></ul>
         </label>
@@ -89,7 +89,25 @@ function NewDeckView() {
   if (typeof Tutorial !== "undefined") setTimeout(() => Tutorial.maybeStartNewDeck(), 0);
 
   const form = document.getElementById("deck-form");
-  let taxon = null, place = null;
+  let taxa = [], place = null;     // groups chosen (0.9.11: more than one, e.g. two moth families)
+
+  // Name the deck after its groups ("Thrushes and Robins"), unless you've typed your own name.
+  let autoName = "";
+  function nameAfterGroups() {
+    const n = taxa.map((x) => x.common_name || x.name).join(" and ");
+    if (!form.name.value || form.name.value === autoName) form.name.value = n;
+    autoName = n;
+  }
+
+  function showTaxa() {
+    const box = document.getElementById("taxon-picked");
+    box.innerHTML = taxa.length ? `Chosen: ${taxa.map((t, i) =>
+      `<span class="chip">${taxonLabel(t)} (${esc(t.rank)}) <a href="#" data-drop="${i}" title="Remove" aria-label="Remove">×</a></span>`).join(" ")}
+      ${taxa.length === 1 ? `<span class="small">Add another group to mix them in one deck.</span>` : ""}` : "";
+    box.querySelectorAll("[data-drop]").forEach((a) => a.onclick = (e) => {
+      e.preventDefault(); taxa.splice(+a.dataset.drop, 1); showTaxa(); nameAfterGroups();
+    });
+  }
 
   function showFor() {
     const type = form.source_type.value;
@@ -136,11 +154,11 @@ function NewDeckView() {
     (q) => api.get(`/api/search/taxa?q=${encodeURIComponent(q)}`),
     (t) => `${t.photo_url ? `<img src="${esc(t.photo_url)}" alt="">` : ""}${taxonLabel(t)} <span class="muted">${esc(t.rank)}</span>`,
     (t) => {
-      taxon = t;
       document.getElementById("taxon-q").value = "";
-      document.getElementById("taxon-picked").innerHTML = `Chosen: ${taxonLabel(t)} (${esc(t.rank)}) <a href="#" id="clear-taxon">clear</a>`;
-      document.getElementById("clear-taxon").onclick = (e) => { e.preventDefault(); taxon = null; document.getElementById("taxon-picked").innerHTML = ""; };
-      if (!form.name.value) form.name.value = t.common_name || t.name;
+      if (taxa.some((x) => x.id === t.id)) return;
+      taxa.push(t);
+      showTaxa();
+      nameAfterGroups();
     });
 
   autocomplete(document.getElementById("place-q"), document.getElementById("place-results"),
@@ -170,9 +188,13 @@ function NewDeckView() {
     };
     if (type !== "list") { body.skip_introduced = form.skip_introduced.checked; }
     if (type === "list") body.species = form.species.value.split("\n").map((s) => s.trim()).filter(Boolean);
-    if (taxon && type !== "list") { body.taxon_id = taxon.id; body.taxon_name = taxon.common_name || taxon.name; }
+    if (taxa.length && type !== "list") {
+      body.taxon_id = taxa[0].id;
+      if (taxa.length > 1) body.taxon_ids = taxa.map((t) => t.id);
+      body.taxon_name = taxa.map((t) => t.common_name || t.name).join(" and ");
+    }
     if (place) { body.place_id = place.id; body.place_name = place.name; }
-    if (type === "taxon" && !taxon) return toast("Pick a group first.", true);
+    if (type === "taxon" && !taxa.length) return toast("Pick a group first.", true);
     if (type === "place" && !place) return toast("Pick a place first.", true);
     if (type === "list" && !body.species.length) return toast("Add at least one species.", true);
 

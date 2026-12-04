@@ -120,7 +120,7 @@ const Tutorial = (() => {
       title: () => source() === "list" ? "Add your species" : source() === "taxon" ? "Pick a group" : "Pick a place",
       text: () => source() === "list"
         ? "One name per line: common names (Song Thrush) or scientific names (Turdus philomelos) both work. You can also load a file."
-        : source() === "taxon" ? "Start typing a group, like <i>Turdus</i>, <i>Odonata</i> or <i>Fungi</i>, and pick it from the list."
+        : source() === "taxon" ? "Start typing a group, like <i>Turdus</i>, <i>Odonata</i> or <i>Fungi</i>, and pick it from the list. You can pick more than one."
         : "Start typing a place, like <i>United Kingdom</i> or a national park, and pick it from the list.",
       next: true,
     },

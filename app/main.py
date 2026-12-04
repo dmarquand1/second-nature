@@ -10,7 +10,7 @@ from . import config, decks, images, jobs, quiz, stats, warmup
 from .db import init_db
 from .inat_client import InatError, get_client
 
-__version__ = "0.9.10"
+__version__ = "0.9.11"
 
 
 @asynccontextmanager
@@ -30,6 +30,7 @@ class DeckCreate(BaseModel):
     source_type: str = Field(pattern="^(list|taxon|place)$")
     species: list[str] | str | None = None       # for 'list'
     taxon_id: int | None = None                  # for 'taxon' (or a filter for 'place')
+    taxon_ids: list[int] | None = Field(default=None, max_length=20)   # several groups in one deck (0.9.11)
     taxon_name: str | None = None
     place_id: int | None = None                  # for 'place' (or a focus for 'taxon'/'list')
     place_name: str | None = None

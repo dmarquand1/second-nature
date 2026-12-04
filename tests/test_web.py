@@ -45,7 +45,7 @@ def _fake_inat(route):
     elif path == "/places/autocomplete":
         body = {"results": fake.autocomplete_places(q.get("q", ""))}
     elif path == "/observations/species_counts":
-        res = fake.species_counts(taxon_id=int(q["taxon_id"]) if q.get("taxon_id") else None, per_page=500)
+        res = fake.species_counts(taxon_id=q.get("taxon_id") or None, per_page=500)
         body = {"results": res, "total_results": len(res)}
     elif path == "/identifications/similar_species":
         body = {"results": fake.similar_species(int(q["taxon_id"]))}

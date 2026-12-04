@@ -56,6 +56,8 @@ class FakeClient:
         out = [taxon_obj(t) for t in SPECIES if q.lower() in SPECIES[t][0].lower() or q.lower() in SPECIES[t][1].lower()]
         if q.lower() == "turdus":       # the genus itself, for group decks (e.g. the gallery test)
             out.insert(0, {"id": GENUS, "name": "Turdus", "preferred_common_name": "Thrushes", "rank": "genus"})
+        if q.lower() == "erithacus":    # another genus, for decks of more than one group (0.9.11)
+            out.insert(0, {"id": OTHER_GENUS, "name": "Erithacus", "preferred_common_name": "Robins", "rank": "genus"})
         return out
 
     def search_taxa(self, q, rank=None, per_page=10):
@@ -104,7 +106,8 @@ class FakeClient:
     def species_counts(self, *, taxon_id=None, place_id=None, lat=None, lng=None, radius_km=None,
                        iconic_taxa=None, per_page=100, skip_introduced=False):
         self._log("species_counts", taxon_id=taxon_id, place_id=place_id, lat=lat, skip_introduced=skip_introduced)
-        ids = [t for t in SPECIES if taxon_id in (None, ORDER, FAMILY) or SPECIES[t][2] == taxon_id]
+        groups = {int(x) for x in str(taxon_id).split(",")} if taxon_id else set()   # one id, or "a,b" (0.9.11)
+        ids = [t for t in SPECIES if not groups or groups & {ORDER, FAMILY} or SPECIES[t][2] in groups]
         return [{"count": 100 - t, "taxon": taxon_obj(t)} for t in ids][:per_page]
 
     def similar_species(self, taxon_id, place_id=None):
