@@ -300,20 +300,62 @@ function QuizView(deckId) {
   function showDone(c) {
     current = null;
     const when = c.next_due ? relativeTime(c.next_due) : null;
-    document.getElementById("quiz").innerHTML = `
+    const quiz = document.getElementById("quiz");
+    const render = (sum) => {
+      // Only fill in the summary if the "all done" card is still showing (not after Keep practising).
+      if (!alive || current || (sum && !quiz.querySelector(".done"))) return;
+      quiz.innerHTML = `
       <div class="card done">
         <h2>All done for now 🎉</h2>
+        ${sum && sum.answered ? summaryHtml(sum) : `
         <p>${session.total ? `You answered ${session.total} (${session.right} right) this session. ` : ""}
-           No species are due${c.new_total ? ` and you've had today's ${c.new_per_day} new ones` : ""}.</p>
+           No species are due${c.new_total ? ` and you've had today's ${c.new_per_day} new ones` : ""}.</p>`}
         ${when ? `<p class="muted">Next review ${esc(when)}.</p>` : ""}
         <div class="row wrap">
           <button class="btn primary" id="practice-btn">Keep practising</button>
           <a class="btn" href="#/deck/${deckId}">Deck settings</a>
-          <a class="btn" href="#/">All decks</a>
+          <a class="btn all-decks" href="#/">All decks</a>
         </div>
-        <p class="muted small">Practice doesn't change when species come back, unless you get one wrong.</p>
+        <p class="muted small practice-note">Practice doesn't change when species come back, unless you get one wrong.</p>
       </div>`;
-    document.getElementById("practice-btn").onclick = () => { practice = true; ahead = []; show(loadQuestion()); };
+      document.getElementById("practice-btn").onclick = () => { practice = true; ahead = []; show(loadQuestion()); };
+    };
+    render(null);
+    // How today went (0.11.0): new species, easy ones, hard ones, and pairs you keep mixing up.
+    api.get(`/api/decks/${deckId}/today`).then(render, () => {});
+  }
+
+  function summaryHtml(s) {
+    // A phone shows fewer names and one pair, so it all fits on one screen.
+    const cap = narrow() ? 2 : 5;
+    const sci = !!s.scientific_names;
+    const nm = (t) => (sci ? `<i>${esc(t.name)}</i>` : esc(t.common_name || t.name));
+    const chips = (list, n, note) => {
+      if (!list.length) return `<span class="muted">none</span>`;
+      const shown = list.slice(0, cap);
+      return shown.map((t) => `<span class="chip" title="${esc(sci ? t.name : t.common_name || t.name)}"><span class="nm">${nm(t)}</span>${
+        note ? note(t) : ""}</span>`).join(" ") +
+        (n > shown.length ? ` <span class="muted small">+${n - shown.length} more</span>` : "");
+    };
+    const why = (t) => ` <span class="muted why">${t.wrong ? `wrong ${t.wrong}×` : "slow"}</span>`;
+    const inat = (t) => `<a href="https://www.inaturalist.org/taxa/${t.id}" target="_blank" rel="noopener">${nm(t)}</a>`;
+    const pic = (t) => (t.photo_url ? `<img src="${esc(t.photo_url)}" alt="" loading="lazy">` : "");
+    const pairs = s.pairs.slice(0, narrow() ? 1 : 2).map((p) => `
+        <div class="pair-tip">
+          <div class="pair-pics">${pic(p.a)}${pic(p.b)}</div>
+          <p>You keep mixing up <b>${nm(p.a)}</b> and <b>${nm(p.b)}</b> (${p.count} times).
+             A field guide or species description shows how to tell them apart: see
+             ${inat(p.a)} and ${inat(p.b)} on iNaturalist.</p>
+        </div>`).join("");
+    return `
+        <p class="today-line">Today: <b>${s.answered}</b> answered, <b>${s.right}</b> right${
+          s.new_count ? `, <b>${s.new_count}</b> new species` : ""}.</p>
+        <div class="today-lists">
+          ${s.new_count ? `<div><h3>New today</h3><p>${chips(s.new, s.new_count)}</p></div>` : ""}
+          <div><h3>Easy</h3><p>${chips(s.easy, s.easy_count)}</p></div>
+          <div><h3>Hard</h3><p>${chips(s.hard, s.hard_count, why)}</p></div>
+        </div>
+        ${pairs}`;
   }
 
   // ---- One screen, no scrolling (see quizFit and friends below) ----------------------

@@ -57,6 +57,7 @@ one worker thread (`app/jobs.py`) and always gives way to the quiz.
 | GET | `/api/info` | Version and photo cache size |
 | PATCH | `/api/decks/{id}` | Change name, description, `new_per_day`, `num_choices`, `place_id`/`place_name`, `clear_place` |
 | GET | `/api/decks/{id}/next` | Next question, or `{"done": true}` when nothing is due (`?practice=true` keeps going) |
+| GET | `/api/decks/{id}/today` | How today went in this deck: answers, new, easy and hard species, pairs you keep mixing up (0.11.0) |
 | POST | `/api/questions/{id}/answer` | Answer (`taxon_id`, `response_ms`); returns suggested rating and intervals |
 | POST | `/api/questions/{id}/rate` | Change the rating (`rating` 1-4) |
 

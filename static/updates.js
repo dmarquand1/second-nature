@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.11.0", date: "5 December 2026", items: [
+      "<b>How you did today</b>: when you've finished a deck for the day, you'll see the new species you met, which ones were easy and which were hard. If you keep mixing up two species, it suggests reading up on how to tell them apart, with links to both on iNaturalist.",
+    ],
+  },
+  {
     version: "0.10.4", date: "5 December 2026", items: [
       "The <b>daily challenge</b> now picks a new theme each day: a group from all over the world, like hawks, gulls or swallowtails, or all the birds or butterflies of one country, like Sri Lanka or Costa Rica. Each is marked <b>Easy</b>, <b>Medium</b>, <b>Hard</b> or <b>Expert</b> so you know what to expect.",
     ],

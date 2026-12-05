@@ -1,7 +1,7 @@
 // The website version's "backend": the screens call the same /api/... addresses
 // as the local app, and this answers them inside the browser instead of a server.
 // (static/api.js sends requests here when IQ.router exists.)
-IQ.VERSION = "0.10.8";
+IQ.VERSION = "0.11.0";
 
 IQ.ready = (async () => {
   await IQ.store.open();
@@ -66,6 +66,7 @@ IQ.router = (() => {
   on("POST", "/api/questions/(\\d+)/answer", (m, q, b) => IQ.quiz.answer(+m[1], b.taxon_id, b.response_ms ?? null));
   on("POST", "/api/questions/(\\d+)/rate", (m, q, b) => IQ.quiz.rate(+m[1], b.rating));
 
+  on("GET", "/api/decks/(\\d+)/today", (m) => { needDeck(+m[1]); return IQ.stats.today(+m[1]); });
   on("GET", "/api/stats", (m, q) => IQ.stats.overview(q.get("deck_id") ? +q.get("deck_id") : null));
   on("GET", "/api/info", () => ({ version: IQ.VERSION, mode: "browser" }));
 

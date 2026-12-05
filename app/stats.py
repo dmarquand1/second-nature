@@ -156,3 +156,90 @@ def overview(deck_id: int | None = None, now: float | None = None, days: int = 3
         "strongest": [{**_taxon(r), "stability_days": round(r["stability"])} for r in strongest],
         "per_deck": per_deck,
     }
+
+
+def today_summary(deck_id: int, now: float | None = None) -> dict:
+    """How today went in one deck, for the "all done for now" screen (0.11.0).
+
+    * new: species you met today (meet card or first answer).
+    * easy: species answered today, right every time and never slow (no Hard or Again).
+    * hard: species you got wrong today, or were slow on (rated Hard).
+    * pairs: two species you have mixed up at least CONFUSED_PAIR_MIN times in this deck,
+      counting both ways round and all your history, most recently mixed up first.
+    The first guess at a brand-new species isn't counted (it isn't a review).
+    """
+    now = now or time.time()
+    ds = day_start(now)
+    cap = config.SUMMARY_LIST_MAX
+    with get_conn() as conn:
+        deck = conn.execute("SELECT scientific_names FROM decks WHERE id = ?", (deck_id,)).fetchone()
+        rev = conn.execute(
+            """SELECT taxon_id, chosen_taxon_id, correct, rating, response_ms, reviewed_at,
+                      json_extract(card_before, '$.state') AS before_state
+               FROM reviews WHERE deck_id = ? AND reviewed_at >= ? ORDER BY reviewed_at""",
+            (deck_id, ds)).fetchall()
+        met = [r[0] for r in conn.execute(
+            "SELECT taxon_id FROM cards WHERE deck_id = ? AND met_at >= ? ORDER BY met_at", (deck_id, ds))]
+        mixups = conn.execute(
+            """SELECT taxon_id, chosen_taxon_id, reviewed_at FROM reviews
+               WHERE deck_id = ? AND correct = 0 AND chosen_taxon_id IS NOT NULL""", (deck_id,)).fetchall()
+
+        taxa: dict[int, dict] = {}
+
+        def taxon(tid: int) -> dict | None:
+            if tid not in taxa:
+                row = conn.execute("SELECT id, name, common_name, photo_url FROM taxa WHERE id = ?", (tid,)).fetchone()
+                taxa[tid] = _taxon(row) if row else None
+            return taxa[tid]
+
+        # New today, in the order you met them.
+        new_ids = list(dict.fromkeys(met + [r["taxon_id"] for r in rev if r["before_state"] == 0]))
+
+        # Easy and hard, from today's answers.
+        per: dict[int, dict] = {}
+        for r in rev:
+            p = per.setdefault(r["taxon_id"], {"seen": 0, "wrong": 0, "slow": 0, "ms": []})
+            p["seen"] += 1
+            p["wrong"] += 0 if r["correct"] else 1
+            p["slow"] += 1 if r["correct"] and r["rating"] == 2 else 0
+            if r["response_ms"]:
+                p["ms"].append(r["response_ms"])
+        fastest = lambda tid: min(per[tid]["ms"]) if per[tid]["ms"] else 10 ** 9
+        easy = sorted((t for t, p in per.items() if not p["wrong"] and not p["slow"]), key=fastest)
+        hard = sorted((t for t, p in per.items() if p["wrong"] or p["slow"]),
+                      key=lambda t: (-per[t]["wrong"], -per[t]["slow"], -fastest(t)))
+
+        # Pairs that keep getting mixed up (either way round, all history in this deck).
+        pairs: dict[tuple, dict] = {}
+        for r in mixups:
+            a, b = sorted((r["taxon_id"], r["chosen_taxon_id"]))
+            p = pairs.setdefault((a, b), {"n": 0, "last": 0.0})
+            p["n"] += 1
+            p["last"] = max(p["last"], r["reviewed_at"])
+        keep = sorted(((k, p) for k, p in pairs.items() if p["n"] >= config.CONFUSED_PAIR_MIN),
+                      key=lambda kp: (kp[1]["last"] < ds, -kp[1]["n"], -kp[1]["last"]))
+
+        def named(ids):
+            out = [taxon(t) for t in ids]
+            return [t for t in out if t]
+
+        new = named(new_ids)
+        easy_t, hard_t = named(easy), named(hard)
+        hard_t = [{**t, "wrong": per[t["id"]]["wrong"], "slow": per[t["id"]]["slow"] > 0} for t in hard_t]
+        pair_list = []
+        for (a, b), p in keep:
+            ta, tb = taxon(a), taxon(b)
+            if ta and tb:
+                pair_list.append({"a": ta, "b": tb, "count": p["n"], "today": p["last"] >= ds})
+            if len(pair_list) >= config.SUMMARY_PAIRS_MAX:
+                break
+    return {
+        "deck_id": deck_id,
+        "scientific_names": bool(deck["scientific_names"]) if deck else False,
+        "answered": len(rev),
+        "right": sum(r["correct"] for r in rev),
+        "new": new[:cap], "new_count": len(new),
+        "easy": easy_t[:cap], "easy_count": len(easy_t),
+        "hard": hard_t[:cap], "hard_count": len(hard_t),
+        "pairs": pair_list,
+    }

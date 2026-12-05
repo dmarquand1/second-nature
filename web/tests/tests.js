@@ -469,6 +469,25 @@ test("stats: totals, mix-ups, forecast", async () => {
   eq(s.states.new + s.states.learning + s.states.young + s.states.mature, 3);
 });
 
+test("how you did today: easy, hard and a pair you keep mixing up (0.11.0)", async () => {
+  const d = await listDeck();
+  for (let i = 0; i < 3; i++) {
+    const q = await api2("GET", `/api/decks/${d.id}/next?practice=true`);
+    const right = IQ.store.get("cards", IQ.store.get("questions", q.question_id).card_id).taxon_id;
+    const pick = i === 0 ? q.choices.find((c) => c.id !== right).id : right;
+    await api2("POST", `/api/questions/${q.question_id}/answer`, { taxon_id: pick, response_ms: 5000 });
+  }
+  let s = await api2("GET", `/api/decks/${d.id}/today`);
+  eq([s.answered, s.right, s.pairs.length], [3, 2, 0]);                 // one mix-up isn't a pair yet
+  const wrong = IQ.store.where("reviews", (r) => !r.correct)[0];
+  ok(s.hard.some((t) => t.id === wrong.taxon_id) && !s.easy.some((t) => t.id === wrong.taxon_id), "wrong one is hard");
+  // The same two mixed up the other way round, three days ago: now it's a pair.
+  await IQ.store.insert("reviews", { ...wrong, id: undefined, taxon_id: wrong.chosen_taxon_id, chosen_taxon_id: wrong.taxon_id,
+                                     reviewed_at: wrong.reviewed_at - 3 * 86400 });
+  s = await api2("GET", `/api/decks/${d.id}/today`);
+  eq([s.answered, s.pairs.length, s.pairs[0].count, s.pairs[0].today], [3, 1, 2, true]);
+});
+
 test("backup and restore", async () => {
   const d = await listDeck();
   const q = await api2("GET", `/api/decks/${d.id}/next`);

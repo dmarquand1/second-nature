@@ -12,8 +12,9 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 ## Later
 
 - [ ] **Daily challenge extras**: an archive to play past days, or a "hard mode" day each week.
-- [ ] **End-of-session summary**: "8 answered, 2 new species learned, 3-day streak", with a
-  gentle daily goal.
+- [x] **How you did today** (end of the day's study): answered, new species, easy and hard ones,
+  and pairs you keep mixing up with a field guide tip (0.11.0).
+- [ ] **Gentle daily goal**: e.g. "10 minutes a day", shown with your streak.
 - [ ] **Bird sounds**: "Which bird is singing?" using iNaturalist sound recordings.
 - [ ] **In season now** new-species order: species most often seen at this time of year
   (one extra iNaturalist request per species for its monthly pattern).

@@ -32,6 +32,10 @@ MET_AGAIN_SECONDS = 180
 PICK_BACK_SECONDS = 600
 # At most this many new species met but not yet past their learning steps: then you're
 # quizzed on those before meeting more (so you aren't shown 20 answers in a row).
+# End of the day's study in a deck (0.11.0): "how you did today".
+SUMMARY_LIST_MAX = 5             # species named in each list (new, easy, hard); the rest are "+ N more"
+CONFUSED_PAIR_MIN = 2            # a pair mixed up at least this often (either way round, ever) gets a tip
+SUMMARY_PAIRS_MAX = 2            # at most this many pairs on the summary
 MAX_NEW_IN_PROGRESS = 3          # a species you've just met comes back for real after this
 INTRO_PHOTOS = 3                 # "meet a new species": photos of it
 INTRO_LOOKALIKES = 3             # ...and species it's often confused with

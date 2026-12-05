@@ -26,7 +26,10 @@ IQ.config = {
   MIN_SPECIES_TO_STUDY: 4,
     // At most this many new species met but not yet past their learning steps: then you're
     // quizzed on those before meeting more (so you aren't shown 20 answers in a row).
-    MAX_NEW_IN_PROGRESS: 3,
+    SUMMARY_LIST_MAX: 5,            // "how you did today" (0.11.0): species named in each list
+  CONFUSED_PAIR_MIN: 2,           // ...a pair mixed up at least this often (either way, ever) gets a tip
+  SUMMARY_PAIRS_MAX: 2,           // ...at most this many pairs
+  MAX_NEW_IN_PROGRESS: 3,
   MET_AGAIN_SECONDS: 180,         // a species you've just met comes back for real after this
   PICK_BACK_SECONDS: 600,         // after a mix-up, your wrong pick (if learned, in the deck) comes back within this (0.9.10)
   INTRO_PHOTOS: 3,                // "meet a new species": photos of it

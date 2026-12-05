@@ -16,3 +16,20 @@ Open **Stats** in the top bar. Pick **All decks** or one deck in the top-right
 | Species you mix up | "It was X, you picked Y", most frequent first. These pairs are also fed back into the quiz: Y becomes more likely to appear as a wrong answer when X is shown, and vice versa. |
 | Your strongest species | Highest FSRS stability: days until your recall is expected to drop to 90%. |
 | Decks | Per-deck summary (All decks view only). |
+
+## How you did today (0.11.0)
+
+When you finish a deck's reviews for the day, the **All done for now** card sums up the day in that
+deck (a day starts at 4 am). Code: `today_summary` in `app/stats.py` and `today` in
+`static/local/stats.js` (same rules), shown by `summaryHtml` in `static/views/quiz.js`.
+
+| Part | Meaning |
+|---|---|
+| Today | Answers and right answers today. Practice answers count too. |
+| New today | Species you met today (meet card or first answer). |
+| Easy | Species answered today, right every time and never slow (no Hard or Again rating). Fastest first. |
+| Hard | Species you got wrong today, or were slow on (rated Hard, e.g. over 15 seconds). Most wrong first. |
+| You keep mixing up... | Two species mixed up at least `CONFUSED_PAIR_MIN` (2) times in this deck, either way round, on any day. Mixed up today first, then most often. Links to both on iNaturalist; a field guide or species description is the best way to learn the differences. |
+
+`SUMMARY_LIST_MAX` (5) names a list on a laptop (2 on a phone), then "+N more". `SUMMARY_PAIRS_MAX` (2) pairs
+on a laptop, 1 on a phone. The first guess at a brand-new species isn't counted (it isn't a review).

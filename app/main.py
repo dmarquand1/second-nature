@@ -10,7 +10,7 @@ from . import config, decks, images, jobs, quiz, stats, warmup
 from .db import init_db
 from .inat_client import InatError, get_client
 
-__version__ = "0.10.8"
+__version__ = "0.11.0"
 
 
 @asynccontextmanager
@@ -239,6 +239,13 @@ def rate(question_id: int, body: Rating):
 @app.get("/api/stats")
 def get_stats(deck_id: int | None = None):
     return stats.overview(deck_id)
+
+
+@app.get("/api/decks/{deck_id}/today")
+def today_summary(deck_id: int):
+    """How today went in this deck: shown when you're all done for now (0.11.0)."""
+    _need_deck(deck_id)
+    return stats.today_summary(deck_id)
 
 
 # ---- photos (offline cache) -------------------------------------------------

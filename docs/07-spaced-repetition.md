@@ -51,7 +51,11 @@ e.g. *Again 1 min · Hard 5 min · Good 3 days · Easy 16 days* for a new card.
    No new species while 3 are met but not yet learned (`MAX_NEW_IN_PROGRESS`): those
    come first, even a few minutes early, so you're tested soon after meeting them.
 3. Learning cards due within the next 20 minutes.
-4. Then **All done for now**. You can **Keep practising**. A right answer to a
+4. Then **All done for now**, with **how you did today** in this deck (0.11.0): answers and
+   right answers, new species met, **easy** species (right every time, not slow) and **hard**
+   ones (wrong, or slow: rated Hard), and any pair you've mixed up at least twice, ever
+   (`CONFUSED_PAIR_MIN`), with a tip to read up on telling them apart. See [10 Stats](10-stats.md).
+   You can **Keep practising**. A right answer to a
    species that isn't due yet is just practice and doesn't change when it comes
    back. (Before 0.5.4 it counted as a review, and FSRS multiplies the interval
    for each review on the same day, so a few Easys in a row on a tiny deck could

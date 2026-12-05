@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.11.0 (2026-12-05) - how you did today
+
+- **When you've finished a deck for the day, the "All done for now" card says how the day went**:
+  how many you answered and got right, the **new species** you met, which were **easy** (right every
+  time and not slow) and which were **hard** (wrong at least once, or slow, with "wrong 2×" or "slow"
+  next to each on a laptop).
+- **Pairs you keep mixing up**: if you've mixed up two species at least twice in this deck (either way
+  round, counting every day, `CONFUSED_PAIR_MIN`), the card shows both photos and suggests a field guide
+  or species description to learn how to tell them apart, with links to both on iNaturalist. Pairs
+  mixed up today come first; up to 2 on a laptop, 1 on a phone.
+- Fits one screen on laptop and phone: up to 5 names a list on a laptop and 2 on a phone (then
+  "+3 more"); a long name shortens with "…" on a phone.
+- New address `GET /api/decks/{id}/today` (`app/stats.py` `today_summary`, `static/local/stats.js`
+  `today`). The first guess at a brand-new species still doesn't count, so it isn't in the lists.
+- The daily challenge is unchanged: its result screen already lists each answer.
+
 ## 0.10.8 (2026-12-05)
 
 - The daily challenge uses the theme list from challenge #1 (today), not only from #2. Anyone who

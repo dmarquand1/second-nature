@@ -102,5 +102,52 @@ IQ.stats = (() => {
     return { deck_id: deckId, totals, daily, states, forecast, struggles, confusions, strongest, per_deck: perDeck };
   }
 
-  return { overview, dayKey };
+  // How today went in one deck, for the "all done for now" screen (like app/stats.py today_summary).
+  function today(deckId, now = null) {
+    now = now ?? U.now();
+    const ds = Sch.dayStart(now), cap = cfg.SUMMARY_LIST_MAX;
+    const deck = S.get("decks", deckId) || {};
+    const all = S.where("reviews", (r) => r.deck_id === deckId);
+    const rev = all.filter((r) => r.reviewed_at >= ds).sort((a, b) => a.reviewed_at - b.reviewed_at);
+    const met = S.where("cards", (c) => c.deck_id === deckId && c.met_at != null && c.met_at >= ds)
+      .sort((a, b) => a.met_at - b.met_at).map((c) => c.taxon_id);
+    const newIds = [...new Set(met.concat(rev.filter((r) => r.card_before && r.card_before.state === 0).map((r) => r.taxon_id)))];
+
+    const per = new Map();
+    for (const r of rev) {
+      const p = per.get(r.taxon_id) || { seen: 0, wrong: 0, slow: 0, ms: [] };
+      p.seen++; if (!r.correct) p.wrong++; if (r.correct && r.rating === 2) p.slow++;
+      if (r.response_ms) p.ms.push(r.response_ms);
+      per.set(r.taxon_id, p);
+    }
+    const fastest = (t) => (per.get(t).ms.length ? Math.min(...per.get(t).ms) : 1e9);
+    const easy = [...per.keys()].filter((t) => !per.get(t).wrong && !per.get(t).slow).sort((a, b) => fastest(a) - fastest(b));
+    const hard = [...per.keys()].filter((t) => per.get(t).wrong || per.get(t).slow)
+      .sort((a, b) => (per.get(b).wrong - per.get(a).wrong) || (per.get(b).slow - per.get(a).slow) || (fastest(b) - fastest(a)));
+
+    const pairs = new Map();
+    for (const r of all) {
+      if (r.correct || r.chosen_taxon_id == null) continue;
+      const [a, b] = [r.taxon_id, r.chosen_taxon_id].sort((x, y) => x - y);
+      const p = pairs.get(`${a}:${b}`) || { a, b, n: 0, last: 0 };
+      p.n++; p.last = Math.max(p.last, r.reviewed_at);
+      pairs.set(`${a}:${b}`, p);
+    }
+    const pairList = [...pairs.values()].filter((p) => p.n >= cfg.CONFUSED_PAIR_MIN && S.get("taxa", p.a) && S.get("taxa", p.b))
+      .sort((x, y) => ((x.last < ds) - (y.last < ds)) || (y.n - x.n) || (y.last - x.last))
+      .slice(0, cfg.SUMMARY_PAIRS_MAX)
+      .map((p) => ({ a: tx(S.get("taxa", p.a)), b: tx(S.get("taxa", p.b)), count: p.n, today: p.last >= ds }));
+
+    const named = (ids) => ids.filter((t) => S.get("taxa", t)).map((t) => tx(S.get("taxa", t)));
+    const nw = named(newIds), ez = named(easy);
+    const hd = named(hard).map((t) => ({ ...t, wrong: per.get(t.id).wrong, slow: per.get(t.id).slow > 0 }));
+    return {
+      deck_id: deckId, scientific_names: !!deck.scientific_names,
+      answered: rev.length, right: rev.filter((r) => r.correct).length,
+      new: nw.slice(0, cap), new_count: nw.length, easy: ez.slice(0, cap), easy_count: ez.length,
+      hard: hd.slice(0, cap), hard_count: hd.length, pairs: pairList,
+    };
+  }
+
+  return { overview, today, dayKey };
 })();

@@ -400,6 +400,7 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 
 | Change | Version |
 |---|---|
+| How you did today: new, easy and hard species, and pairs you keep mixing up (field guide tip) | 0.11.0 |
 | Daily challenge difficulty levels (Easy, Medium, Hard, Expert) | 0.10.4 |
 | Daily challenge country themes ("Birds of Sri Lanka") and broader worldwide groups ("Hawks of the world") | 0.10.4 |
 | Daily challenge themes: worldwide groups of lookalikes, found automatically | 0.10.2 |
