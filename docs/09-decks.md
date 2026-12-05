@@ -124,6 +124,14 @@ what the question needs anyway or from saved answers, and its photos are downloa
 the question, so it appears at once. Turn it off with **Meet each new species after its
 first question** (under **More options** on the New deck page, or **Edit**). It's on by default.
 
+### Scientific names only
+
+To learn scientific names, tick **Scientific names only** (under **More options** on the New
+deck page, or **Edit**; off by default). The answers then show only the scientific name
+(*Turdus merula*), and after you answer, and on the meet card, the common name follows in
+brackets so you can link the two. It only changes the quiz: the deck page still lists both.
+Asked for on the iNaturalist forum (0.10.1).
+
 Not every species has a Wikipedia article, and none of this says which features to look
 for; the side-by-side lookalikes are the most useful part for that.
 

@@ -22,6 +22,13 @@ function QuizView(deckId) {
   const narrow = () => window.matchMedia("(max-width: 800px)").matches;
   let current = null, result = null, startedAt = 0, answered = false, map = null;
   let practice = false, photoIndex = 0, alive = true;
+  // Deck setting "Scientific names only" (0.10.1): questions show just the scientific name;
+  // after you answer, and on the meet card, the common name follows in brackets.
+  let sciMode = false;
+  const nameLabel = (t, withCommon = false) => sciMode
+    ? `<i class="sci-main">${esc(t.name)}</i>${withCommon && t.common_name ? ` <span class="muted">(${esc(t.common_name)})</span>` : ""}`
+    : taxonLabel(t);
+  const shortName = (t) => (sciMode ? t.name : t.common_name || t.name);
   let ahead = [];   // promises for questions prepared in advance
 
   const loadQuestion = () => api.get(`/api/decks/${deckId}/next${practice ? "?practice=true" : ""}`);
@@ -149,6 +156,7 @@ function QuizView(deckId) {
     }
     loading.finish();
     current = q0;
+    if (!q0.done) sciMode = !!q0.scientific_names;
     showQueue(current.counts);
     if (current.done) return showDone(current.counts);
     // A new species (0.9.5): you guess first, then meet it (see rateAndNext).
@@ -175,7 +183,7 @@ function QuizView(deckId) {
           ${loc.obscured ? `<br><span class="muted small">Location obscured</span>` : ""}
         </p>
         <div class="choices">
-          ${q.choices.map((c, i) => `<button class="choice" data-id="${c.id}"><kbd>${i + 1}</kbd> ${taxonLabel(c)}</button>`).join("")}
+          ${q.choices.map((c, i) => `<button class="choice" data-id="${c.id}"><kbd>${i + 1}</kbd> ${nameLabel(c)}</button>`).join("")}
         </div>
         <div id="reveal"></div>
       </aside>`;
@@ -215,7 +223,7 @@ function QuizView(deckId) {
     document.getElementById("quiz").innerHTML = `
       <section class="card intro-card step-1">
         <div class="intro-top">
-          <div><span class="pill new">New species</span><h2>${taxonLabel(t)} ${redListBadge(t.red_list)}</h2></div>
+          <div><span class="pill new">New species</span><h2>${nameLabel(t, true)} ${redListBadge(t.red_list)}</h2></div>
           <button class="btn primary" id="intro-go">${i.lookalikes.length ? "Next: often confused with" : "Got it, carry on"} <kbd>Enter</kbd></button>
         </div>
         <div class="intro-body">
@@ -232,9 +240,9 @@ function QuizView(deckId) {
             <h3>Often confused with</h3>
             <p class="muted small">People on iNaturalist mix these up most.</p>
             <div class="lookalikes n${Math.min(i.lookalikes.length + (me ? 1 : 0), 4)}">
-              ${me ? `<figure class="this-one"><img src="${esc(me.url)}" alt=""><figcaption><b>This one</b><br>${taxonLabel(t)}</figcaption></figure>` : ""}
+              ${me ? `<figure class="this-one"><img src="${esc(me.url)}" alt=""><figcaption><b>This one</b><br>${nameLabel(t)}</figcaption></figure>` : ""}
               ${i.lookalikes.map((l) => `<figure><a href="${esc(l.url)}" target="_blank" rel="noopener"><img src="${esc(l.photo_url)}" alt="${esc(l.common_name || l.name)}"></a>
-                <figcaption>${taxonLabel(l)}<span class="credit muted" title="${esc(l.attribution || "")}">${small(l)}</span></figcaption></figure>`).join("")}
+                <figcaption>${nameLabel(l)}<span class="credit muted" title="${esc(l.attribution || "")}">${small(l)}</span></figcaption></figure>`).join("")}
             </div>
           </div>` : ""}
         </div>
@@ -342,18 +350,18 @@ function QuizView(deckId) {
       <div class="reveal ${r.correct ? "ok" : "bad"}">
         <div class="rv-main">
           <h3>${r.correct ? "Correct!" : "Not quite."}</h3>
-          <p>It's ${taxonLabel(r.answer)} ${r.answer.red_list && !r.answer.red_list.threatened ? redListBadge(r.answer.red_list) : ""}</p>
+          <p>It's ${nameLabel(r.answer, true)} ${r.answer.red_list && !r.answer.red_list.threatened ? redListBadge(r.answer.red_list) : ""}</p>
           ${redListBanner(r.answer.red_list)}
           ${r.warmup ? `<p class="small warmup-note"><b>That was a new species</b>, so this one doesn't count against you.
             Meet it now, and it comes back in a few minutes.</p>`
             : r.meet && current.intro ? `<p class="small warmup-note"><b>New species!</b> Meet it properly next.</p>` : ""}
           ${!r.correct && r.pick_back && r.chosen ? `<p class="small muted pick-back">Your pick
-            (${esc(r.chosen.common_name || r.chosen.name)}) comes back soon too, to check you still know it.</p>` : ""}
+            (${esc(shortName(r.chosen))}) comes back soon too, to check you still know it.</p>` : ""}
         </div>
         <div class="rv-side">
           ${r.warmup ? `
           <div class="row"><button class="btn primary" id="warmup-next">${current.intro
-            ? `Meet the ${esc(r.answer.common_name || r.answer.name)}` : "Next"} <kbd>Enter</kbd></button></div>` : `
+            ? `Meet ${sciMode ? "" : "the "}${esc(shortName(r.answer))}` : "Next"} <kbd>Enter</kbd></button></div>` : `
           <p class="small muted rate-help">${r.correct ? "How well did you know it? Press Enter to keep the suggested rating." : "Wrong answers are rated Again, so you'll see it again soon."}</p>
           <div class="ratings">
             ${[1, 2, 3, 4].map((n) => `
@@ -365,7 +373,7 @@ function QuizView(deckId) {
           <p class="small links">
             <a href="${esc(o.uri)}" target="_blank" rel="noopener">View observation on iNaturalist</a> ·
             <a href="${esc(r.answer.url)}" target="_blank" rel="noopener">About this species</a>
-            ${r.chosen && !r.correct ? ` · <a href="${esc(r.chosen.url)}" target="_blank" rel="noopener">About ${esc(r.chosen.common_name || r.chosen.name)}</a>` : ""}
+            ${r.chosen && !r.correct ? ` · <a href="${esc(r.chosen.url)}" target="_blank" rel="noopener">About ${esc(shortName(r.chosen))}</a>` : ""}
           </p>
           <p class="muted small attribution">Photos: ${photoCredits(o)}${cmpCredits ? `<br>Comparison photos: ${cmpCredits}` : ""}</p>
         </div>
@@ -392,7 +400,7 @@ function QuizView(deckId) {
     const fig = (c, label, cls) => `
       <figure class="${cls}">
         ${c.photo ? `<img src="${esc(c.photo.url)}" alt="${esc(c.common_name || c.name)}" title="${esc(c.photo.attribution || "")}">` : `<span class="no-photo">No photo</span>`}
-        <figcaption><b>${label}</b><br><a href="https://www.inaturalist.org/taxa/${c.id}" target="_blank" rel="noopener">${taxonLabel(c)}</a></figcaption>
+        <figcaption><b>${label}</b><br><a href="https://www.inaturalist.org/taxa/${c.id}" target="_blank" rel="noopener">${nameLabel(c)}</a></figcaption>
       </figure>`;
     const here = document.getElementById("main-img");
     stage.insertAdjacentHTML("beforeend", `

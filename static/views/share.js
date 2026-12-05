@@ -54,6 +54,7 @@ const DeckLink = (() => {
     q.set("a", d.answer_source || "anywhere"); q.set("ph", d.photo_choice || "any");
     q.set("hd", d.hide_dead === false || d.hide_dead === 0 ? "0" : "1");
     q.set("in", d.introduce_new === false || d.introduce_new === 0 ? "0" : "1");
+    if (d.scientific_names) q.set("sci", "1");
     return { url: `${siteUrl()}#/shared?${q.toString()}`, nameOk: name === String(d.name || "").trim(), name,
              count: packed ? packed.split(".").length : 0 };
   }
@@ -76,6 +77,7 @@ const DeckLink = (() => {
       num_choices: int("c", 4, 6, 4), new_per_day: int("d", 0, 500, 20),
       new_order: pick("o", ORDERS, "common"), answer_source: pick("a", SOURCES, "anywhere"),
       photo_choice: pick("ph", PHOTOS, "any"), hide_dead: q.get("hd") !== "0", introduce_new: q.get("in") !== "0",
+      scientific_names: q.get("sci") === "1",
     };
   }
 
@@ -86,6 +88,7 @@ const DeckLink = (() => {
       ...(s.place_id ? { place_id: s.place_id, place_name: s.place_name } : {}),
       num_choices: s.num_choices, new_per_day: s.new_per_day, new_order: s.new_order,
       answer_source: s.answer_source, photo_choice: s.photo_choice, hide_dead: s.hide_dead, introduce_new: s.introduce_new,
+      scientific_names: s.scientific_names,
     });
   }
 

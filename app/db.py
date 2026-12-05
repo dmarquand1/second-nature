@@ -226,6 +226,10 @@ MIGRATIONS = [
     ALTER TABLE taxa ADD COLUMN red_list TEXT;   -- JSON {code, label, threatened, url}, NULL = none
     UPDATE taxa SET details_fetched = 0;
     """,
+    # 14: show scientific names only, to learn them (deck setting, version 0.10.1)
+    """
+    ALTER TABLE decks ADD COLUMN scientific_names INTEGER NOT NULL DEFAULT 0;
+    """,
 ]
 
 

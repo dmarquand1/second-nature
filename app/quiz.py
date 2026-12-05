@@ -326,6 +326,7 @@ def next_question(deck_id: int, rng: random.Random | None = None, practice: bool
         "observed_on": obs["observed_on"],
         "choices": choices,
         "is_new": fresh,
+        "scientific_names": bool(deck["scientific_names"]),   # show scientific names only (0.10.1)
         "counts": counts,
         "intro": intro,
     }

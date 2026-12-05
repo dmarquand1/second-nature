@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.10.1 (2026-12-05) - scientific names only, and practice goes round the whole deck
+
+Both asked about on the iNaturalist forum.
+
+- **Scientific names only** (deck setting, under **More options** on New deck and on **Edit**, off by
+  default): the answers show just the scientific name; after answering, and on the meet card, the common
+  name follows in brackets. Shared deck links carry it (`sci=1`). Database upgrade 14 adds
+  `decks.scientific_names`. Local app and website.
+- **Fixed: Keep practising showed the same 3 species over and over.** Practice took the few species due
+  soonest, which were the (up to 3) species still being learned. Now a species being learned only comes
+  first when it's really due; otherwise every studied species takes its turn, the one asked longest ago
+  first. Local app and website.
+- Tests: `tests/test_scientific_names.py`, `tests/test_practice_variety.py`, and two JavaScript tests.
+
 ## 0.10.0 (2026-12-05) - share a deck as a link, and a daily challenge
 
 - **Share a deck as a link**: a **Share** button on each deck's page gives a link (Copy link, or

@@ -56,6 +56,10 @@ e.g. *Again 1 min · Hard 5 min · Good 3 days · Easy 16 days* for a new card.
    back. (Before 0.5.4 it counted as a review, and FSRS multiplies the interval
    for each review on the same day, so a few Easys in a row on a tiny deck could
    push a species years away.) A wrong answer still counts, so it comes back soon.
+   Practice goes **round the whole deck**: every species you've studied takes its turn,
+   the one asked longest ago first, and a species still being learned only jumps in when
+   it's really due. (Before 0.10.1 practice took the few species due soonest, which were the
+   3 still being learned, so it showed the same 3 over and over.)
 
 A new species with a **meet** card ([09 Decks](09-decks.md#meeting-new-species)) gets a
 warm-up question straight after it that doesn't count; its first real review is when it

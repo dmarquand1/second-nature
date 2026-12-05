@@ -37,7 +37,7 @@ https://dmarquand1.github.io/second-nature/#/shared?v=1&n=British%20moths&s=2s1k
 | `n` | the deck's name |
 | `s` | its species, as iNaturalist ids: sorted, each written as the gap from the one before, in base 36, separated by dots. A 1,000-species deck makes a link of about 4,000 characters |
 | `p`, `pn` | the place its photos come from (id and name), if it has one |
-| `c`, `d`, `o`, `a`, `ph`, `hd`, `in` | settings: answers per question, new species a day, new species order, where wrong answers come from, which photos, hide dead, meet new species |
+| `c`, `d`, `o`, `a`, `ph`, `hd`, `in`, `sci` | settings: answers per question, new species a day, new species order, where wrong answers come from, which photos, hide dead, meet new species, scientific names only (0.10.1) |
 
 Everything after the `#` stays in the browser: it is never sent to GitHub or anyone else.
 Anything odd in a link (typed by hand, or cut short) is ignored or replaced with a safe

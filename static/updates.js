@@ -5,6 +5,12 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.10.1", date: "5 December 2026", items: [
+      "<b>Scientific names only</b>: a new deck setting (Edit deck, or More options on New deck) hides common names, to learn the scientific ones.",
+      "<b>Keep practising</b> now goes round all the species you've studied, instead of the same few.",
+    ],
+  },
+  {
     version: "0.10.0", date: "5 December 2026", items: [
       "<b>Daily challenge</b>: the same 10 photos for everyone each day, with a new theme every day. Find it under <b>Daily</b>, then copy your score to share with friends.",
       "<b>Share a deck</b> as a link: open a deck and press <b>Share</b>. Whoever opens the link can add it to their decks in one tap.",

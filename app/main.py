@@ -10,7 +10,7 @@ from . import config, decks, images, jobs, quiz, stats, warmup
 from .db import init_db
 from .inat_client import InatError, get_client
 
-__version__ = "0.10.0"
+__version__ = "0.10.1"
 
 
 @asynccontextmanager
@@ -45,6 +45,7 @@ class DeckCreate(BaseModel):
     answer_source: str = Field(default="anywhere", pattern="^(anywhere|mostly_deck|deck)$")
     new_order: str = Field(default="common", pattern="^(random|added|common|rare|hard|easy|grouped|varied)$")
     introduce_new: bool = True
+    scientific_names: bool = False        # scientific names only, to learn them (0.10.1)
     skip_introduced: bool = True          # groups and places: leave out introduced species
     gallery: str | None = None            # id of the ready-made deck it came from (static/gallery.json)
     shared: str | None = Field(default=None, max_length=40)   # fingerprint of the shared link it came from (0.10.0)
@@ -64,6 +65,7 @@ class DeckSettings(BaseModel):
     answer_source: str | None = Field(default=None, pattern="^(anywhere|mostly_deck|deck)$")
     new_order: str | None = Field(default=None, pattern="^(random|added|common|rare|hard|easy|grouped|varied)$")
     introduce_new: bool | None = None
+    scientific_names: bool | None = None
 
 
 class SpeciesAdd(BaseModel):
@@ -134,12 +136,14 @@ def list_decks():
 @app.post("/api/decks")
 def create_deck(body: DeckCreate):
     params = body.model_dump(exclude={"name", "source_type", "num_choices", "new_per_day", "description",
-                                      "hide_dead", "photo_choice", "answer_source", "new_order", "introduce_new"},
+                                      "hide_dead", "photo_choice", "answer_source", "new_order", "introduce_new",
+                                      "scientific_names"},
                              exclude_none=True)
     return _inat_guard(decks.create_deck, body.name, body.source_type, params,
                        num_choices=body.num_choices, new_per_day=body.new_per_day, hide_dead=body.hide_dead,
                        photo_choice=body.photo_choice, answer_source=body.answer_source,
                        new_order=body.new_order, introduce_new=body.introduce_new,
+                       scientific_names=body.scientific_names,
                        description=body.description)
 
 

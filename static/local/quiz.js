@@ -246,6 +246,7 @@ IQ.quiz = (() => {
       location: { lat: obs.latitude, lng: obs.longitude, obscured: !!obs.obscured, accuracy_m: obs.positional_accuracy,
                   place_guess: obs.place_guess },
       observed_on: obs.observed_on, choices, is_new: Sch.isFresh(card), counts,
+      scientific_names: !!deck.scientific_names,   // show scientific names only (0.10.1)
       intro,
     };
   }

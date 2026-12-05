@@ -400,6 +400,8 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 
 | Change | Version |
 |---|---|
+| Scientific names only (deck setting), from the iNaturalist forum | 0.10.1 |
+| Fixed: Keep practising repeated the same 3 species (iNaturalist forum) | 0.10.1 |
 | Share a deck as a link, with a word filter on its name | 0.10.0 |
 | Daily challenge: same 10 photos for everyone, shareable score | 0.10.0 |
 | Answer straight after meeting a species is a warm-up that doesn't count | 0.6.1 |

@@ -78,6 +78,8 @@ function NewDeckView() {
           Hide photos of dead organisms (observations that iNaturalist users tagged "Dead")</label>
         <label class="check"><input type="checkbox" name="introduce_new" checked>
           Meet each new species after its first question (photos, description and lookalikes)</label>
+        <label class="check"><input type="checkbox" name="scientific_names">
+          Scientific names only: hide common names, to learn the scientific ones</label>
         <label class="check" data-for="taxon place"><input type="checkbox" name="skip_introduced" checked>
           Leave out introduced species (where iNaturalist's checklists say so)</label>
       </details>
@@ -126,6 +128,7 @@ function NewDeckView() {
     if (form.answer_source.value !== "anywhere") changed.push("wrong answers: " + form.answer_source.selectedOptions[0].text.split(" (")[0].toLowerCase());
     if (!form.hide_dead.checked) changed.push("dead organisms shown");
     if (!form.introduce_new.checked) changed.push("no meeting new species");
+    if (form.scientific_names.checked) changed.push("scientific names only");
     if (form.source_type.value !== "list" && !form.skip_introduced.checked) changed.push("introduced species kept");
     document.getElementById("options-summary").textContent =
       `· ${form.new_per_day.value || 0} new a day · ${form.num_choices.value} choices` + (changed.length ? ` · ${changed.join(" · ")}` : "");
@@ -182,6 +185,7 @@ function NewDeckView() {
       new_per_day: +form.new_per_day.value,
       hide_dead: form.hide_dead.checked,
       introduce_new: form.introduce_new.checked,
+      scientific_names: form.scientific_names.checked,
       photo_choice: form.photo_choice.value,
       answer_source: form.answer_source.value,
       new_order: form.new_order.value,

@@ -176,14 +176,23 @@ IQ.scheduler = (() => {
     }
     if (freshDue.length || freshNew.length) return (freshDue.length ? freshDue : freshNew)[0];
 
-    const card = ahead.length ? first(ahead) : null;
-    if (card && !(practice && avoid.has(card.id))) return card;
     if (practice) {
+      // "Keep practising" once nothing is due (0.10.1): a species still being learned comes first
+      // if it's really due now; otherwise every studied species takes its turn, the one asked
+      // longest ago first, so practice goes round the whole deck. (Before 0.10.1 it took the few
+      // due soonest, which were the same 3 species being learned, over and over.)
+      const dueNow = ahead.filter((c) => !avoid.has(c.id) && (dueAt(c) ?? 0) <= now);
+      if (dueNow.length) return dueNow[0];
+      const lastAsked = new Map();
+      for (const q of qs) lastAsked.set(q.card_id, Math.max(lastAsked.get(q.card_id) || 0, q.created_at || 0));
+      const studied = cards.filter((c) => !isFresh(c)).sort((a, b) =>
+        ((lastAsked.get(a.id) || 0) - (lastAsked.get(b.id) || 0)) || ((dueAt(a) ?? 0) - (dueAt(b) ?? 0)) || (a.id - b.id));
+      if (studied.length) return first(studied);
       const soonest = [...cards].sort((a, b) => (isFresh(a) - isFresh(b)) ||
         ((dueAt(a) ?? 0) - (dueAt(b) ?? 0)) || (a.id - b.id)).slice(0, 5);
       return first(soonest);
     }
-    return card;
+    return ahead.length ? first(ahead) : null;
   }
 
   // After a mix-up (0.9.10): the species you wrongly picked, if it's in this deck and already

@@ -152,7 +152,7 @@ IQ.decks = (() => {
 
   async function create(body) {
     const { name = "", source_type, num_choices, new_per_day, description = null, hide_dead = true, photo_choice = "any",
-            answer_source = "anywhere", new_order = "common", introduce_new = true, ...rest } = body || {};
+            answer_source = "anywhere", new_order = "common", introduce_new = true, scientific_names = false, ...rest } = body || {};
     const params = Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null));
     validateSource(source_type, params);
     const stored = { ...params }; delete stored.species; delete stored.quick;
@@ -167,6 +167,7 @@ IQ.decks = (() => {
       answer_source: cfg.ANSWER_SOURCES.includes(answer_source) ? answer_source : "anywhere",
       new_order: cfg.NEW_ORDERS.includes(new_order) ? new_order : "common",
       introduce_new: introduce_new !== false,
+      scientific_names: !!scientific_names,
       created_at: U.now(),
     });
     const jobId = await J.submit("build", deck.id, { source_type, ...params });
@@ -208,6 +209,7 @@ IQ.decks = (() => {
     if (b.new_per_day != null) f.new_per_day = clampInt(b.new_per_day, 0, 500, cfg.DEFAULT_NEW_PER_DAY);
     if (b.hide_dead != null) f.hide_dead = !!b.hide_dead;
     if (b.introduce_new != null) f.introduce_new = !!b.introduce_new;
+    if (b.scientific_names != null) f.scientific_names = !!b.scientific_names;
     if (["mixed", "best", "any"].includes(b.photo_choice)) f.photo_choice = b.photo_choice;
     if (cfg.ANSWER_SOURCES.includes(b.answer_source)) f.answer_source = b.answer_source;
     if (cfg.NEW_ORDERS.includes(b.new_order)) f.new_order = b.new_order;
@@ -255,6 +257,7 @@ IQ.decks = (() => {
     return {
       ...d, source_params: d.source_params || {}, answer_source: d.answer_source || "anywhere",
       new_order: d.new_order || "random", no_photos: d.no_photos || [], introduce_new: d.introduce_new !== false,
+      scientific_names: !!d.scientific_names,
       num_cards: cardCount(d.id), num_reviews: revs.length,
       accuracy: revs.length ? Math.round((right / revs.length) * 1000) / 1000 : null,
       queue: IQ.scheduler.queueCounts(d.id),

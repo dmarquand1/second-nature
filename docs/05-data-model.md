@@ -77,3 +77,8 @@ Photos are not in the database: they're files in `data/images/` (see [08](08-spe
 `reviews` records every answer with time, rating, response time, what you
 chose and which options were shown. That supports accuracy per species,
 "most confused with" pairs, progress over time, and so on, with plain SQL.
+
+## Version 0.10.1 (migration 14)
+
+* `decks.scientific_names`: 1 shows scientific names only in the quiz (common names in brackets
+  after answering), 0 (default) shows both (see [09 Decks](09-decks.md#scientific-names-only)).

@@ -62,3 +62,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] Decks from more than one group, e.g. two moth families (0.9.11)
 - [x] Getting found: title, description, link previews, About page, sitemap, llms.txt (0.9.12). Your steps: [14 Getting found](14-getting-found.md)
 - [x] Share a deck as a link, with a strong word filter on its name; daily challenge with a shareable score (0.10.0)
+- [x] Scientific names only (deck setting); Keep practising goes round the whole deck (0.10.1)

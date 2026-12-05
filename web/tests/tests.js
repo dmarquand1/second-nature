@@ -563,6 +563,32 @@ test("unknown address gives a clear error", async () => {
   await throws(api2("GET", "/api/nope"), /Not found/);
 });
 
+// ---- forum requests (0.10.1) ---------------------------------------------------
+test("keep practising goes round every studied species, not the same 3", async () => {
+  const d = await listDeck(["Turdus merula", "Song Thrush", "Mistle Thrush", "Redwing", "Fieldfare", "European Robin", "Common Nightingale"]);
+  const now = IQ.util.now();
+  for (const [i, c] of IQ.store.where("cards", (c) => c.deck_id === d.id).entries()) {
+    const learning = i < 3;     // 3 being learned (due in 15 minutes), 4 learned (due in weeks)
+    await IQ.store.update("cards", c.id, { state: learning ? 1 : 2, due: now + (learning ? 900 : 30 * 86400),
+                                           stability: learning ? 0.5 : 30, difficulty: 5, reps: 2, last_review: now - 60 });
+  }
+  const seen = [];
+  for (let k = 0; k < 7; k++) {
+    const q = await api2("GET", `/api/decks/${d.id}/next?practice=true`);
+    seen.push(IQ.store.get("questions", q.question_id).card_id);
+    await api2("POST", `/api/questions/${q.question_id}/answer`, { taxon_id: q.choices[0].id });
+  }
+  eq(new Set(seen).size, 7, `practice showed ${new Set(seen).size} different species in 7 questions`);
+});
+
+test("scientific names only: the question says so", async () => {
+  const d = await listDeck(["Turdus merula", "Song Thrush", "Redwing", "Fieldfare"], { scientific_names: true });
+  eq(d.scientific_names, true);
+  eq((await api2("GET", `/api/decks/${d.id}/next`)).scientific_names, true);
+  await api2("PATCH", `/api/decks/${d.id}`, { scientific_names: false });
+  eq((await api2("GET", `/api/decks/${d.id}`)).scientific_names, false);
+});
+
 // ---- shared deck links and the word filter (0.10.0) ----------------------------
 test("word filter: catches disguised swearing, lets nature names through", () => {
   for (const bad of ["fuck", "F U C K", "f.u.c.k", "fuuuuck", "Fück", "fuсk (Cyrillic с)", "5h1t birds", "sh*t", "n1gg3r",

@@ -250,17 +250,31 @@ def pick_next_card(conn, deck_id: int, rng: random.Random | None = None, now: fl
     if fresh_due or fresh_new:
         return (fresh_due or fresh_new)[0]
 
-    card = first(ahead) if ahead else None
-    if card and not (practice and card["id"] in avoid):
-        return card
-
     if practice:
-        # Keep going with whatever is due soonest (never the same species twice in a row).
-        soonest = conn.execute(
-            f"SELECT * FROM cards WHERE deck_id = ? ORDER BY {FRESH}, {DUE_AT} LIMIT 5", (deck_id,)
-        ).fetchall()
-        return first(soonest)
-    return card
+        return _practice_card(conn, deck_id, ahead, avoid, now, first)
+    return first(ahead) if ahead else None
+
+
+def _practice_card(conn, deck_id: int, ahead: list[dict], avoid: set, now: float, first) -> dict | None:
+    """"Keep practising" once nothing is due (0.10.1). A species still being learned comes first
+    if it's really due now. Otherwise every species you've studied takes its turn, the one
+    asked longest ago first, so practice goes round the whole deck. (Before 0.10.1 it took the
+    few due soonest, which were the same 3 species being learned, over and over.)"""
+    def due_at(c):
+        return (c["met_at"] or 0) + config.MET_AGAIN_SECONDS if c["state"] == NEW else (c["due"] or 0)
+    due_now = [c for c in ahead if c["id"] not in avoid and due_at(c) <= now]
+    if due_now:
+        return due_now[0]
+    studied = conn.execute(
+        f"""SELECT cards.*, (SELECT MAX(created_at) FROM questions q WHERE q.card_id = cards.id) AS last_asked
+              FROM cards WHERE deck_id = ? AND NOT {FRESH}
+             ORDER BY COALESCE(last_asked, 0), {DUE_AT}, id""", (deck_id,)).fetchall()
+    if studied:
+        return first(studied)
+    # Nothing studied yet: the species due soonest (new ones last).
+    soonest = conn.execute(
+        f"SELECT * FROM cards WHERE deck_id = ? ORDER BY {FRESH}, {DUE_AT} LIMIT 5", (deck_id,)).fetchall()
+    return first(soonest)
 
 
 def bring_pick_back(conn, deck_id: int, taxon_id: int, now: float | None = None) -> bool:

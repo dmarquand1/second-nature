@@ -589,3 +589,6 @@ body { overflow-x: clip; }
   .daily-squares { font-size: 1.35rem; letter-spacing: 1px; }
   .quiz-head .daily-title { font-size: .85rem; }
 }
+
+/* Scientific names only (deck setting, 0.10.1) */
+.sci-main { font-style: italic; font-weight: 600; }
