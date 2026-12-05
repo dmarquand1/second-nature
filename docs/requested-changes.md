@@ -400,6 +400,8 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 
 | Change | Version |
 |---|---|
+| Share a deck as a link, with a word filter on its name | 0.10.0 |
+| Daily challenge: same 10 photos for everyone, shareable score | 0.10.0 |
 | Answer straight after meeting a species is a warm-up that doesn't count | 0.6.1 |
 | Meet card shows a typical mix of photos; Which photos defaults to Any | 0.6.1 |
 | Meet card centred on wide screens | 0.6.1 |

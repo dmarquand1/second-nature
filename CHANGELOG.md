@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.10.0 (2026-12-05) - share a deck as a link, and a daily challenge
+
+- **Share a deck as a link**: a **Share** button on each deck's page gives a link (Copy link, or
+  Share… on phones). The whole deck is inside the link (name, species as packed iNaturalist ids, place
+  and settings), so nothing is uploaded or stored anywhere. Opening it shows the deck, its species count
+  and a few photos, and **Add to my decks** makes the player's own copy. Opening it again says "You
+  already have it". Links made in the local app point at the website (`PUBLIC_SITE` in `static/api.js`).
+- **Word filter for shared names** (`static/wordfilter.js`): the deck name is checked when the link is
+  made and again when it's opened, and a rude name becomes "Shared deck". It catches look-alike letters,
+  leetspeak, spaced, dotted and stretched letters, hidden characters, masked letters (`f*ck`) and web
+  addresses, while letting nature names through (Great tit, booby, woodcock, bastard toadflax, oilseed
+  rape, Sussex, Amanita vaginata...).
+- **Daily challenge** (`#/daily`, **Daily** in the menu, and a box at the top of Decks): the same 10
+  photos for everyone each day, from a theme picked from the gallery. Every browser works out the same set
+  from the date alone, with no server. One go a day; it carries on after a reload; it doesn't touch your
+  decks or spaced repetition. At the end, **Copy result** gives a Wordle-style score with coloured squares
+  and the link, plus a "days in a row" count. Challenge #1 is 5 December 2026.
+- New `GET /api/taxa?ids=` (local app and website) for the shared deck preview. The quiz's
+  one-screen layout code is now shared with the daily challenge (`quizFit`, `quizPlaceMap`, `quizDrawMap`).
+- About page and llms.txt mention both. README rewritten. New guide:
+  [docs/15-sharing-and-daily.md](docs/15-sharing-and-daily.md).
+- Tests: `tests/test_share_and_daily.py`, `tests/test_shared_api.py`, and new JavaScript tests in
+  `web/tests/tests.js` (word filter, link packing, daily picks).
+
 ## 0.9.12 (2026-12-04) - getting found
 
 - **Search engines and link previews**: a clearer page title and description, the site's one true

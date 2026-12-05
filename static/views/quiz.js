@@ -308,71 +308,12 @@ function QuizView(deckId) {
     document.getElementById("practice-btn").onclick = () => { practice = true; ahead = []; show(loadQuestion()); };
   }
 
-  // ---- One screen, no scrolling ------------------------------------------------
-  // The photo takes whatever height is left once everything else (choices, credit, and the
-  // result panel when it's open) has its room, so the whole question is always in view.
-  // On phones the map sits in a corner of the photo (tap to enlarge), with the place and
-  // date written on the photo, so nobody misses them.
-  function placeMap() {
-    const el = document.getElementById("map"), photo = document.querySelector("#quiz .main-photo");
-    if (!el || !photo) return;
-    // Phones (0.9.2): the map goes below the answers. You rarely need it to answer, and in the
-    // photo's corner it was too small to be useful; scroll down to see it.
-    const side = document.querySelector("#quiz .side");
-    if (narrow()) { const ch = side.querySelector(".choices"); if (el.previousElementSibling !== ch) ch.after(el); el.classList.add("map-below"); }
-    else { if (el.parentElement !== side || side.firstElementChild !== el) side.prepend(el); el.classList.remove("map-below"); }
-    if (map) setTimeout(() => map && map.invalidateSize(), 0);
-  }
-  function fit() {
-    const photo = document.querySelector("#quiz .main-photo");
-    if (!photo) return;
-    const sheet = document.querySelector("#reveal.sheet");
-    const sheetH = sheet ? sheet.offsetHeight : 0;
-    const nav = narrow() && window.matchMedia("(max-width: 600px)").matches ? 64 : 0;   // bottom tab bar
-    const top = photo.getBoundingClientRect().top + window.scrollY;
-    const below = (el) => (el ? el.getBoundingClientRect().height + 8 : 0);
-    let rest = below(document.getElementById("photo-credit")) + below(document.querySelector("#quiz .thumbs"));
-    if (narrow()) {
-      rest += below(document.querySelector("#quiz .choices")) + 8;
-      // On a phone the result panel covers the choices (it names both answers), so only a
-      // panel taller than the choices takes room from the photo.
-      rest = Math.max(rest, sheetH + below(document.getElementById("photo-credit")));
-    } else rest += sheetH;
-    const h = Math.round(window.innerHeight - top - rest - nav - 12);
-    photo.style.height = `${Math.max(narrow() ? 160 : 220, Math.min(h, 680))}px`;
-    if (narrow()) {
-      const m = document.getElementById("map");
-      if (m) { m.style.display = ""; m.style.height = ""; }
-    } else {
-      // The side column must fit too: the map gives way (and hides while the result is shown).
-      const m = document.getElementById("map");
-      if (m) {
-        const side = document.querySelector("#quiz .side");
-        const other = side.getBoundingClientRect().height - m.getBoundingClientRect().height;
-        const room = window.innerHeight - side.getBoundingClientRect().top - window.scrollY - other - sheetH - 16;
-        const mh = Math.min(220, room);
-        m.style.display = mh < 90 ? "none" : "";
-        m.style.height = `${Math.max(mh, 90)}px`;
-        if (map) map.invalidateSize();
-      }
-    }
-  }
+  // ---- One screen, no scrolling (see quizFit and friends below) ----------------------
+  function placeMap() { quizPlaceMap(map); }
+  function fit() { quizFit(map); }
   const onResize = () => { placeMap(); fit(); };
   window.addEventListener("resize", onResize);
-
-  function drawMap(loc) {
-    if (map) { map.remove(); map = null; }
-    const el = document.getElementById("map");
-    if (loc.lat == null || typeof L === "undefined") { el.innerHTML = `<p class="muted small">No location</p>`; return; }
-    map = L.map(el, { zoomControl: true, attributionControl: true }).setView([loc.lat, loc.lng], loc.obscured ? 7 : 6);
-    // OpenStreetMap tile policy: this exact address, and the credit must stay visible.
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
-    }).addTo(map);
-    const radius = loc.obscured ? 15000 : Math.max(loc.accuracy_m || 0, 500);
-    L.circle([loc.lat, loc.lng], { radius, color: "#74ac00" }).addTo(map);
-    L.circleMarker([loc.lat, loc.lng], { radius: 5, color: "#74ac00", fillOpacity: 1 }).addTo(map);
-  }
+  function drawMap(loc) { map = quizDrawMap(loc, map); }
 
   async function answer(taxonId) {
     if (answered || !current) return;
@@ -546,3 +487,72 @@ function photoCredits(o) {
     return `${esc(p.attribution || "Unknown photographer")} · ${lic}`;
   }).join("; ") + ` · <a href="${esc(o.uri)}" target="_blank" rel="noopener">source</a>`;
 }
+
+// ---- One screen, no scrolling (shared by the quiz and the daily challenge) --------
+// The photo takes whatever height is left once everything else (choices, credit, and the
+// result panel when it's open) has its room, so the whole question is always in view.
+// On phones the map sits in a corner of the photo (tap to enlarge), with the place and
+// date written on the photo, so nobody misses them.
+function quizPlaceMap(map) {
+const narrow = () => window.matchMedia("(max-width: 800px)").matches;
+  const el = document.getElementById("map"), photo = document.querySelector("#quiz .main-photo");
+  if (!el || !photo) return;
+  // Phones (0.9.2): the map goes below the answers. You rarely need it to answer, and in the
+  // photo's corner it was too small to be useful; scroll down to see it.
+  const side = document.querySelector("#quiz .side");
+  if (narrow()) { const ch = side.querySelector(".choices"); if (el.previousElementSibling !== ch) ch.after(el); el.classList.add("map-below"); }
+  else { if (el.parentElement !== side || side.firstElementChild !== el) side.prepend(el); el.classList.remove("map-below"); }
+  if (map) setTimeout(() => map && map.invalidateSize(), 0);
+}
+function quizFit(map) {
+const narrow = () => window.matchMedia("(max-width: 800px)").matches;
+  const photo = document.querySelector("#quiz .main-photo");
+  if (!photo) return;
+  const sheet = document.querySelector("#reveal.sheet");
+  const sheetH = sheet ? sheet.offsetHeight : 0;
+  const nav = narrow() && window.matchMedia("(max-width: 600px)").matches ? 64 : 0;   // bottom tab bar
+  const top = photo.getBoundingClientRect().top + window.scrollY;
+  const below = (el) => (el ? el.getBoundingClientRect().height + 8 : 0);
+  let rest = below(document.getElementById("photo-credit")) + below(document.querySelector("#quiz .thumbs"));
+  if (narrow()) {
+    rest += below(document.querySelector("#quiz .choices")) + 8;
+    // On a phone the result panel covers the choices (it names both answers), so only a
+    // panel taller than the choices takes room from the photo.
+    rest = Math.max(rest, sheetH + below(document.getElementById("photo-credit")));
+  } else rest += sheetH;
+  const h = Math.round(window.innerHeight - top - rest - nav - 12);
+  photo.style.height = `${Math.max(narrow() ? 160 : 220, Math.min(h, 680))}px`;
+  if (narrow()) {
+    const m = document.getElementById("map");
+    if (m) { m.style.display = ""; m.style.height = ""; }
+  } else {
+    // The side column must fit too: the map gives way (and hides while the result is shown).
+    const m = document.getElementById("map");
+    if (m) {
+      const side = document.querySelector("#quiz .side");
+      const other = side.getBoundingClientRect().height - m.getBoundingClientRect().height;
+      const room = window.innerHeight - side.getBoundingClientRect().top - window.scrollY - other - sheetH - 16;
+      const mh = Math.min(220, room);
+      m.style.display = mh < 90 ? "none" : "";
+      m.style.height = `${Math.max(mh, 90)}px`;
+      if (map) map.invalidateSize();
+    }
+  }
+}
+
+// Draws the observation's map; returns the new map (removing the old one).
+function quizDrawMap(loc, map) {
+  if (map) { map.remove(); map = null; }
+  const el = document.getElementById("map");
+  if (loc.lat == null || typeof L === "undefined") { el.innerHTML = `<p class="muted small">No location</p>`; return null; }
+  map = L.map(el, { zoomControl: true, attributionControl: true }).setView([loc.lat, loc.lng], loc.obscured ? 7 : 6);
+  // OpenStreetMap tile policy: this exact address, and the credit must stay visible.
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+  }).addTo(map);
+  const radius = loc.obscured ? 15000 : Math.max(loc.accuracy_m || 0, 500);
+  L.circle([loc.lat, loc.lng], { radius, color: "#74ac00" }).addTo(map);
+  L.circleMarker([loc.lat, loc.lng], { radius: 5, color: "#74ac00", fillOpacity: 1 }).addTo(map);
+  return map;
+}
+

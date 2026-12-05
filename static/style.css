@@ -552,3 +552,40 @@ body { overflow-x: clip; }
 .about-page { max-width: 760px; }
 .about-page h2 { margin-top: 1.6rem; }
 .about-page li { margin-bottom: 6px; }
+
+/* ---- Share a deck as a link (0.10.0) ---- */
+.share-box { margin: 10px 0; max-width: 760px; }
+.share-box h2 { margin: 0; }
+.share-row { gap: 8px; flex-wrap: nowrap; }
+.share-row input { flex: 1; min-width: 0; font: inherit; font-size: .85rem; padding: 7px 9px; border: 1px solid var(--border);
+  border-radius: 6px; background: var(--bg); color: var(--text); }
+.warn-note { background: rgba(230, 160, 0, .15); border-radius: 6px; padding: 6px 10px; }
+.shared-card { max-width: 760px; margin: 0 auto; }
+.shared-card h1 { margin: 2px 0 4px; overflow-wrap: anywhere; }
+.shared-preview { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.shared-preview figure { margin: 0; text-align: center; font-size: .75rem; line-height: 1.2; }
+.shared-preview img, .shared-preview .noimg { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: var(--border); margin-bottom: 3px; }
+.shared-preview .more-sp { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 600px) { .shared-preview { grid-template-columns: repeat(4, minmax(0, 1fr)); } .share-row { flex-wrap: wrap; } .share-row input { flex-basis: 100%; } }
+
+/* ---- Daily challenge (0.10.0) ---- */
+.daily-teaser { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; text-decoration: none; color: inherit;
+  border-left: 4px solid var(--accent); }
+.daily-teaser:hover { text-decoration: none; }
+.daily-teaser .dt-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.daily-teaser .btn { flex: none; }
+.daily-start, .daily-result { max-width: 640px; margin: 0 auto; }
+.daily-theme { display: flex; align-items: center; gap: 10px; }
+.daily-theme h1 { margin: 0; }
+.daily-rules { padding-left: 1.2em; margin: 6px 0 10px; }
+.daily-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.daily-result h1 { margin: 4px 0; }
+.daily-squares { font-size: 1.7rem; letter-spacing: 2px; margin: 4px 0 8px; }
+.daily-list { columns: 2; column-gap: 20px; padding-left: 1.4em; margin: 8px 0 0; }
+.daily-list li { break-inside: avoid; }
+.daily-list li.ok::marker { color: var(--right); }
+.daily-list li.bad::marker { color: var(--wrong); }
+@media (max-width: 600px) {
+  .daily-squares { font-size: 1.35rem; letter-spacing: 1px; }
+  .quiz-head .daily-title { font-size: .85rem; }
+}

@@ -148,3 +148,28 @@ function readTextFile(file) {
     fr.readAsText(file);
   });
 }
+
+// The address to put in links that other people open (shared decks, daily challenge
+// results). The local app runs on this computer only, so its links point at the website.
+const PUBLIC_SITE = "https://dmarquand1.github.io/second-nature/";
+function siteUrl() {
+  const h = location.hostname;
+  if (location.protocol.startsWith("http") && h && !/^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(h)) {
+    return location.origin + location.pathname;
+  }
+  return PUBLIC_SITE;
+}
+
+// Copy text to the clipboard; resolves true if it worked.
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch {}
+    ta.remove();
+    return ok;
+  }
+}

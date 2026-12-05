@@ -10,7 +10,7 @@ from . import config, decks, images, jobs, quiz, stats, warmup
 from .db import init_db
 from .inat_client import InatError, get_client
 
-__version__ = "0.9.12"
+__version__ = "0.10.0"
 
 
 @asynccontextmanager
@@ -47,6 +47,7 @@ class DeckCreate(BaseModel):
     introduce_new: bool = True
     skip_introduced: bool = True          # groups and places: leave out introduced species
     gallery: str | None = None            # id of the ready-made deck it came from (static/gallery.json)
+    shared: str | None = Field(default=None, max_length=40)   # fingerprint of the shared link it came from (0.10.0)
     description: str | None = None
 
 
@@ -107,6 +108,21 @@ def search_places(q: str):
     results = _inat_guard(get_client().autocomplete_places, q)
     return [{"id": p["id"], "name": p.get("display_name") or p.get("name"), "type": p.get("place_type")}
             for p in results]
+
+
+@app.get("/api/taxa")
+def taxa_preview(ids: str):
+    """A few species by iNaturalist id, for the preview of a shared deck (0.10.0). At most 30."""
+    try:
+        wanted = [int(i) for i in ids.split(",") if i.strip()][:30]
+    except ValueError as exc:
+        raise HTTPException(422, "ids must be numbers separated by commas") from exc
+    if not wanted:
+        return []
+    results = _inat_guard(get_client().taxa_by_ids, wanted)
+    return [{"id": t["id"], "name": t["name"], "common_name": t.get("preferred_common_name"),
+             "rank": t.get("rank"), "photo_url": (t.get("default_photo") or {}).get("square_url")}
+            for t in results]
 
 
 # ---- decks ----------------------------------------------------------------

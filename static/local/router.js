@@ -1,7 +1,7 @@
 // The website version's "backend": the screens call the same /api/... addresses
 // as the local app, and this answers them inside the browser instead of a server.
 // (static/api.js sends requests here when IQ.router exists.)
-IQ.VERSION = "0.9.12";
+IQ.VERSION = "0.10.0";
 
 IQ.ready = (async () => {
   await IQ.store.open();
@@ -35,6 +35,16 @@ IQ.router = (() => {
   on("GET", "/api/search/places", async (m, q) => (await IQ.inat.autocompletePlaces(q.get("q") || "")).map((p) => ({
     id: p.id, name: p.display_name || p.name, type: p.place_type ?? null,
   })));
+
+  // A few species by id, for the preview of a shared deck (0.10.0).
+  on("GET", "/api/taxa", async (m, q) => {
+    const want = (q.get("ids") || "").split(",").filter((x) => /^\d+$/.test(x)).slice(0, 30).map(Number);
+    if (!want.length) return [];
+    return (await IQ.inat.taxaByIds(want)).map((t) => ({
+      id: t.id, name: t.name, common_name: t.preferred_common_name ?? null, rank: t.rank ?? null,
+      photo_url: IQ.taxa.photoFor({ photo_url: (t.default_photo || {}).square_url, photo_license: (t.default_photo || {}).license_code }),
+    }));
+  });
 
   on("GET", "/api/decks", () => D.list());
   on("POST", "/api/decks", (m, q, b) => {

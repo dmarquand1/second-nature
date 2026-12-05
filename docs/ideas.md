@@ -6,11 +6,12 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 
 ## Now, one at a time
 
-- [ ] **Share a deck as a link**: the link carries the deck (name, species, settings);
-  opening it shows the deck and an "Add to my decks" button.
+- [ ] **Featured community decks**: players send in decks they've shared as links, and the best go
+  in the gallery, picked by hand (so there's nothing to moderate).
 
 ## Later
 
+- [ ] **Daily challenge extras**: an archive to play past days, or a "hard mode" day each week.
 - [ ] **End-of-session summary**: "8 answered, 2 new species learned, 3-day streak", with a
   gentle daily goal.
 - [ ] **Bird sounds**: "Which bird is singing?" using iNaturalist sound recordings.
@@ -60,3 +61,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] After a mix-up, your wrong pick comes back soon too, score unchanged (0.9.10)
 - [x] Decks from more than one group, e.g. two moth families (0.9.11)
 - [x] Getting found: title, description, link previews, About page, sitemap, llms.txt (0.9.12). Your steps: [14 Getting found](14-getting-found.md)
+- [x] Share a deck as a link, with a strong word filter on its name; daily challenge with a shareable score (0.10.0)

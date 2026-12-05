@@ -563,6 +563,67 @@ test("unknown address gives a clear error", async () => {
   await throws(api2("GET", "/api/nope"), /Not found/);
 });
 
+// ---- shared deck links and the word filter (0.10.0) ----------------------------
+test("word filter: catches disguised swearing, lets nature names through", () => {
+  for (const bad of ["fuck", "F U C K", "f.u.c.k", "fuuuuck", "Fück", "fuсk (Cyrillic с)", "5h1t birds", "sh*t", "n1gg3r",
+                     "mother fucker", "fu ck", "nazi birds", "Birds at www.example.com", "@someone", "p0rn"]) {
+    ok(!WordFilter.isClean(bad), `missed: ${bad}`);
+  }
+  for (const good of ["Great tits of Britain", "Blue-footed boobies", "Woodcock and snipe", "Bastard toadflax",
+                      "Oilseed rape pests", "Scunthorpe birds", "Shiitake and friends", "Sussex wildflowers", "Dickcissel",
+                      "Amanita vaginata group", "Pennisetum grasses", "Spicy peppers", "Assassin bugs", "Cuckoos",
+                      "Black swan kingfisher", "Top 50 moths (UK)", "Raccoons", "Cock-of-the-rock", "Shag and cormorant"]) {
+    ok(WordFilter.isClean(good), `blocked: ${good}`);
+  }
+  eq(WordFilter.safeName("  sh1t  "), "Shared deck");
+  eq(WordFilter.safeName("Moths\u0000 of  Kent"), "Moths of Kent");
+  eq(WordFilter.safeName("12345"), "Shared deck");            // no letters
+  eq(WordFilter.safeName("x".repeat(100)).length, 60);
+});
+
+test("deck link: species ids packed small and read back exactly", () => {
+  const ids = [12716, 3, 144849, 12716, 5000000, 47];
+  const packed = DeckLink.packIds(ids);
+  ok(/^[0-9a-z.]+$/.test(packed), packed);
+  eq(DeckLink.unpackIds(packed), [3, 47, 12716, 144849, 5000000]);
+  eq(DeckLink.unpackIds("1.x!"), null);
+  eq(DeckLink.unpackIds(""), null);
+  const s = DeckLink.read(`v=1&n=${encodeURIComponent("Kent moths")}&s=${packed}&c=9&d=-4&o=nonsense&hd=0&p=97394&pn=Kent`);
+  eq([s.name, s.ids.length, s.num_choices, s.new_per_day, s.new_order, s.hide_dead, s.place_id, s.place_name],
+     ["Kent moths", 5, 6, 0, "common", false, 97394, "Kent"]);
+  eq(DeckLink.read(`n=f%20u%20c%20k&s=${packed}`).name, "Shared deck");   // checked when opened, too
+  eq(DeckLink.read("n=hello"), null);
+  ok(DeckLink.read(`s=${packed}`).key === DeckLink.read(`s=${packed}&n=other`).key, "same species, same fingerprint");
+});
+
+// ---- daily challenge (0.10.0) -------------------------------------------------
+test("daily challenge: the same picks for everyone, a new theme each day", () => {
+  const list = Array.from({ length: 30 }, (_, i) => ({ id: `t${i}` }));
+  eq(Daily.themeFor("2026-12-06", list), Daily.themeFor("2026-12-06", list.slice()));
+  // Every theme once before any comes again.
+  const month = Array.from({ length: 30 }, (_, d) => Daily.themeFor(`2027-01-${String(d + 1).padStart(2, "0")}`, list).id);
+  ok(new Set(month).size >= 25, `themes repeat too soon: ${new Set(month).size}`);
+  eq(Daily.number("2026-12-05"), 1);
+  eq(Daily.number("2027-01-01"), 28);
+  ok(Daily.rnd("a") !== Daily.rnd("b") && Daily.rnd("a") === Daily.rnd("a"));
+  // Wrong answers: the closest relatives first, in an order that doesn't depend on the list's order.
+  const t = (id, anc) => ({ id, name: `S${id}`, ancestor_ids: anc });
+  const pool = [t(1, [9, 10, 11]), t(2, [9, 10, 11]), t(3, [9, 10, 12]), t(4, [9, 13, 14]), t(5, [9, 10, 11]), t(6, [99])];
+  const c1 = Daily.choicesFor("2026-12-06", pool[0], pool), c2 = Daily.choicesFor("2026-12-06", pool[0], pool.slice().reverse());
+  eq(c1, c2);
+  eq(c1.map((c) => c.id).sort(), [1, 2, 3, 5]);
+  eq(Daily.shareText({ number: 3, theme: { icon: "🦋", name: "Butterflies" }, answers: [{ right: true }, { right: false }] })
+    .split("\n").slice(0, 3), ["Second Nature daily #3 🌿", "🦋 Butterflies: 1/2", "🟩🟥"]);
+});
+
+test("daily challenge: only open-licence photos, never dead ones", () => {
+  const photo = (code) => ({ url: "https://x/photos/1/square.jpg", license_code: code, attribution: "(c) a" });
+  eq(Daily.usable({ id: 1, photos: [photo(null)] }), null);
+  eq(Daily.usable({ id: 1, photos: [photo("cc-by")], annotations: [{ controlled_attribute_id: 17, controlled_value_id: 19 }] }), null);
+  const q = Daily.usable({ id: 1, location: "51.5,-1.2", photos: [photo(null), photo("cc-by-nc")] });
+  eq([q.photos.length, q.photos[0].url, q.photos[0].license_name, q.location.lat], [1, "https://x/photos/1/medium.jpg", "CC BY-NC", 51.5]);
+});
+
 // ---- live checks against the real iNaturalist (tests.html?live) --------------
 test.live("iNaturalist answers this browser directly (search)", async () => {
   const r = await IQ.inat.autocompleteTaxa("Turdus merula");

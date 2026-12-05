@@ -4,11 +4,13 @@ const NEW_ORDER_OPTIONS = [["common", "Common species first"], ["random", "Mixed
     ["hard", "Relatives of the ones you find hardest"], ["easy", "Relatives of the ones you know best"],
     ["grouped", "One group at a time (genus by genus)"], ["varied", "Variety first (unlike any you've started)"]];
 
-// Hash router: #/  #/updates  #/new  #/deck/3  #/deck/3/edit  #/quiz/3  #/stats  #/stats/3  #/settings
+// Hash router: #/  #/daily  #/shared?...  #/updates  #/new  #/deck/3  #/deck/3/edit  #/quiz/3  #/stats  #/stats/3  #/settings
 const routes = [
   [/^#?\/?$/, () => DecksView()],
   [/^#\/new$/, () => NewDeckView()],
   [/^#\/gallery$/, () => GalleryView()],
+  [/^#\/daily$/, () => DailyView()],                       // daily challenge (0.10.0)
+  [/^#\/shared\?(.*)$/, (m) => SharedDeckView(m[1])],      // a deck shared as a link (0.10.0)
   [/^#\/deck\/(\d+)$/, (m) => DeckDetailView(+m[1])],
   [/^#\/deck\/(\d+)\/edit$/, (m) => EditDeckView(+m[1])],
   [/^#\/quiz\/(\d+)$/, (m) => QuizView(+m[1])],

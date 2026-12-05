@@ -3,7 +3,9 @@ async function DecksView() {
   const app = document.getElementById("app");
   app.innerHTML = `<div class="row between"><h1>Your decks</h1>
     <span><a class="btn" href="#/gallery">Browse ready-made decks</a> <a class="btn" href="#/new">New deck</a></span></div>
+    <div id="daily-teaser"></div>
     <div id="deck-list" class="grid">Loading…</div>`;
+  if (typeof dailyTeaser === "function") dailyTeaser(document.getElementById("daily-teaser"));
   const here = stillHere();
   let decks, starter = null;
   try {

@@ -5,6 +5,12 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.10.0", date: "5 December 2026", items: [
+      "<b>Daily challenge</b>: the same 10 photos for everyone each day, with a new theme every day. Find it under <b>Daily</b>, then copy your score to share with friends.",
+      "<b>Share a deck</b> as a link: open a deck and press <b>Share</b>. Whoever opens the link can add it to their decks in one tap.",
+    ],
+  },
+  {
     version: "0.9.12", date: "4 December 2026", items: [
       "The website has a new <b>About page</b> (link at the bottom), and links to Second Nature now show a picture when you share them.",
     ],

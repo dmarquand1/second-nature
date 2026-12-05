@@ -41,6 +41,7 @@ one worker thread (`app/jobs.py`) and always gives way to the quiz.
 |---|---|---|
 | GET | `/api/search/taxa?q=` | Taxon autocomplete |
 | GET | `/api/search/places?q=` | Place autocomplete |
+| GET | `/api/taxa?ids=` | Up to 30 species by id (the preview of a shared deck, 0.10.0) |
 | GET | `/api/decks` | List decks with counts, accuracy, whether still being built |
 | POST | `/api/decks` | Create a deck (`source_type`: `list`, `taxon`, `place`); species are found in a background job (`job_id`) |
 | GET | `/api/decks/{id}` | Deck with its species |
@@ -78,8 +79,10 @@ Settings live in `app/config.py`.
 ## Frontend
 
 Plain HTML/CSS/JS, no build step. `app.js` is a tiny hash router
-(`#/`, `#/new`, `#/deck/3`, `#/quiz/3`), each screen is one file in
-`static/views/`. The map uses Leaflet with OpenStreetMap tiles. `viewer.js`
+(`#/`, `#/new`, `#/deck/3`, `#/quiz/3`, `#/daily`, `#/shared?...`), each screen is one file in
+`static/views/`. The daily challenge (`static/daily.js`) and shared deck links
+(`static/views/share.js`, `static/wordfilter.js`) need no server: see
+[15 Sharing decks and the daily challenge](15-sharing-and-daily.md). The map uses Leaflet with OpenStreetMap tiles. `viewer.js`
 is the zoomable photo viewer, `shortcuts.js` the `?` help. Each page checks
 `stillHere()` after loading data, so a slow response never draws over the page
 you've moved to.

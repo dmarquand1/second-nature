@@ -24,9 +24,11 @@ async function DeckDetailView(deckId) {
       <div class="row wrap">
         <a class="btn" href="#/deck/${d.id}/edit">Edit deck</a>
         <a class="btn" href="#/stats/${d.id}">Stats</a>
+        <button class="btn" id="share-btn" ${d.num_cards ? "" : "disabled title=\"Add some species first\""}>Share</button>
         <a class="btn primary big" href="#/quiz/${d.id}">Study</a>
       </div>
     </div>
+    <div id="share-box" hidden></div>
     <div id="job-box">${buildJob ? jobResultHtml(buildJob) : ""}</div>
     ${(d.no_photos || []).length ? `<details class="card no-photos" id="no-photos">
       <summary>${d.no_photos.length} species taken out: no research-grade photos on iNaturalist that can be shown</summary>
@@ -45,6 +47,8 @@ async function DeckDetailView(deckId) {
     </div>
     <div id="cards" class="grid species"></div>
     <div class="center"><button class="btn hidden" id="more">Show more</button></div>`;
+
+  document.getElementById("share-btn").addEventListener("click", () => showSharePanel(d, document.getElementById("share-box")));
 
   let shown = PAGE_SIZE;
   const render = () => {
