@@ -35,7 +35,8 @@ Inspired by [iNatGuessr](https://simonrolph.github.io/iNatGuessr/) and
 
 **Playing with others** (0.10.0)
 
-- **Daily challenge**: the same 10 photos for everyone each day, with a new theme daily. Copy your
+- **Daily challenge**: the same 10 photos for everyone each day, from a new worldwide group of lookalikes
+  daily (small cats, swallowtails...). Copy your
   score Wordle-style (🟩🟩🟥…) and compare with friends.
 - **Share a deck as a link**: the whole deck travels inside the link; one tap adds it to the other
   person's decks. Deck names go through a strong word filter.
@@ -116,8 +117,10 @@ The tests use a pretend iNaturalist, so they run offline. Browser tests need Pla
 │   ├── daily.js          daily challenge: the same set for everyone, from the date
 │   ├── wordfilter.js     word filter for shared deck names
 │   ├── gallery.json      ready-made decks
+│   ├── daily-themes.json daily challenge themes (made by tools/find_daily_themes.py)
 │   ├── starter.js, tutorial.js, updates.js, viewer.js, shortcuts.js
 │   └── local/            the website's "backend" in JavaScript (runs in the browser)
+├── tools/                find_daily_themes.py: finds the daily challenge's themes on iNaturalist
 ├── web/                  the website: index.html, about.html, sitemap, llms.txt, browser tests
 ├── .github/workflows/    pages.yml publishes the website on GitHub Pages
 ├── tests/                pytest tests

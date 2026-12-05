@@ -188,3 +188,43 @@ def test_share_a_deck_from_the_local_app_points_at_the_website(page):
     page.wait_for_selector("text=species added", timeout=15000)
     page.click("#share-btn")
     assert page.input_value("#share-url").startswith("https://dmarquand1.github.io/second-nature/#/shared?")
+
+
+def test_daily_challenge_with_a_worldwide_theme(page):
+    """0.10.2: a theme from static/daily-themes.json is a worldwide group, given by its iNaturalist id."""
+    _offline_inat(page)
+    page.goto(page.base + "/play/#/stats")
+    page.wait_for_selector("text=Progress")
+    page.evaluate("""() => {
+        Daily.worldForTests = Array.from({ length: 8 }, () => ({ id: "t12705", taxon_id: 12705, name: "Thrushes of the world", icon: "🐦" }));
+        Daily.todayForTests = "2026-12-06";            // challenge #2
+        localStorage.removeItem(Daily.KEY);
+    }""")
+    page.evaluate("location.hash = '#/daily'")
+    page.wait_for_selector("#daily-go")
+    text = page.inner_text(".daily-start")
+    assert "#2" in text and "Thrushes of the world" in text and "all over the world" in text
+    page.click("#daily-go")
+    page.wait_for_selector(".choice:not([disabled])", timeout=20000)
+
+
+def test_daily_challenge_with_a_country_theme(page):
+    """0.10.4: a broad group in one country ("Birds of Sri Lanka"): species and photos from that place only."""
+    seen = []
+    page.on("request", lambda r: seen.append(r.url) if "species_counts" in r.url else None)
+    _offline_inat(page)
+    page.goto(page.base + "/play/#/stats")
+    page.wait_for_selector("text=Progress")
+    page.evaluate("""() => {
+        Daily.worldForTests = Array.from({ length: 8 }, () => ({ id: "p7t12705", taxon_id: 12705, place_id: 6857,
+            place: "Sri Lanka", name: "Thrushes of Sri Lanka", icon: "🐦", level: "medium" }));
+        Daily.todayForTests = "2026-12-06";
+        localStorage.removeItem(Daily.KEY);
+    }""")
+    page.evaluate("location.hash = '#/daily'")
+    page.wait_for_selector("#daily-go")
+    text = page.inner_text(".daily-start")
+    assert "Thrushes of Sri Lanka" in text and "all seen in Sri Lanka" in text and "all over the world" not in text
+    page.click("#daily-go")
+    page.wait_for_selector(".choice:not([disabled])", timeout=20000)
+    assert any("place_id=6857" in u and "introduced=false" in u for u in seen)

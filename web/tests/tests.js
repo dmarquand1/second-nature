@@ -642,6 +642,40 @@ test("daily challenge: the same picks for everyone, a new theme each day", () =>
     .split("\n").slice(0, 3), ["Second Nature daily #3 🌿", "🦋 Butterflies: 1/2", "🟩🟥"]);
 });
 
+test("daily challenge: themes from daily-themes.json from day 1, the gallery when there are too few", async () => {
+  const world = Array.from({ length: 8 }, (_, i) => ({ id: `t${i + 1}`, taxon_id: i + 1, name: `Group ${i + 1} of the world`, icon: "🐦" }));
+  const gallery = [{ id: "g1", name: "Gallery deck", taxon: "Aves" }];
+  const had = window.loadGallery;
+  window.loadGallery = async () => ({ sections: [{ decks: gallery }] });
+  try {
+    Daily.worldForTests = world;
+    eq((await Daily.themes("2026-12-05"))[0].id, world[0].id);           // from challenge #1 (0.10.8)
+    eq((await Daily.themes("2026-12-06")).length, 8);
+    const firstCycle = new Set(Array.from({ length: 8 }, (_, d) => Daily.themeFor(`2026-12-${String(5 + d).padStart(2, "0")}`, world).id));
+    eq(firstCycle.size, 8, "each worldwide theme once before any repeats");
+    Daily.worldForTests = world.slice(0, 3);                              // too few: the gallery
+    eq((await Daily.themes("2026-12-06"))[0].id, "g1");
+  } finally { Daily.worldForTests = null; window.loadGallery = had; }
+});
+
+test("daily challenge: levels shown, mixed through the days, gentler wrong answers on easy themes", () => {
+  const levels = ["easy", "medium", "hard", "expert"];
+  const world = Array.from({ length: 20 }, (_, i) => ({ id: `t${i}`, taxon_id: i + 1, name: `G${i}`, level: levels[i % 4] }));
+  // Challenge #1 (5 Dec 2026) starts the list's first cycle of 20 days.
+  const days = Array.from({ length: 20 }, (_, d) => Daily.themeFor(`2026-12-${String(d + 5).padStart(2, "0")}`, world));
+  eq(new Set(days.map((t) => t.id)).size, 20, "each theme once per cycle");
+  // No long runs of one level.
+  let run = 1, longest = 1;
+  for (let k = 1; k < days.length; k++) { run = days[k].level === days[k - 1].level ? run + 1 : 1; longest = Math.max(longest, run); }
+  ok(longest <= 2, `${longest} days in a row at one level`);
+  const t = (id, anc) => ({ id, name: `S${id}`, ancestor_ids: anc });
+  const pool = [t(1, [9, 10, 11]), t(2, [9, 10, 11]), t(3, [9, 10, 11]), t(5, [9, 10, 11]), t(6, [99]), t(7, [98]), t(8, [97])];
+  const closeOnes = (lv) => Daily.choicesFor("2027-02-01", pool[0], pool, lv).filter((c) => [2, 3, 5].includes(c.id)).length;
+  eq([closeOnes("expert"), closeOnes("hard"), closeOnes("medium"), closeOnes("easy")], [3, 3, 2, 1]);
+  ok(Daily.shareText({ number: 9, theme: { icon: "🐦", name: "Gulls of the world", level: "hard" }, answers: [{ right: true }] })
+    .includes("Gulls of the world (hard): 1/1"));
+});
+
 test("daily challenge: only open-licence photos, never dead ones", () => {
   const photo = (code) => ({ url: "https://x/photos/1/square.jpg", license_code: code, attribution: "(c) a" });
   eq(Daily.usable({ id: 1, photos: [photo(null)] }), null);

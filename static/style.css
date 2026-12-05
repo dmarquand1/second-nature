@@ -592,3 +592,8 @@ body { overflow-x: clip; }
 
 /* Scientific names only (deck setting, 0.10.1) */
 .sci-main { font-style: italic; font-weight: 600; }
+.level { font-weight: 600; padding: 0 6px; border-radius: 999px; border: 1px solid currentColor; }
+.level-easy { color: var(--right); }
+.level-medium { color: #b8860b; }
+.level-hard { color: #d35400; }
+.level-expert { color: var(--wrong); }

@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.10.4", date: "5 December 2026", items: [
+      "The <b>daily challenge</b> now picks a new theme each day: a group from all over the world, like hawks, gulls or swallowtails, or all the birds or butterflies of one country, like Sri Lanka or Costa Rica. Each is marked <b>Easy</b>, <b>Medium</b>, <b>Hard</b> or <b>Expert</b> so you know what to expect.",
+    ],
+  },
+  {
     version: "0.10.1", date: "5 December 2026", items: [
       "<b>Scientific names only</b>: a new deck setting (Edit deck, or More options on New deck) hides common names, to learn the scientific ones.",
       "<b>Keep practising</b> now goes round all the species you've studied, instead of the same few.",

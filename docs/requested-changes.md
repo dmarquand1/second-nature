@@ -400,6 +400,9 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 
 | Change | Version |
 |---|---|
+| Daily challenge difficulty levels (Easy, Medium, Hard, Expert) | 0.10.4 |
+| Daily challenge country themes ("Birds of Sri Lanka") and broader worldwide groups ("Hawks of the world") | 0.10.4 |
+| Daily challenge themes: worldwide groups of lookalikes, found automatically | 0.10.2 |
 | Scientific names only (deck setting), from the iNaturalist forum | 0.10.1 |
 | Fixed: Keep practising repeated the same 3 species (iNaturalist forum) | 0.10.1 |
 | Share a deck as a link, with a word filter on its name | 0.10.0 |

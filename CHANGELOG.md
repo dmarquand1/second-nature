@@ -1,5 +1,83 @@
 # Changelog
 
+## 0.10.8 (2026-12-05)
+
+- The daily challenge uses the theme list from challenge #1 (today), not only from #2. Anyone who
+  already played today keeps their result.
+
+## 0.10.7 (2026-12-05) - more daily themes
+
+- `tools/find_daily_themes.py` has a hand-picked list of classics (`EXTRA_THEMES`), always included if
+  iNaturalist has enough photos: small cats, owls, hummingbirds, woodpeckers, kingfishers, penguins,
+  parrots, Calidris sandpipers, leaf warblers, swallows, grebes, seals, whales and dolphins, weasels and
+  otters, bats, sea turtles, chameleons, geckos, tree frogs, newts, bumble bees, hawk moths, silk moths,
+  ladybirds, hoverflies, wasps, ants, jumping spiders, sea slugs, oaks, maples, palms, morels,
+  brittlegills, milkcaps and webcaps. The automatic groups leave out anything that repeats them.
+- More starting groups (flies, wasps, heathers, buttercups, grasses, oaks and beeches, carrots, mosses,
+  snails, turtles, lizards and snakes), 26 more countries (United States, much of Europe, Africa, Asia
+  and Latin America), and more country groups (bees, spiders, fungi, fishes, turtles, ladybirds).
+- The same group is never chosen twice.
+
+## 0.10.6 (2026-12-05)
+
+- Country theme names read properly: "Birds of the United Kingdom", "Butterflies of the Netherlands" (`THE_PLACES`).
+
+## 0.10.5 (2026-12-05) - fewer near-repeat daily themes
+
+- `tools/find_daily_themes.py`: at most one pair of a broad group and a lookalike group inside it
+  (like "Hawks" and "Buteos") per starting group (`MAX_NESTED`), so a cycle feels less repetitive.
+- Turkey is now found (iNaturalist calls it Türkiye; `PLACE_ALIASES`).
+
+## 0.10.4 (2026-12-05) - difficulty levels for the daily challenge
+
+- **Every daily theme has a level: Easy, Medium, Hard or Expert**, shown next to it (Decks page box, start
+  and result screens, the header while playing) and in the shared score ("Gulls of the world (hard): 8/10"),
+  so players know what to expect. `tools/find_daily_themes.py` sets it from how alike the group's 10
+  most-seen species are: 6+ genera and well known easy, 3 to 5 medium, 2 hard, 1 expert. It now also accepts
+  broader groups (up to 8 genera, up to 80 species), so there are easy themes, and gives each level about a
+  quarter of each starting group's themes.
+- **Easy themes have gentler wrong answers**: 1 close relative and 2 others from the theme (medium: 2 and 1;
+  hard and expert: the 3 closest).
+- The levels take turns through each cycle in a shuffled order, so there's never a long run of one level.
+- Theme names that already say where ("North American toads") no longer get "of the world".
+- **Country themes**: either the group is broad or the place is, never both. Besides narrow groups from all
+  over the world ("Hawks of the world"), the finder now makes broad groups in one country ("Birds of Sri
+  Lanka", "Butterflies of Costa Rica"): native species only, photos from that country. Lists `PLACES` and
+  `PLACE_GROUPS` at the top of the script; at most 2 per country.
+- Worldwide groups can be broader: up to 300 species, and orders as well as families (owls). A lookalike
+  group inside a broad one can now stay if their levels are far apart ("Hawks" easy, "Buzzards" expert).
+
+## 0.10.3 (2026-12-05) - better daily challenge themes
+
+Tuned `tools/find_daily_themes.py` after its first real run, which found some themes too obscure
+("Sceloporine Lizards", "Leptodactylinae"), some inside others ("Hares and Jackrabbits" within "Hares and
+Rabbits"), and as many frog themes as bird ones.
+
+- **Best-known groups first**: candidates are ranked by how much they're observed (their 10 most-seen
+  species added up, half for a group with no common name), and groups under 5,000 observations are left out.
+- **Only groups with a common name** on iNaturalist (`REQUIRE_COMMON_NAME`), which leaves out tribes and
+  subtribes only experts know by name ("Callophryidina", "Melanoplini").
+- **No groups inside groups**: a group is skipped if most of its species (either way round) are in one
+  already chosen.
+- **Each starting group has its own limit** (`ROOTS`): birds 12, mammals 8, butterflies 8, fish 7, reptiles
+  6, frogs 4, and so on down to 2 for niche groups.
+- **Names in sentence case**: "Mallards, pintails and allies of the world", keeping capitals for places
+  ("Old World fruit bats") and genus names ("Setophaga warblers").
+
+## 0.10.2 (2026-12-05) - worldwide daily challenge themes, found automatically
+
+- **The daily challenge now uses worldwide groups of similar-looking species** (like small cats or
+  swallowtails) instead of the gallery decks. They're listed in `static/daily-themes.json`, which is made by
+  a new script, `tools/find_daily_themes.py`: it searches iNaturalist for genera, tribes, subfamilies and
+  families that have 10 to 40 well-photographed species, whose 10 most-seen species come from at most 4
+  genera (so they look alike), skipping near-repeats. Run it on your own computer, look the list over, and
+  commit it. Challenge #1 (5 December) is unchanged, and the gallery decks are still used while the list has
+  fewer than 7 themes.
+- The daily challenge looks up each species' relatives when iNaturalist's answer leaves them out, so the
+  wrong answers are always the closest relatives.
+- Tests: `tests/test_daily_themes.py`, a worldwide theme in `tests/test_share_and_daily.py`, and a
+  JavaScript test. Guide: [docs/15-sharing-and-daily.md](docs/15-sharing-and-daily.md#choosing-the-themes).
+
 ## 0.10.1 (2026-12-05) - scientific names only, and practice goes round the whole deck
 
 Both asked about on the iNaturalist forum.

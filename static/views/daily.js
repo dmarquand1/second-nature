@@ -32,12 +32,14 @@ async function DailyView() {
     const streak = Daily.streak();
     app.innerHTML = `
       <div class="card daily-start">
-        <p class="muted small">Daily challenge #${s.number} · ${esc(formatDate(s.key))}</p>
+        <p class="muted small">Daily challenge #${s.number} · ${esc(formatDate(s.key))}${s.theme.level
+          ? ` · <span class="level level-${esc(s.theme.level)}">${esc(Daily.LEVEL_LABEL[s.theme.level])}</span>` : ""}</p>
         <div class="daily-theme"><span class="gallery-icon" aria-hidden="true">${esc(s.theme.icon)}</span><h1>${esc(s.theme.name)}</h1></div>
-        <p>${Daily.QUESTIONS} wildlife photos from iNaturalist: <b>the same ones for everyone today</b>. Name each one,
+        <p>${Daily.QUESTIONS} wildlife photos from iNaturalist${s.theme.taxon_id ? (s.theme.place ? `, all seen in ${esc(s.theme.place)}` : ", from all over the world") : ""}:
+          <b>the same ones for everyone today</b>. Name each one,
           then share your score and see how your friends did.</p>
         <ul class="small daily-rules">
-          <li>One go a day. A new challenge every midnight.</li>
+          <li>One go a day. A new challenge every midnight, from easy to expert.</li>
           <li>Just for fun: it doesn't change your decks or when species come back.</li>
         </ul>
         ${streak ? `<p class="small">🔥 ${streak} day${streak === 1 ? "" : "s"} in a row</p>` : ""}
@@ -53,7 +55,7 @@ async function DailyView() {
     app.innerHTML = `
       <div class="row between quiz-head">
         <a href="#/" class="muted">← Decks</a>
-        <span class="muted daily-title">Daily #${s.number} · ${esc(s.theme.icon)} ${esc(s.theme.name)}</span>
+        <span class="muted daily-title">Daily #${s.number}${s.theme.level ? ` (${esc(Daily.LEVEL_LABEL[s.theme.level].toLowerCase())})` : ""} · ${esc(s.theme.icon)} ${esc(s.theme.name)}</span>
         <span id="score" class="muted"></span>
       </div>
       <div id="quiz" class="quiz"></div>`;
@@ -169,7 +171,8 @@ async function DailyView() {
     const verdict = right === n ? "Perfect! 🏆" : right >= n * 0.8 ? "Brilliant!" : right >= n * 0.5 ? "Well done!" : "Good effort!";
     app.innerHTML = `
       <div class="card daily-result">
-        <p class="muted small">Daily challenge #${s.number} · ${esc(s.theme.icon)} ${esc(s.theme.name)}</p>
+        <p class="muted small">Daily challenge #${s.number} · ${esc(s.theme.icon)} ${esc(s.theme.name)}${s.theme.level
+          ? ` · <span class="level level-${esc(s.theme.level)}">${esc(Daily.LEVEL_LABEL[s.theme.level])}</span>` : ""}</p>
         <h1>${verdict} ${right} out of ${n}</h1>
         <p class="daily-squares" aria-label="${right} right, ${n - right} wrong">${s.answers.map((a) => (a && a.right ? "🟩" : "🟥")).join("")}</p>
         ${streak > 1 ? `<p class="small">🔥 ${streak} days in a row</p>` : ""}
@@ -210,7 +213,8 @@ async function dailyTeaser(el) {
     el.innerHTML = `
       <a class="card daily-teaser" href="#/daily">
         <span class="gallery-icon" aria-hidden="true">${esc(s.theme.icon || "🗓")}</span>
-        <span class="dt-text"><b>Daily challenge #${s.number}: ${esc(s.theme.name)}</b>
+        <span class="dt-text"><b>Daily challenge #${s.number}: ${esc(s.theme.name)}${s.theme.level
+          ? ` <span class="level level-${esc(s.theme.level)}">${esc(Daily.LEVEL_LABEL[s.theme.level])}</span>` : ""}</b>
           <span class="muted small">${done ? `You got ${Daily.score(s)} out of ${s.answers.length}. Share it, then come back tomorrow.`
             : started ? `${started} of ${Daily.total(s)} done: carry on` : "10 photos, the same for everyone today"}</span></span>
         <span class="btn ${done ? "" : "primary"}">${done ? "Your result" : started ? "Carry on" : "Play"}</span>

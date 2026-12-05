@@ -41,9 +41,3 @@ The first push opens a browser window asking you to sign in to GitHub. Approve i
 ## Step 4. Check
 
 Refresh the GitHub page. You should see the README and folders.
-
-## Optional: let Claude push to the repo directly
-
-If you connect GitHub to Claude (<https://claude.ai/connect-github>) and tell
-the project the repo name (`YOUR-USERNAME/inat-quiz`), future changes can be
-opened as pull requests for you to review, instead of you copying files.

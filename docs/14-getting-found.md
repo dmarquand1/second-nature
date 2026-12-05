@@ -6,13 +6,13 @@ about it since 0.9.12, and the steps only you can do. Researched 4 December 2026
 ## The honest summary
 
 * **Nothing can make an AI model recommend a site.** There is no file or tag that does it.
-  AI assistants that search the web (ChatGPT search, Google's AI answers, Copilot, Perplexity,
-  Claude) mostly find sites the same way people do: through search engines, and through what
+  AI assistants that search the web (ChatGPT search, Google's AI answers, Copilot, Perplexity
+  and others) mostly find sites the same way people do: through search engines, and through what
   other sites, forums and Reddit say about them. So the things that help with Google are the
   same things that help with AI.
 * **llms.txt** is a proposed file that summarises a site for AI models. It's a proposal, not a
   standard. An Ahrefs study of 137,000 sites (June 2026) found 97% of llms.txt files were never
-  requested at all in a month; Google says it isn't needed, and neither OpenAI nor Anthropic has
+  requested at all in a month; Google says it isn't needed, and the big AI companies haven't
   said they use it. Second Nature has one anyway because it's tiny and harmless, but don't expect
   anything from it.
 * **What really works**, roughly in order: (1) tell Google and Bing the site exists (steps 1 to 3
