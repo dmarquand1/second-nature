@@ -65,3 +65,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] Daily challenge themes: worldwide groups, found by a script (0.10.2), with Easy to Expert levels and country themes like "Birds of Sri Lanka" (0.10.4)
 - [x] How you did today (0.11.0)
 - [x] Type your answer (deck setting): pick from a list of names as you type; a wrong guess shows the ranks you got right, 3 goes, only the first counts (0.12.0)
+- [x] A small range map ("where it's been seen") on the meet card, drawn without holding the card up (0.13.0)

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.13.0 (2026-12-15) - range map on the meet card
+
+- **"Where it's been seen"**: step 1 of the meet card has a small map beside the description,
+  showing iNaturalist's map squares for the species (research-grade, wild records; darker = more)
+  over a pale OpenStreetMap. It opens on the place the question's photo was taken (zoom 2 on a
+  laptop, 1 on a phone); drag or zoom to see more. Works for any species, anywhere, with no key.
+- **Fast by design**: the map is drawn 0.1 s after the card, so it never holds up the photos or
+  the button, and the 4 iNaturalist squares it opens on are fetched while you answer the question
+  (base map tiles are not fetched ahead, as OpenStreetMap asks). No extra iNaturalist API request.
+- Still one screen, no scrolling: the photos give up a little height (about 30 px on a laptop,
+  40 px on a phone). Credits for both maps are written under it.
+- Code: `quizRangeMap`, `quizPrefetchRange` in `static/views/quiz.js`; styles at the end of
+  `static/style.css`. Test: `test_meet_card_range_map` in `tests/test_ui.py`.
+
 ## 0.12.0 (2026-12-15) - type your answer
 
 - **New deck setting "How you answer"**: Multiple choice (default, as before) or **Type the name**.

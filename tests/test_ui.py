@@ -206,3 +206,65 @@ def test_starter_deck_and_tour_local_app(page):
     page.keyboard.press("?")
     page.click("[data-tour]")
     page.wait_for_selector(".guide-bubble", state="visible")
+
+
+# A stand-in for the Leaflet map library (the tests don't load it from the internet): it
+# records the maps drawn and the tile addresses they use.
+FAKE_LEAFLET = """window.L = (() => {
+  window.fakeMaps = [];
+  const layer = () => ({ addTo() { return this; } });
+  return {
+    map(el, opts) {
+      const m = { el, opts, layers: [], removed: false,
+        setView(c, z) { this.centre = c; this.zoom = z; return this; },
+        remove() { this.removed = true; }, invalidateSize() {},
+        };
+      fakeMaps.push(m);
+      return m;
+    },
+    tileLayer(url, o) { const l = layer(); l.url = url; l.o = o;
+      l.addTo = (m) => { m.layers.push(l); return l; }; return l; },
+    circle: layer, circleMarker: layer,
+  };
+})();"""
+
+
+def test_meet_card_range_map(page):
+    """0.13.0: the meet card shows where the species has been seen (iNaturalist map tiles for
+    that species), drawn just after the card, and its tiles were fetched ahead."""
+    grid = []
+    page.route("**/api.inaturalist.org/v1/grid/**", lambda r: (grid.append(r.request.url), r.abort()))
+    page.add_init_script(FAKE_LEAFLET)
+    page.goto(page.base + "/#/new")
+    page.fill("input[name=name]", "Thrushes")
+    page.check("input[name=source_type][value=list]")
+    page.fill("textarea[name=species]", "Turdus merula\nSong Thrush\nRedwing")
+    page.click("button[type=submit]")
+    page.wait_for_url("**/#/deck/*")
+    jobs.wait_idle(10)
+    page.goto(page.base + "/#/quiz/1")
+    page.wait_for_selector(".choice:not([disabled])")
+    page.wait_for_timeout(300)
+    assert grid, "the range map's tiles should be fetched while you answer"
+    page.keyboard.press("1")                        # a new species: guess first, then meet it
+    page.wait_for_selector("#reveal")
+    if page.locator(".ratings").count():
+        page.keyboard.press("Enter")
+    else:
+        page.click("#reveal .btn.primary")
+    page.wait_for_selector("#intro-go")
+    page.wait_for_selector("#range-map")
+    page.wait_for_function("fakeMaps.some((m) => m.el.id === 'range-map')")
+    rng = page.evaluate("""(() => { const m = fakeMaps.filter((m) => m.el.id === 'range-map').at(-1);
+        return { urls: m.layers.map((l) => l.url), zoom: m.zoom, centre: m.centre }; })()""")
+    tid = page.evaluate("document.querySelector('.intro-links a[href*=\"/taxa/\"]').href").rstrip("/").split("/")[-1]
+    assert any(f"/v1/grid/{{z}}/{{x}}/{{y}}.png?taxon_id={tid}&" in u for u in rng["urls"]), rng
+    assert any("tile.openstreetmap.org" in u for u in rng["urls"])
+    assert any(f"taxon_id={tid}&" in u for u in grid)       # the same species' tiles, fetched ahead
+    assert rng["zoom"] == 2 and len(rng["centre"]) == 2
+    # Leaving the card removes the map.
+    for _ in range(2):
+        if page.locator("#intro-go").count():
+            page.keyboard.press("Enter")
+    page.wait_for_selector("#range-map", state="detached")
+    assert page.evaluate("fakeMaps.filter((m) => m.el.id === 'range-map').every((m) => m.removed)")

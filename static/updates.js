@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.13.0", date: "15 December 2026", items: [
+      "<b>Where it's been seen</b>: when you meet a new species, a small map now shows where people have recorded it on iNaturalist, starting from where the photo was taken. Drag it or zoom out to see the whole range.",
+    ],
+  },
+  {
     version: "0.12.0", date: "15 December 2026", items: [
       "<b>Type your answer</b>: a harder way to play. Instead of multiple choice, type the species' name (common or scientific) and pick it from the list. Get it wrong and you'll see what you got right, like the family or genus, and have another go (3 goes in all). Switch it on for any deck under <b>Edit deck</b> → <b>How you answer</b>, or in <b>More options</b> on New deck.",
     ],

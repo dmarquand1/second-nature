@@ -400,6 +400,7 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 
 | Change | Version |
 |---|---|
+| Range map on the meet card ("where it's been seen"), drawn without holding the card up | 0.13.0 |
 | Type your answer (deck setting): list of names as you type, the ladder of ranks you got right, 3 goes, every wrong guess counts as a mix-up | 0.12.0 |
 | How you did today: new, easy and hard species, and pairs you keep mixing up (field guide tip) | 0.11.0 |
 | Daily challenge difficulty levels (Easy, Medium, Hard, Expert) | 0.10.4 |

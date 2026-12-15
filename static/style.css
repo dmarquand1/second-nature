@@ -677,3 +677,26 @@ body { overflow-x: clip; }
   .typed-help { margin: 0; }
   .ladder .lr.unknown:not(.next) { display: none; }   /* save room: just the next rank to find */
 }
+
+/* Range map on the meet card (0.13.0): beside the description, so the photos keep their row.
+   The photos give up a little height for it, and the card still fits one screen. */
+.intro-info { display: flex; gap: 14px; align-items: flex-start; }
+.intro-text { flex: 1 1 auto; min-width: 0; }
+.intro-card figure.intro-range { flex: 0 0 300px; margin: 10px 0 0; }
+.range-map { height: 104px; border-radius: 8px; background: #dfe7ec; overflow: hidden; }
+.intro-card .intro-range figcaption { margin-top: 2px; }
+.intro-range .map-credit { font-size: .68rem; }
+.range-map .range-base { filter: grayscale(1) brightness(1.1) contrast(.85); }   /* pale, so the squares stand out */
+.range-map .leaflet-control-zoom { margin: 4px 0 0 4px; }
+.range-map .leaflet-control-zoom a { width: 22px; height: 22px; line-height: 22px; font-size: 14px; }
+.intro-card:has(.intro-range) .intro-photos { --ph: calc(100dvh - 405px); }
+.intro-card:has(.intro-range):has(.rl-banner) .intro-photos { --ph: calc(100dvh - 465px); }
+@media (max-width: 800px) {
+  .intro-info { gap: 10px; }
+  .intro-card figure.intro-range { flex-basis: 42%; margin-top: 6px; }
+  .range-map { height: 96px; }
+  .range-map .leaflet-control-zoom { display: none; }   /* pinch or double-tap to zoom */
+  .intro-card .intro-range figcaption { white-space: normal; line-height: 1.2; }
+  .intro-card:has(.intro-range) .intro-photos { height: clamp(140px, calc(100dvh - 490px), 440px); }
+  .intro-card:has(.intro-range):has(.rl-banner) .intro-photos { height: clamp(120px, calc(100dvh - 570px), 400px); }
+}

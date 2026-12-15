@@ -106,7 +106,15 @@ species itself:
   (a white or melanistic one) rather than a typical example;
 * a short description: the start of its Wikipedia article, when it has one, with a link;
 * a link to its iNaturalist page;
-* its IUCN Red List status (see [Red List status](#red-list-status)).
+* its IUCN Red List status (see [Red List status](#red-list-status));
+* a small **range map**, "Where it's been seen" (0.13.0): iNaturalist's own map squares for
+  the species (research-grade, wild records; darker means more records) over a pale
+  OpenStreetMap, opening on the place the photo was taken (zoom 2 on a laptop, 1 on a phone;
+  drag, or zoom with + and −, pinch or double-tap). It's drawn a moment after the card, so it
+  never holds up the photos or the button, and the few iNaturalist squares it opens on were
+  fetched while you answered the question. It shows where people have recorded the species,
+  not a true range: well-watched countries look busier. Nothing extra is sent to anyone: the
+  map pictures come from iNaturalist and OpenStreetMap, as the question's map already does.
 
 **Next: often confused with** (or Enter) shows step 2:
 
