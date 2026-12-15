@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.12.0", date: "15 December 2026", items: [
+      "<b>Type your answer</b>: a harder way to play. Instead of multiple choice, type the species' name (common or scientific) and pick it from the list. Get it wrong and you'll see what you got right, like the family or genus, and have another go (3 goes in all). Switch it on for any deck under <b>Edit deck</b> → <b>How you answer</b>, or in <b>More options</b> on New deck.",
+    ],
+  },
+  {
     version: "0.11.0", date: "5 December 2026", items: [
       "<b>How you did today</b>: when you've finished a deck for the day, you'll see the new species you met, which ones were easy and which were hard. If you keep mixing up two species, it suggests reading up on how to tell them apart, with links to both on iNaturalist.",
     ],

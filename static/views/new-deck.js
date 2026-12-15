@@ -50,6 +50,12 @@ function NewDeckView() {
         <summary>More options <span class="muted small" id="options-summary"></span></summary>
         <p class="muted small">The defaults are fine to start with. You can change these later under <b>Edit</b>, except leaving out introduced species.</p>
         <div class="row wrap">
+          <label>How you answer
+            <select name="answer_mode">
+              <option value="choices" selected>Multiple choice</option>
+              <option value="typed">Type the name (harder)</option>
+            </select>
+          </label>
           <label>New species per day
             <input type="number" name="new_per_day" value="20" min="0" max="500">
           </label>
@@ -126,12 +132,13 @@ function NewDeckView() {
     if (form.photo_choice.value !== "any") changed.push("photos: " + form.photo_choice.selectedOptions[0].text.split(":")[0].toLowerCase());
     if (form.new_order.value !== "common") changed.push("order: " + form.new_order.selectedOptions[0].text.toLowerCase());
     if (form.answer_source.value !== "anywhere") changed.push("wrong answers: " + form.answer_source.selectedOptions[0].text.split(" (")[0].toLowerCase());
+    if (form.answer_mode.value === "typed") changed.push("type the name");
     if (!form.hide_dead.checked) changed.push("dead organisms shown");
     if (!form.introduce_new.checked) changed.push("no meeting new species");
     if (form.scientific_names.checked) changed.push("scientific names only");
     if (form.source_type.value !== "list" && !form.skip_introduced.checked) changed.push("introduced species kept");
     document.getElementById("options-summary").textContent =
-      `· ${form.new_per_day.value || 0} new a day · ${form.num_choices.value} choices` + (changed.length ? ` · ${changed.join(" · ")}` : "");
+      `· ${form.new_per_day.value || 0} new a day` + (form.answer_mode.value === "typed" ? "" : ` · ${form.num_choices.value} choices`) + (changed.length ? ` · ${changed.join(" · ")}` : "");
   }
   form.querySelector("#more-options").addEventListener("input", showSummary);
   form.querySelector("#more-options").addEventListener("change", showSummary);
@@ -186,6 +193,7 @@ function NewDeckView() {
       hide_dead: form.hide_dead.checked,
       introduce_new: form.introduce_new.checked,
       scientific_names: form.scientific_names.checked,
+      answer_mode: form.answer_mode.value,
       photo_choice: form.photo_choice.value,
       answer_source: form.answer_source.value,
       new_order: form.new_order.value,

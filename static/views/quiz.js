@@ -163,6 +163,8 @@ function QuizView(deckId) {
 
     answered = false; result = null; photoIndex = 0;
     const q = current;
+    typedMode = q.answer_mode === "typed";
+    ladderKnown = {}; guessLog = []; guessing = false;
     const loc = q.location || {};
     quiz.innerHTML = `
       <section class="photos">
@@ -182,9 +184,9 @@ function QuizView(deckId) {
           ${loc.place_guess ? esc(loc.place_guess) : ""}
           ${loc.obscured ? `<br><span class="muted small">Location obscured</span>` : ""}
         </p>
-        <div class="choices">
+        ${typedMode ? typedBoxHtml(q) : `<div class="choices">
           ${q.choices.map((c, i) => `<button class="choice" data-id="${c.id}"><kbd>${i + 1}</kbd> ${nameLabel(c)}</button>`).join("")}
-        </div>
+        </div>`}
         <div id="reveal"></div>
       </aside>`;
 
@@ -197,13 +199,151 @@ function QuizView(deckId) {
       if (!e.target.closest("#map")) openZoom();
     });
     quiz.querySelectorAll(".choice").forEach((b) => b.addEventListener("click", () => answer(+b.dataset.id)));
+    if (typedMode) wireTyped();
     drawMap(loc);
     placeMap();
     showSharp(0);
     if (window.scrollY > 0) window.scrollTo({ top: 0 });
     fit();
     startedAt = performance.now();
+    // Typed answers: ready to type straight away on a computer. Not on a phone, where the
+    // keyboard would pop up over the photo before you've had a look.
+    if (typedMode && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      document.getElementById("guess-in").focus({ preventScroll: true });
+    }
     fillAhead();
+  }
+
+  // ---- Typed answers (0.12.0) ---------------------------------------------------------
+  // Type the species' name, common or scientific, and pick it from the list that appears
+  // (iNaturalist's own name search, species only). A wrong guess fills in the "ladder": the
+  // ranks it shares with the right answer, like a family or genus. A few goes; only the first
+  // counts for spaced repetition, and every wrong guess counts as a mix-up.
+  let typedMode = false, ladderKnown = {}, guessLog = [], guessing = false;
+  const RANK_LABEL = { kingdom: "Kingdom", phylum: "Phylum", class: "Class", order: "Order", family: "Family",
+                       genus: "Genus", species: "Species" };
+  const goesText = (n) => `${n} ${n === 1 ? "guess" : "guesses"} left`;
+
+  function typedBoxHtml(q) {
+    return `
+        <div class="typed" id="typed">
+          <ol class="ladder hidden" id="ladder" aria-label="What your guesses got right"></ol>
+          <p class="guess-note small hidden" id="guess-note" aria-live="polite"></p>
+          <div class="guess-row">
+            <div class="guess-wrap">
+              <input id="guess-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list"
+                placeholder="${sciMode ? "Type a scientific name" : "Type a species name"}">
+              <ul class="suggest hidden" id="suggest" role="listbox"></ul>
+            </div>
+            <button class="btn" id="give-up" type="button">Give up</button>
+          </div>
+          <p class="muted small typed-help"><span id="goes-left">${goesText(q.guesses || 3)}</span> · only your first guess counts</p>
+        </div>`;
+  }
+
+  function wireTyped() {
+    const input = document.getElementById("guess-in"), list = document.getElementById("suggest");
+    let items = [], active = 0, seq = 0, timer = null;
+    const close = () => { list.classList.add("hidden"); list.innerHTML = ""; items = []; input.setAttribute("aria-expanded", "false"); };
+    const draw = () => {
+      if (!items.length) {
+        list.innerHTML = `<li class="none muted">No species found${sciMode ? " (scientific names only)" : ""}</li>`;
+      } else {
+        list.innerHTML = items.map((t, i) => `<li role="option" data-i="${i}" class="${i === active ? "active" : ""}"
+          aria-selected="${i === active}">${nameLabel(t)}</li>`).join("");
+      }
+      list.classList.remove("hidden");
+      input.setAttribute("aria-expanded", "true");
+    };
+    const search = async () => {
+      const text = input.value.trim(), mine = ++seq;
+      if (text.length < 2) { close(); return; }
+      let found;
+      try { found = await api.get(`/api/search/species?q=${encodeURIComponent(text)}${sciMode ? "&sci=true" : ""}`); }
+      catch (e) { if (mine === seq) toast(e.message, true); return; }
+      if (mine !== seq || answered || document.activeElement !== input) return;   // out of date
+      items = found; active = 0; draw();
+    };
+    input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(search, 220); });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (!items.length) return;
+        e.preventDefault();
+        active = (active + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+        draw();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (items[active]) { const t = items[active]; close(); typedGuess(t); }
+        else if (input.value.trim().length >= 2) { clearTimeout(timer); search(); }
+      } else if (e.key === "Escape") {
+        if (items.length || !list.classList.contains("hidden")) close(); else input.blur();
+      }
+    });
+    // pointerdown, not click: picking must happen before the box loses focus.
+    list.addEventListener("pointerdown", (e) => {
+      const li = e.target.closest("li[data-i]");
+      if (!li) return;
+      e.preventDefault();
+      const t = items[+li.dataset.i];
+      close();
+      typedGuess(t);
+    });
+    input.addEventListener("blur", () => setTimeout(close, 150));
+    document.getElementById("give-up").onclick = () => typedGuess(null);
+  }
+
+  const ladderLabel = (row) => (sciMode || !row.common_name
+    ? `<i>${esc(row.name)}</i>` : `${esc(row.common_name)} <span class="muted">(<i>${esc(row.name)}</i>)</span>`);
+
+  function drawLadder(rows, reveal) {
+    const box = document.getElementById("ladder");
+    if (!box || !rows.length) return;
+    for (const r of rows) if (r.known) ladderKnown[r.rank] = r;
+    let next = true;      // the first rank still to find (phones show only that one of the unknown ranks)
+    box.innerHTML = rows.map((r) => {
+      const k = ladderKnown[r.rank], shown = k || (reveal && r.name ? r : null);
+      const isNext = !k && !shown && next;
+      if (!k) next = false;
+      return `<li class="lr r-${r.rank} ${k ? "known" : shown ? "shown" : "unknown"}${isNext ? " next" : ""}">
+        <span class="mark" aria-hidden="true">${k ? "✓" : shown ? "" : "?"}</span>
+        <span class="rk">${RANK_LABEL[r.rank] || esc(r.rank)}</span>
+        <span class="nm">${shown ? ladderLabel(shown) : ""}</span></li>`;
+    }).join("");
+    box.classList.remove("hidden");
+  }
+
+  async function typedGuess(t) {
+    if (answered || guessing || !current) return;
+    guessing = true;
+    const q = current, ms = Math.round(performance.now() - startedAt);
+    let r;
+    try { r = await api.post(`/api/questions/${q.question_id}/guess`, { taxon_id: t ? t.id : null, response_ms: ms }); }
+    catch (e) { guessing = false; toast(e.message, true); return; }
+    guessing = false;
+    if (current !== q) return;
+    if (t) guessLog.push(t);
+    drawLadder(r.ladder || [], r.final);
+    const note = document.getElementById("guess-note");
+    const shortT = (x) => (sciMode ? `<i>${esc(x.name)}</i>` : esc(x.common_name || x.name));
+    if (r.final) {
+      // Your guesses, in order, under the ladder (the right one ticked).
+      note.innerHTML = guessLog.length ? `Your guesses: ${guessLog.map((g) => g.id === (r.answer || {}).id
+        ? `<span class="tick">✓</span> ${shortT(g)}` : `<span class="x">✗</span> ${shortT(g)}`).join(", ")}` : "";
+      note.classList.toggle("hidden", !guessLog.length);
+      return reveal(r, t ? t.id : null);
+    }
+
+    // Not right, and goes left: show what it got right, and try again.
+    const input = document.getElementById("guess-in");
+    input.value = "";
+    document.getElementById("goes-left").textContent = goesText(r.guesses_left);
+    const best = (r.ladder || []).filter((x) => x.known && x.rank !== "species").pop();
+    note.innerHTML = `<span class="x">✗</span> ${t ? `<b>${shortT(t)}</b>` : ""}
+      ${best ? `is in the right ${best.rank}. Keep going!` : "isn't closely related. Try again!"}`;
+    note.classList.remove("hidden");
+    fit();
+    if (document.activeElement !== input) input.focus({ preventScroll: true });
   }
 
   // "Meet a new species": before its first question, show the species itself.
@@ -369,9 +509,17 @@ function QuizView(deckId) {
     if (answered || !current) return;
     answered = true;
     const ms = Math.round(performance.now() - startedAt);
-    try { result = await api.post(`/api/questions/${current.question_id}/answer`, { taxon_id: taxonId, response_ms: ms }); }
+    let r;
+    try { r = await api.post(`/api/questions/${current.question_id}/answer`, { taxon_id: taxonId, response_ms: ms }); }
     catch (e) { answered = false; toast(e.message, true); return; }
-    const r = result;
+    reveal(r, taxonId);
+  }
+
+  // The result panel, after a multiple-choice pick or the last typed guess.
+  function reveal(r, taxonId) {
+    answered = true;
+    result = r;
+    const typed = typedMode;
 
     session.total++; if (r.correct) session.right++;
     session.streak = r.correct ? session.streak + 1 : 0;
@@ -384,14 +532,24 @@ function QuizView(deckId) {
       if (id === r.answer.id) b.classList.add("right");
       else if (id === taxonId) b.classList.add("wrong");
     });
+    if (typed) {
+      const input = document.getElementById("guess-in");
+      if (input) { input.disabled = true; input.blur(); }
+      document.getElementById("typed").classList.add("finished");
+    }
     const o = r.observation;
-    const cmpCredits = r.correct ? "" : showCompare(r.answer.id, taxonId);
+    const pair = typed ? r.compare
+      : { right: current.choices.find((c) => c.id === r.answer.id), pick: current.choices.find((c) => c.id === taxonId) };
+    const cmpCredits = r.correct || !pair ? "" : showCompare(pair.right, pair.pick);
+    // Typed: right in the end, after a wrong first guess (still rated Again: only the first counts).
+    const lateRight = typed && !r.correct && r.right && !r.warmup;
+    const nGuesses = (r.guesses || []).length;
     const sheet = document.getElementById("reveal");
     sheet.className = `sheet ${r.correct ? "ok" : "bad"}`;
     sheet.innerHTML = `
       <div class="reveal ${r.correct ? "ok" : "bad"}">
         <div class="rv-main">
-          <h3>${r.correct ? "Correct!" : "Not quite."}</h3>
+          <h3>${r.correct ? "Correct!" : r.right ? `Got it on guess ${nGuesses}!` : typed && r.guesses && r.guesses[r.guesses.length - 1] == null ? "Here's the answer." : "Not quite."}</h3>
           <p>It's ${nameLabel(r.answer, true)} ${r.answer.red_list && !r.answer.red_list.threatened ? redListBadge(r.answer.red_list) : ""}</p>
           ${redListBanner(r.answer.red_list)}
           ${r.warmup ? `<p class="small warmup-note"><b>That was a new species</b>, so this one doesn't count against you.
@@ -404,7 +562,9 @@ function QuizView(deckId) {
           ${r.warmup ? `
           <div class="row"><button class="btn primary" id="warmup-next">${current.intro
             ? `Meet ${sciMode ? "" : "the "}${esc(shortName(r.answer))}` : "Next"} <kbd>Enter</kbd></button></div>` : `
-          <p class="small muted rate-help">${r.correct ? "How well did you know it? Press Enter to keep the suggested rating." : "Wrong answers are rated Again, so you'll see it again soon."}</p>
+          <p class="small muted rate-help">${r.correct ? "How well did you know it? Press Enter to keep the suggested rating."
+            : lateRight ? "Only your first guess counts, so this is rated Again and you'll see it again soon."
+            : "Wrong answers are rated Again, so you'll see it again soon."}</p>
           <div class="ratings">
             ${[1, 2, 3, 4].map((n) => `
               <button class="rating r${n} ${n === r.rating ? "suggested" : ""}" data-r="${n}" ${!r.correct && n !== 1 ? "disabled" : ""}>
@@ -435,8 +595,7 @@ function QuizView(deckId) {
   // side by side, big (phones: the right answer and your pick). The typical photos came with
   // the question and were downloaded with it, so this shows at once. "Hide" (or C) brings the
   // question's photos back.
-  function showCompare(rightId, pickId) {
-    const right = current.choices.find((c) => c.id === rightId), pick = current.choices.find((c) => c.id === pickId);
+  function showCompare(right, pick) {
     const stage = document.querySelector("#quiz .main-photo");
     if (!right || !pick || (!right.photo && !pick.photo) || !stage) return "";
     const fig = (c, label, cls) => `
@@ -550,7 +709,7 @@ const narrow = () => window.matchMedia("(max-width: 800px)").matches;
   // Phones (0.9.2): the map goes below the answers. You rarely need it to answer, and in the
   // photo's corner it was too small to be useful; scroll down to see it.
   const side = document.querySelector("#quiz .side");
-  if (narrow()) { const ch = side.querySelector(".choices"); if (el.previousElementSibling !== ch) ch.after(el); el.classList.add("map-below"); }
+  if (narrow()) { const ch = side.querySelector(".choices, .typed"); if (el.previousElementSibling !== ch) ch.after(el); el.classList.add("map-below"); }
   else { if (el.parentElement !== side || side.firstElementChild !== el) side.prepend(el); el.classList.remove("map-below"); }
   if (map) setTimeout(() => map && map.invalidateSize(), 0);
 }
@@ -565,7 +724,7 @@ const narrow = () => window.matchMedia("(max-width: 800px)").matches;
   const below = (el) => (el ? el.getBoundingClientRect().height + 8 : 0);
   let rest = below(document.getElementById("photo-credit")) + below(document.querySelector("#quiz .thumbs"));
   if (narrow()) {
-    rest += below(document.querySelector("#quiz .choices")) + 8;
+    rest += below(document.querySelector("#quiz .choices, #quiz .typed")) + 8;
     // On a phone the result panel covers the choices (it names both answers), so only a
     // panel taller than the choices takes room from the photo.
     rest = Math.max(rest, sheetH + below(document.getElementById("photo-credit")));

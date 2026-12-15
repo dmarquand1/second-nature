@@ -135,6 +135,34 @@ Asked for on the iNaturalist forum (0.10.1).
 Not every species has a Wikipedia article, and none of this says which features to look
 for; the side-by-side lookalikes are the most useful part for that.
 
+## How you answer: multiple choice or type the name
+
+**How you answer** (under **More options** on the New deck page, or **Edit**) is **Multiple
+choice** by default. Choose **Type the name (harder)** to type each answer instead, a bit like
+identifi.life (0.12.0). You can switch an existing deck either way at any time: it's the same deck,
+so your progress carries on.
+
+1. Type the species' common or scientific name. After two letters a list of matching species
+   appears (iNaturalist's own name search, species only). On a phone it opens upwards, so the
+   keyboard doesn't hide it.
+2. Tap a species in the list (or on a laptop use the arrow keys and **Enter**) to guess it.
+3. **Wrong?** The **ladder** fills in the ranks your guess shares with the right answer: kingdom,
+   phylum, class, order, family and genus, each in its own colour. "Song Thrush is in the right
+   genus" tells you it's another *Turdus* thrush. Guess again: you get **3 goes**
+   (`TYPED_GUESSES`), or press **Give up**.
+4. At the end the result shows the answer, the whole ladder named, your guesses, and (after a
+   wrong guess) the right answer beside your first wrong guess.
+
+**What counts:** only your **first guess**, exactly like a multiple-choice pick. Right first time
+is rated **Good** (typing is slower than clicking, so time doesn't make it Hard); a wrong first
+guess or giving up is **Again**, even if a later go gets it. The later goes are there to learn
+from. Every wrong guess, not just the first, counts as a mix-up on the Stats page and in the
+"pairs you keep mixing up" tip, and makes that species likelier to turn up as a wrong answer
+in multiple choice.
+
+With **Scientific names only** on, only scientific names match and the list shows only them.
+"Choices per question" and "Wrong answers from" don't apply while typing.
+
 ## Hiding photos of dead organisms
 
 iNaturalist users can annotate an observation **Alive or Dead: Dead** (roadkill,

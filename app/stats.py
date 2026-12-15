@@ -9,6 +9,7 @@ import time
 from . import config
 from .db import get_conn
 from .images import local_url
+from .mixups import mixups
 from .scheduler import day_start
 
 MATURE_DAYS = 21          # like Anki: a card is "mature" when its interval/stability passes 3 weeks
@@ -60,14 +61,21 @@ def overview(deck_id: int | None = None, now: float | None = None, days: int = 3
                 ORDER BY (seen - right) * 1.0 / seen DESC, (seen - right) DESC, c.difficulty DESC
                 LIMIT 15""", deck_args).fetchall()
 
-        confusions = conn.execute(
-            f"""SELECT a.id, a.name, a.common_name, a.photo_url,
-                       b.id AS b_id, b.name AS b_name, b.common_name AS b_common_name, b.photo_url AS b_photo_url,
-                       COUNT(*) AS n, MAX(r.reviewed_at) AS last
-                FROM reviews r JOIN taxa a ON a.id = r.taxon_id JOIN taxa b ON b.id = r.chosen_taxon_id
-                WHERE r.correct = 0{deck_sql.replace('deck_id', 'r.deck_id')}
-                GROUP BY r.taxon_id, r.chosen_taxon_id ORDER BY n DESC, last DESC LIMIT 15""",
-            deck_args).fetchall()
+        # Mix-ups, counting every wrong typed guess too (0.12.0, see app/mixups.py).
+        pairs: dict[tuple, dict] = {}
+        for m in mixups(conn, deck_id):
+            p = pairs.setdefault((m["taxon_id"], m["chosen_taxon_id"]), {"n": 0, "last": 0.0})
+            p["n"] += 1
+            p["last"] = max(p["last"], m["reviewed_at"])
+        confusions = []
+        for (a, b), p in sorted(pairs.items(), key=lambda kp: (-kp[1]["n"], -kp[1]["last"])):
+            ra = conn.execute("SELECT id, name, common_name, photo_url FROM taxa WHERE id = ?", (a,)).fetchone()
+            rb = conn.execute("SELECT id AS b_id, name AS b_name, common_name AS b_common_name, "
+                              "photo_url AS b_photo_url FROM taxa WHERE id = ?", (b,)).fetchone()
+            if ra and rb:
+                confusions.append({**dict(ra), **dict(rb), "n": p["n"], "last": p["last"]})
+            if len(confusions) >= 15:
+                break
 
         strongest = conn.execute(
             f"""SELECT t.id, t.name, t.common_name, t.photo_url, c.stability
@@ -180,9 +188,7 @@ def today_summary(deck_id: int, now: float | None = None) -> dict:
             (deck_id, ds)).fetchall()
         met = [r[0] for r in conn.execute(
             "SELECT taxon_id FROM cards WHERE deck_id = ? AND met_at >= ? ORDER BY met_at", (deck_id, ds))]
-        mixups = conn.execute(
-            """SELECT taxon_id, chosen_taxon_id, reviewed_at FROM reviews
-               WHERE deck_id = ? AND correct = 0 AND chosen_taxon_id IS NOT NULL""", (deck_id,)).fetchall()
+        mixed = mixups(conn, deck_id)      # every wrong typed guess counts too (0.12.0)
 
         taxa: dict[int, dict] = {}
 
@@ -211,7 +217,7 @@ def today_summary(deck_id: int, now: float | None = None) -> dict:
 
         # Pairs that keep getting mixed up (either way round, all history in this deck).
         pairs: dict[tuple, dict] = {}
-        for r in mixups:
+        for r in mixed:
             a, b = sorted((r["taxon_id"], r["chosen_taxon_id"]))
             p = pairs.setdefault((a, b), {"n": 0, "last": 0.0})
             p["n"] += 1

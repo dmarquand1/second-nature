@@ -29,6 +29,8 @@ Inspired by [iNatGuessr](https://simonrolph.github.io/iNatGuessr/) and
   related species seen nearby, and the ones *you* have mixed up before.
 - **After a mix-up**, the right answer and your pick are shown side by side, and your wrong pick
   comes back soon to check you still know it.
+- **Type your answer** (a harder deck setting): type the name instead of choosing, and a wrong guess
+  shows what you got right (the family, the genus...) before your next go.
 - **Spaced repetition (FSRS)** with Again / Hard / Good / Easy, a daily limit of new species, and a
   choice of order for new species (common first, rare first, genus by genus...).
 - **Stats**: answers per day, streak, progress, the species you struggle with and the pairs you mix up.
@@ -108,7 +110,7 @@ The tests use a pretend iNaturalist, so they run offline. Browser tests need Pla
 │   ├── scheduler.py      which species next, applying ratings
 │   ├── fsrs.py           spaced repetition maths
 │   ├── jobs.py, warmup.py  background work (finding species, getting photos ready)
-│   ├── taxa.py, images.py, stats.py
+│   ├── taxa.py, images.py, stats.py, mixups.py
 ├── static/               the screens (plain HTML/CSS/JavaScript, no build step)
 │   ├── index.html        local app page
 │   ├── app.js            page router

@@ -152,7 +152,8 @@ IQ.decks = (() => {
 
   async function create(body) {
     const { name = "", source_type, num_choices, new_per_day, description = null, hide_dead = true, photo_choice = "any",
-            answer_source = "anywhere", new_order = "common", introduce_new = true, scientific_names = false, ...rest } = body || {};
+            answer_source = "anywhere", new_order = "common", introduce_new = true, scientific_names = false,
+            answer_mode = "choices", ...rest } = body || {};
     const params = Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null));
     validateSource(source_type, params);
     const stored = { ...params }; delete stored.species; delete stored.quick;
@@ -168,6 +169,7 @@ IQ.decks = (() => {
       new_order: cfg.NEW_ORDERS.includes(new_order) ? new_order : "common",
       introduce_new: introduce_new !== false,
       scientific_names: !!scientific_names,
+      answer_mode: cfg.ANSWER_MODES.includes(answer_mode) ? answer_mode : "choices",   // type your answer (0.12.0)
       created_at: U.now(),
     });
     const jobId = await J.submit("build", deck.id, { source_type, ...params });
@@ -213,6 +215,7 @@ IQ.decks = (() => {
     if (["mixed", "best", "any"].includes(b.photo_choice)) f.photo_choice = b.photo_choice;
     if (cfg.ANSWER_SOURCES.includes(b.answer_source)) f.answer_source = b.answer_source;
     if (cfg.NEW_ORDERS.includes(b.new_order)) f.new_order = b.new_order;
+    if (cfg.ANSWER_MODES.includes(b.answer_mode)) f.answer_mode = b.answer_mode;
     if (b.clear_place) { f.place_id = null; f.place_name = null; }
     else if (b.place_id != null) { f.place_id = Number(b.place_id); f.place_name = b.place_name ?? null; }
     await S.update("decks", deckId, f);
@@ -257,7 +260,7 @@ IQ.decks = (() => {
     return {
       ...d, source_params: d.source_params || {}, answer_source: d.answer_source || "anywhere",
       new_order: d.new_order || "random", no_photos: d.no_photos || [], introduce_new: d.introduce_new !== false,
-      scientific_names: !!d.scientific_names,
+      scientific_names: !!d.scientific_names, answer_mode: d.answer_mode || "choices",
       num_cards: cardCount(d.id), num_reviews: revs.length,
       accuracy: revs.length ? Math.round((right / revs.length) * 1000) / 1000 : null,
       queue: IQ.scheduler.queueCounts(d.id),

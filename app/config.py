@@ -76,6 +76,16 @@ PHOTO_CHOICES = ("mixed", "best", "any")
 #   deck        - only species in this deck (a small deck shows fewer choices)
 ANSWER_SOURCES = ("anywhere", "mostly_deck", "deck")
 
+# How you answer (deck setting "answer_mode", 0.12.0):
+#   choices - pick from multiple choice (default)
+#   typed   - type the species' name (common or scientific) and pick it from the list that
+#             appears. A wrong guess shows the ranks you got right (family, genus...), and you
+#             get TYPED_GUESSES goes. Only the first guess counts for spaced repetition.
+ANSWER_MODES = ("choices", "typed")
+TYPED_GUESSES = 3
+# The ranks shown on the ladder after a wrong typed guess, top to bottom (then the species).
+LADDER_RANKS = ("kingdom", "phylum", "class", "order", "family", "genus")
+
 # The order new species are introduced in (deck setting "new_order"):
 #   random  - mixed up (default)
 #   added   - the order they were added (group and place decks: most-seen first)

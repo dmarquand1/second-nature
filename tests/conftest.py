@@ -60,6 +60,12 @@ class FakeClient:
             out.insert(0, {"id": OTHER_GENUS, "name": "Erithacus", "preferred_common_name": "Robins", "rank": "genus"})
         return out
 
+    def autocomplete_species(self, q, per_page=12):
+        self._log("autocomplete_species", q=q)
+        if getattr(self, "offline", False):
+            raise inat_client.InatError("iNaturalist can't be reached")
+        return [t for t in self.autocomplete_taxa(q) if t.get("rank") == "species"]
+
     def search_taxa(self, q, rank=None, per_page=10):
         self._log("search_taxa", q=q)
         return self.autocomplete_taxa(q)

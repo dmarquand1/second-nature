@@ -204,7 +204,8 @@ def _validate_source(source_type: str, params: dict) -> None:
 def create_deck(name: str, source_type: str, params: dict, num_choices: int = config.DEFAULT_NUM_CHOICES,
                 description: str | None = None, new_per_day: int = config.DEFAULT_NEW_PER_DAY,
                 hide_dead: bool = True, photo_choice: str = "any", answer_source: str = "anywhere",
-                new_order: str = "common", introduce_new: bool = True, scientific_names: bool = False) -> dict:
+                new_order: str = "common", introduce_new: bool = True, scientific_names: bool = False,
+                answer_mode: str = "choices") -> dict:
     """Create the deck straight away and find its species in the background."""
     _validate_source(source_type, params)
     num_choices = max(4, min(int(num_choices), 6))
@@ -215,14 +216,15 @@ def create_deck(name: str, source_type: str, params: dict, num_choices: int = co
         cur = conn.execute(
             """INSERT INTO decks (name, description, source_type, source_params, place_id, place_name,
                                   num_choices, new_per_day, hide_dead, photo_choice, answer_source, new_order,
-                                  introduce_new, scientific_names, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                                  introduce_new, scientific_names, answer_mode, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (name.strip() or "Untitled deck", description, source_type, json.dumps(stored),
              params.get("place_id"), params.get("place_name"), num_choices, int(new_per_day),
              1 if hide_dead else 0, photo_choice if photo_choice in config.PHOTO_CHOICES else "any",
              answer_source if answer_source in config.ANSWER_SOURCES else "anywhere",
              new_order if new_order in config.NEW_ORDERS else "common", 1 if introduce_new else 0,
-             1 if scientific_names else 0, time.time()),
+             1 if scientific_names else 0,
+             answer_mode if answer_mode in config.ANSWER_MODES else "choices", time.time()),
         )
         deck_id = cur.lastrowid
     job_id = jobs.submit("build", deck_id, {"source_type": source_type, **params})
@@ -280,7 +282,7 @@ def update_settings(deck_id: int, name: str | None = None, num_choices: int | No
                     clear_place: bool = False, hide_dead: bool | None = None,
                     photo_choice: str | None = None, answer_source: str | None = None,
                     new_order: str | None = None, introduce_new: bool | None = None,
-                    scientific_names: bool | None = None) -> None:
+                    scientific_names: bool | None = None, answer_mode: str | None = None) -> None:
     with get_conn() as conn:
         if name is not None and name.strip():
             conn.execute("UPDATE decks SET name = ? WHERE id = ?", (name.strip(), deck_id))
@@ -302,6 +304,8 @@ def update_settings(deck_id: int, name: str | None = None, num_choices: int | No
             conn.execute("UPDATE decks SET introduce_new = ? WHERE id = ?", (1 if introduce_new else 0, deck_id))
         if scientific_names is not None:
             conn.execute("UPDATE decks SET scientific_names = ? WHERE id = ?", (1 if scientific_names else 0, deck_id))
+        if answer_mode in config.ANSWER_MODES:
+            conn.execute("UPDATE decks SET answer_mode = ? WHERE id = ?", (answer_mode, deck_id))
         if clear_place:
             conn.execute("UPDATE decks SET place_id = NULL, place_name = NULL WHERE id = ?", (deck_id,))
         elif place_id is not None:

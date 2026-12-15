@@ -125,3 +125,18 @@ def test_red_list_status_comes_through(live):
         found[name] = red_list(live.taxa_by_ids([t[0]["id"]])[0])
     assert found["Panthera tigris"] and found["Panthera tigris"]["code"] == "EN" and found["Panthera tigris"]["threatened"]
     assert found["Turdus merula"] and found["Turdus merula"]["code"] == "LC"
+
+
+def test_typed_answers_name_search_and_ladder(live, blackbird):
+    """Typed answers (0.12.0): the species search finds common and scientific names (species only),
+    and a wrong guess from the same family (White's Thrush, Zoothera) fills in the ranks down to it."""
+    found = quiz.search_species("blackbird")
+    assert any(t["name"] == "Turdus merula" for t in found), found
+    assert all(t["id"] for t in found)
+    assert any(t["name"] == "Turdus merula" for t in quiz.search_species("turdus mer", sci=True))
+    whites = next(t for t in quiz.search_species("zoothera dauma") if t["name"] == "Zoothera dauma")
+    rows = {r["rank"]: r for r in quiz.ladder(blackbird["id"], whites["id"])}
+    assert [r for r in config.LADDER_RANKS if r in rows] == list(config.LADDER_RANKS)   # all six ranks
+    assert rows["kingdom"]["name"] == "Animalia" and rows["class"]["name"] == "Aves"
+    assert rows["family"]["known"] and rows["family"]["name"] == "Turdidae"
+    assert not rows["genus"]["known"] and "name" not in rows["genus"]

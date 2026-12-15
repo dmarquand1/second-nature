@@ -20,6 +20,9 @@ async function EditDeckView(deckId) {
       <label>Name <input id="e-name" value="${esc(d.name)}"></label>
       <label>Description (optional) <input id="e-desc" value="${esc(d.description || "")}" placeholder="e.g. Thrushes for the spring survey"></label>
       <div class="row wrap">
+        <label>How you answer
+          <select id="e-mode">${[["choices", "Multiple choice"], ["typed", "Type the name (harder)"]].map(([v, t]) =>
+            `<option value="${v}" ${(d.answer_mode || "choices") === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
         <label>New species per day <input id="e-new" type="number" min="0" max="500" value="${d.new_per_day}"></label>
         <label>Choices per question
           <select id="e-choices">${[4, 5, 6].map((n) => `<option ${n === d.num_choices ? "selected" : ""}>${n}</option>`).join("")}</select></label>
@@ -108,6 +111,7 @@ async function EditDeckView(deckId) {
       hide_dead: document.getElementById("e-hide-dead").checked,
       introduce_new: document.getElementById("e-introduce").checked,
       scientific_names: document.getElementById("e-scientific").checked,
+      answer_mode: document.getElementById("e-mode").value,
       photo_choice: document.getElementById("e-photos").value,
       answer_source: document.getElementById("e-answers").value,
       new_order: document.getElementById("e-order").value,

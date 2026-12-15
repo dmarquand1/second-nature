@@ -55,6 +55,7 @@ const DeckLink = (() => {
     q.set("hd", d.hide_dead === false || d.hide_dead === 0 ? "0" : "1");
     q.set("in", d.introduce_new === false || d.introduce_new === 0 ? "0" : "1");
     if (d.scientific_names) q.set("sci", "1");
+    if (d.answer_mode === "typed") q.set("ty", "1");      // type your answer (0.12.0)
     return { url: `${siteUrl()}#/shared?${q.toString()}`, nameOk: name === String(d.name || "").trim(), name,
              count: packed ? packed.split(".").length : 0 };
   }
@@ -77,7 +78,7 @@ const DeckLink = (() => {
       num_choices: int("c", 4, 6, 4), new_per_day: int("d", 0, 500, 20),
       new_order: pick("o", ORDERS, "common"), answer_source: pick("a", SOURCES, "anywhere"),
       photo_choice: pick("ph", PHOTOS, "any"), hide_dead: q.get("hd") !== "0", introduce_new: q.get("in") !== "0",
-      scientific_names: q.get("sci") === "1",
+      scientific_names: q.get("sci") === "1", answer_mode: q.get("ty") === "1" ? "typed" : "choices",
     };
   }
 
@@ -88,7 +89,7 @@ const DeckLink = (() => {
       ...(s.place_id ? { place_id: s.place_id, place_name: s.place_name } : {}),
       num_choices: s.num_choices, new_per_day: s.new_per_day, new_order: s.new_order,
       answer_source: s.answer_source, photo_choice: s.photo_choice, hide_dead: s.hide_dead, introduce_new: s.introduce_new,
-      scientific_names: s.scientific_names,
+      scientific_names: s.scientific_names, answer_mode: s.answer_mode,
     });
   }
 
@@ -135,7 +136,8 @@ async function SharedDeckView(query) {
       <a href="#/gallery">pick a ready-made deck</a>.</p></div>`;
     return;
   }
-  const settings = [`${s.num_choices} answers to choose from`, `${s.new_per_day} new species a day`,
+  const settings = [s.answer_mode === "typed" ? "type the names" : `${s.num_choices} answers to choose from`,
+    `${s.new_per_day} new species a day`,
     s.place_id ? `photos from ${esc(s.place_name)}` : null].filter(Boolean).join(" · ");
   app.innerHTML = `
     <div class="card shared-card">

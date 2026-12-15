@@ -45,6 +45,10 @@ IQ.config = {
   MAX_DECK_SPECIES: 5000,
   // Where wrong answers come from (deck setting, see app/config.py ANSWER_SOURCES).
   ANSWER_SOURCES: ["anywhere", "mostly_deck", "deck"],
+  // How you answer (deck setting, 0.12.0, see app/config.py ANSWER_MODES): multiple choice or typed.
+  ANSWER_MODES: ["choices", "typed"],
+  TYPED_GUESSES: 3,                  // typed answers: goes per question (only the first counts)
+  LADDER_RANKS: ["kingdom", "phylum", "class", "order", "family", "genus"],
   // The order new species are introduced in (deck setting, see app/config.py NEW_ORDERS).
   MAX_NO_PHOTO_SKIPS: 10,            // species without usable photos one question may skip (and take out)
   NEW_ORDERS: ["random", "added", "common", "rare", "hard", "easy", "grouped", "varied"],
@@ -96,6 +100,11 @@ IQ.util = {
   },
 
   unique: (arr) => [...new Set(arr)],
+
+  // The species you wrongly picked in an answer: the pick itself, plus any later wrong guesses
+  // when typing (0.12.0). All of them count as mix-ups. Same as app/mixups.py wrong_picks.
+  wrongPicks: (r) => (r.correct ? [] : [r.chosen_taxon_id, ...(r.more_picks || [])])
+    .filter((id) => id != null && id !== r.taxon_id),
 
   // An error with an HTTP-like status, shown to the player as a message.
   error(message, status = 400) { const e = new Error(message); e.status = status; return e; },

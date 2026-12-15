@@ -13,10 +13,12 @@ IQ.distractors = (() => {
 
   function yourConfusions(targetId) {
     const counts = new Map();
-    for (const r of S.where("reviews", (r) => !r.correct && (r.taxon_id === targetId || r.chosen_taxon_id === targetId))) {
-      const other = r.taxon_id === targetId ? r.chosen_taxon_id : r.taxon_id;
-      if (other == null) continue;
-      counts.set(other, (counts.get(other) || 0) + 1);
+    // Every wrong typed guess counts too (0.12.0, see IQ.util.wrongPicks).
+    for (const r of S.where("reviews", (r) => !r.correct)) {
+      for (const pick of U.wrongPicks(r)) {
+        const other = r.taxon_id === targetId ? pick : pick === targetId ? r.taxon_id : null;
+        if (other != null) counts.set(other, (counts.get(other) || 0) + 1);
+      }
     }
     return [...counts].map(([id, n]) => ({ t: S.get("taxa", id), n })).filter((x) => x.t)
       .sort((a, b) => b.n - a.n).slice(0, 10);

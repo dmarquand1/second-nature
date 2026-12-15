@@ -28,6 +28,7 @@ import random
 
 from . import config
 from .db import get_conn
+from .mixups import wrong_picks
 from .inat_client import InatError, get_client
 from .taxa import ensure_details, upsert_taxon
 
@@ -52,14 +53,25 @@ def _deck_members(deck_id: int, target_id: int) -> list[dict]:
 
 
 def _your_confusions(target_id: int) -> list:
+    """Species you've mixed up with this one (either way round), most often first. Every
+    wrong typed guess counts too (0.12.0, see app/mixups.py)."""
     with get_conn() as conn:
-        return conn.execute(
-            """SELECT t.id, t.name, t.common_name, t.rank, COUNT(*) AS n FROM reviews r
-               JOIN taxa t ON t.id = CASE WHEN r.taxon_id = ? THEN r.chosen_taxon_id ELSE r.taxon_id END
-               WHERE r.correct = 0 AND (r.taxon_id = ? OR r.chosen_taxon_id = ?)
-               GROUP BY t.id ORDER BY n DESC LIMIT 10""",
-            (target_id, target_id, target_id),
-        ).fetchall()
+        rows = conn.execute(
+            """SELECT taxon_id, chosen_taxon_id, more_picks, correct FROM reviews
+               WHERE correct = 0 AND (taxon_id = ? OR chosen_taxon_id = ? OR more_picks LIKE ?)""",
+            (target_id, target_id, f"%{target_id}%")).fetchall()
+        counts: dict[int, int] = {}
+        for r in rows:
+            for pick in wrong_picks(r):
+                other = pick if r["taxon_id"] == target_id else r["taxon_id"] if pick == target_id else None
+                if other is not None:
+                    counts[other] = counts.get(other, 0) + 1
+        out = []
+        for tid, n in sorted(counts.items(), key=lambda kv: -kv[1])[:10]:
+            t = conn.execute("SELECT id, name, common_name, rank FROM taxa WHERE id = ?", (tid,)).fetchone()
+            if t:
+                out.append({**dict(t), "n": n})
+        return out
 
 
 def _add_deck_members(cands: dict, target: dict, deck_id: int, target_id: int) -> None:

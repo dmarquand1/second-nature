@@ -207,6 +207,9 @@ IQ.inat = (() => {
     async autocompleteTaxa(q, perPage = 10) {
       return (await get("/taxa/autocomplete", { q, per_page: perPage, is_active: "true" }, "taxa", { noCache: true })).results;
     },
+    async autocompleteSpecies(q, perPage = 12) {   // typed answers (0.12.0): species only
+      return (await get("/taxa/autocomplete", { q, per_page: perPage, is_active: "true", rank: "species" }, "taxa", { noCache: true })).results;
+    },
     async searchTaxa(q, rank = null, perPage = 10, o = {}) {
       return (await get("/taxa", { q, rank, per_page: perPage, is_active: "true" }, "taxa", o)).results;
     },

@@ -12,8 +12,6 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 ## Later
 
 - [ ] **Daily challenge extras**: an archive to play past days, or a "hard mode" day each week.
-- [x] **How you did today** (end of the day's study): answered, new species, easy and hard ones,
-  and pairs you keep mixing up with a field guide tip (0.11.0).
 - [ ] **Gentle daily goal**: e.g. "10 minutes a day", shown with your streak.
 - [ ] **Bird sounds**: "Which bird is singing?" using iNaturalist sound recordings.
 - [ ] **In season now** new-species order: species most often seen at this time of year
@@ -23,7 +21,7 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
   already loaded.
 - [ ] **Rare visitors from checklists**: if iNaturalist ever lets searches filter by a
   checklist's "occurrence" (e.g. vagrant), use that instead of the record-count rule.
-- [ ] **Harder modes**: hide the place name until the answer, typed answers.
+- [ ] **Harder modes**: hide the place name until the answer.
 - [ ] **Tune FSRS to you**: optimise the spaced repetition settings from your own answers.
 - [ ] **Own domain name**: easier to remember and share; best done early if at all, since the address
   changes (GitHub Pages supports it).
@@ -65,3 +63,5 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] Share a deck as a link, with a strong word filter on its name; daily challenge with a shareable score (0.10.0)
 - [x] Scientific names only (deck setting); Keep practising goes round the whole deck (0.10.1)
 - [x] Daily challenge themes: worldwide groups, found by a script (0.10.2), with Easy to Expert levels and country themes like "Birds of Sri Lanka" (0.10.4)
+- [x] How you did today (0.11.0)
+- [x] Type your answer (deck setting): pick from a list of names as you type; a wrong guess shows the ranks you got right, 3 goes, only the first counts (0.12.0)

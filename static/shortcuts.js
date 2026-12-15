@@ -3,6 +3,8 @@ const Shortcuts = (() => {
   let el;
   const LIST = [
     ["Quiz", [["1 – 6", "Choose an answer"], ["Z", "Zoom into the photo"], ["← →", "Previous / next photo"]]],
+    ["Typing your answer", [["↑ ↓", "Move through the list of names"], ["Enter", "Guess the highlighted species"],
+      ["Esc", "Close the list; again to leave the box (then Z and ← → work)"]]],
     ["After answering", [["Enter or Space", "Accept the suggested rating, next question"],
       ["1 2 3 4", "Rate Again / Hard / Good / Easy, next question"]]],
     ["Photo viewer", [["Scroll or pinch", "Zoom"], ["Drag", "Move around"], ["Double-click", "Zoom in / fit"],

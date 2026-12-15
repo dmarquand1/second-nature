@@ -43,11 +43,12 @@ IQ.stats = (() => {
 
     const pairs = new Map();
     for (const r of rev) {
-      if (r.correct || r.chosen_taxon_id == null) continue;
-      const k = `${r.taxon_id}:${r.chosen_taxon_id}`;
-      const p = pairs.get(k) || { a: r.taxon_id, b: r.chosen_taxon_id, n: 0, last: 0 };
-      p.n++; p.last = Math.max(p.last, r.reviewed_at);
-      pairs.set(k, p);
+      for (const pick of U.wrongPicks(r)) {         // every wrong typed guess counts too (0.12.0)
+        const k = `${r.taxon_id}:${pick}`;
+        const p = pairs.get(k) || { a: r.taxon_id, b: pick, n: 0, last: 0 };
+        p.n++; p.last = Math.max(p.last, r.reviewed_at);
+        pairs.set(k, p);
+      }
     }
     const confusions = [...pairs.values()].filter((p) => S.get("taxa", p.a) && S.get("taxa", p.b))
       .sort((x, y) => (y.n - x.n) || (y.last - x.last)).slice(0, 15)
@@ -127,11 +128,12 @@ IQ.stats = (() => {
 
     const pairs = new Map();
     for (const r of all) {
-      if (r.correct || r.chosen_taxon_id == null) continue;
-      const [a, b] = [r.taxon_id, r.chosen_taxon_id].sort((x, y) => x - y);
-      const p = pairs.get(`${a}:${b}`) || { a, b, n: 0, last: 0 };
-      p.n++; p.last = Math.max(p.last, r.reviewed_at);
-      pairs.set(`${a}:${b}`, p);
+      for (const pick of U.wrongPicks(r)) {         // every wrong typed guess counts too (0.12.0)
+        const [a, b] = [r.taxon_id, pick].sort((x, y) => x - y);
+        const p = pairs.get(`${a}:${b}`) || { a, b, n: 0, last: 0 };
+        p.n++; p.last = Math.max(p.last, r.reviewed_at);
+        pairs.set(`${a}:${b}`, p);
+      }
     }
     const pairList = [...pairs.values()].filter((p) => p.n >= cfg.CONFUSED_PAIR_MIN && S.get("taxa", p.a) && S.get("taxa", p.b))
       .sort((x, y) => ((x.last < ds) - (y.last < ds)) || (y.n - x.n) || (y.last - x.last))

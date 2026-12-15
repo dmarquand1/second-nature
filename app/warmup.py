@@ -70,9 +70,10 @@ def warmup_deck(job_id: int, deck_id: int, params: dict, progress) -> dict:
                 from .decks import drop_no_photo_species
                 drop_no_photo_species(deck_id, card["taxon_id"])
                 removed += 1
-            if obs:
+            if obs and deck["answer_mode"] != "typed":     # typed answers have no wrong options to prepare
                 prepare_candidates(card["taxon_id"], deck_id, deck["place_id"],
                                    obs["latitude"], obs["longitude"], needed=deck["num_choices"] - 1)
+            if obs:
                 if i <= config.WARMUP_IMAGES_FOR_NEXT:
                     photos = json.loads(obs["photos"])[: config.MAX_PHOTOS_PER_QUESTION]
                     images.prefetch([_photo_url(p["url"], "medium") for p in photos])

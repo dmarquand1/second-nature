@@ -1,7 +1,7 @@
 // The website version's "backend": the screens call the same /api/... addresses
 // as the local app, and this answers them inside the browser instead of a server.
 // (static/api.js sends requests here when IQ.router exists.)
-IQ.VERSION = "0.11.0";
+IQ.VERSION = "0.12.0";
 
 IQ.ready = (async () => {
   await IQ.store.open();
@@ -32,6 +32,7 @@ IQ.router = (() => {
     id: t.id, name: t.name, common_name: t.preferred_common_name ?? null, rank: t.rank ?? null,
     photo_url: IQ.taxa.photoFor({ photo_url: (t.default_photo || {}).square_url, photo_license: (t.default_photo || {}).license_code }),
   })));
+  on("GET", "/api/search/species", (m, q) => IQ.quiz.searchSpecies(q.get("q") || "", q.get("sci") === "true"));
   on("GET", "/api/search/places", async (m, q) => (await IQ.inat.autocompletePlaces(q.get("q") || "")).map((p) => ({
     id: p.id, name: p.display_name || p.name, type: p.place_type ?? null,
   })));
@@ -64,6 +65,7 @@ IQ.router = (() => {
 
   on("GET", "/api/decks/(\\d+)/next", (m, q) => IQ.quiz.nextQuestion(+m[1], { practice: q.get("practice") === "true" }));
   on("POST", "/api/questions/(\\d+)/answer", (m, q, b) => IQ.quiz.answer(+m[1], b.taxon_id, b.response_ms ?? null));
+  on("POST", "/api/questions/(\\d+)/guess", (m, q, b) => IQ.quiz.guess(+m[1], b.taxon_id ?? null, b.response_ms ?? null));
   on("POST", "/api/questions/(\\d+)/rate", (m, q, b) => IQ.quiz.rate(+m[1], b.rating));
 
   on("GET", "/api/decks/(\\d+)/today", (m) => { needDeck(+m[1]); return IQ.stats.today(+m[1]); });

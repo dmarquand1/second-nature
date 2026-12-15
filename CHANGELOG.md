@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.12.0 (2026-12-15) - type your answer
+
+- **New deck setting "How you answer"**: Multiple choice (default, as before) or **Type the name**.
+  On New deck it's under More options; on any existing deck under Edit, and you can switch back and
+  forth (progress is shared: it's the same deck). Shared deck links carry it (`ty=1`).
+- **Typing**: type a common or scientific name and pick the species from the list that appears
+  (iNaturalist's own name search, species only; arrow keys and Enter on a laptop). With "Scientific
+  names only" on, only scientific names match and are shown. If iNaturalist can't be reached, species
+  already saved on your computer are searched instead.
+- **The ladder**: a wrong guess shows the ranks it shares with the right answer (kingdom, phylum,
+  class, order, family, genus), each in its own colour, and says e.g. "is in the right family". You
+  get 3 goes (`TYPED_GUESSES`), or press **Give up**. When it ends, the whole ladder is named, and the
+  comparison shows the right answer beside your first wrong guess.
+- **Scoring (spaced repetition)**: only the **first guess** counts, exactly like a multiple-choice pick.
+  Right first time is rated Good (whatever the time: typing takes longer than clicking); a wrong
+  first guess, or giving up, is Again, even if a later guess gets it ("Got it on guess 2!"). The later
+  goes are for learning. A brand-new species' first question still doesn't count if you get it wrong.
+- **Every wrong guess counts as a mix-up** (`app/mixups.py`, `IQ.util.wrongPicks`): the stats page,
+  the "pairs you keep mixing up" tip, and the lookalikes chosen as wrong answers in multiple choice.
+  The first wrong guess is the review's pick as before; later ones are saved in `reviews.more_picks`.
+- Phones: the list of names opens upwards, so the keyboard doesn't cover it; the ladder only shows the
+  ranks found so far and the next one; the box isn't focused automatically (no keyboard over the photo).
+- Typed decks skip preparing wrong answers in the warm-up, and look up each species' family, genus etc.
+  with the question instead (one shared, cached request).
+- New addresses: `GET /api/search/species?q=&sci=`, `POST /api/questions/{id}/guess` (`taxon_id`, or
+  none to give up). Database migration 15 (`decks.answer_mode`, `questions.guesses`,
+  `reviews.more_picks`). Tests: `tests/test_typed_answers.py`.
+
 ## 0.11.0 (2026-12-05) - how you did today
 
 - **When you've finished a deck for the day, the "All done for now" card says how the day went**:

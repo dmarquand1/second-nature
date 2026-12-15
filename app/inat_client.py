@@ -161,6 +161,11 @@ class InatClient:
         return self.get("/taxa/autocomplete", {"q": q, "per_page": per_page, "is_active": "true"},
                         "taxa")["results"]
 
+    def autocomplete_species(self, q: str, per_page: int = 12) -> list[dict]:
+        """Species only, for typed answers (0.12.0). Matches common and scientific names."""
+        return self.get("/taxa/autocomplete", {"q": q, "per_page": per_page, "is_active": "true",
+                                               "rank": "species"}, "taxa")["results"]
+
     def search_taxa(self, q: str, rank: str | None = None, per_page: int = 10) -> list[dict]:
         return self.get("/taxa", {"q": q, "rank": rank, "per_page": per_page, "is_active": "true"},
                         "taxa")["results"]

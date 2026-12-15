@@ -632,3 +632,48 @@ body { overflow-x: clip; }
 .level-medium { color: #b8860b; }
 .level-hard { color: #d35400; }
 .level-expert { color: var(--wrong); }
+
+/* ---- Typed answers (0.12.0): type the name, the ladder fills in what you got right ---- */
+.typed { display: flex; flex-direction: column; gap: 6px; }
+.guess-row { display: flex; gap: 8px; align-items: stretch; }
+.guess-wrap { position: relative; flex: 1; min-width: 0; }
+.guess-wrap input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; /* 16px: no zoom on iPhone */
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
+.guess-wrap input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.typed.finished .guess-row, .typed.finished .typed-help { display: none; }
+.suggest { list-style: none; margin: 4px 0 0; padding: 4px 0; position: absolute; top: 100%; left: 0; right: 0; z-index: 1200;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.18);
+  max-height: 290px; overflow: auto; }
+.suggest li { padding: 9px 12px; cursor: pointer; }
+.suggest li.active, .suggest li:hover { background: var(--s1); }
+.suggest li.none { cursor: default; background: none; }
+.guess-note { margin: 0; }
+.guess-note .x { color: var(--wrong); font-weight: 700; }
+.guess-note .tick { color: var(--right); font-weight: 700; }
+.ladder { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.ladder .lr { display: grid; grid-template-columns: 1.4em 4.6em minmax(0, 1fr); align-items: center; gap: 6px;
+  padding: 3px 8px; border-radius: 999px; font-size: .9rem; border: 1px solid var(--border); }
+.ladder .lr .rk { color: var(--muted); font-size: .8rem; }
+.ladder .lr .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ladder .lr .mark { text-align: center; font-weight: 700; color: var(--muted); }
+.ladder .lr.known { border-color: transparent; color: #1d2318; }
+.ladder .lr.known .rk, .ladder .lr.known .muted { color: #3b4433; }
+.ladder .lr.known .mark { color: #1d2318; }
+/* Each rank its own colour, top to bottom, so you can see at a glance how close you got. */
+.ladder .lr.known.r-kingdom { background: #f3d6f0; }
+.ladder .lr.known.r-phylum { background: #fbc4c4; }
+.ladder .lr.known.r-class { background: #fdd3b4; }
+.ladder .lr.known.r-order { background: #fbeaa5; }
+.ladder .lr.known.r-family { background: #cdeeb0; }
+.ladder .lr.known.r-genus { background: #b9e0f5; }
+.ladder .lr.known.r-species { background: #9fdcb0; }
+.ladder .lr.shown { border-style: dashed; }
+@media (max-width: 800px) {
+  /* Phones: the list opens upwards, so the keyboard doesn't hide it; best match nearest the box. */
+  .suggest { top: auto; bottom: 100%; margin: 0 0 4px; flex-direction: column-reverse; max-height: 45vh; }
+  .suggest:not(.hidden) { display: flex; }
+  .ladder { gap: 2px; }
+  .ladder .lr { font-size: .82rem; padding: 1px 8px; grid-template-columns: 1.2em 4.2em minmax(0, 1fr); }
+  .typed-help { margin: 0; }
+  .ladder .lr.unknown:not(.next) { display: none; }   /* save room: just the next rank to find */
+}

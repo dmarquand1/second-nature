@@ -13,7 +13,7 @@ from .scheduler import (apply_rating, bring_pick_back, pick_next_card, queue_cou
                         restore_state, save_state, schedule, state_json, to_state)
 from .images import local_url
 from .inat_client import InatError
-from .taxa import get_taxon, public, red_list_of, upsert_taxon
+from .taxa import ensure_details, get_taxon, public, red_list_of, upsert_taxon
 
 
 class QuizError(Exception):
@@ -248,6 +248,13 @@ def build_intro(card, deck, quiz_obs: dict, raw_urls: bool = False) -> dict:
     return intro
 
 
+def _choice(t: dict) -> dict:
+    """A species as an answer option, with its typical photo (for "compare after a mix-up")."""
+    photo = ({"url": photo_sizes(t["photo_url"])["url"], "attribution": t.get("photo_attribution"),
+              **licence_info(t.get("photo_license"))} if t.get("photo_url") else None)
+    return {"id": t["id"], "name": t["name"], "common_name": t.get("common_name"), "photo": photo}
+
+
 def next_question(deck_id: int, rng: random.Random | None = None, practice: bool = False) -> dict:
     rng = rng or random.Random()
     with get_conn() as conn:
@@ -283,11 +290,21 @@ def next_question(deck_id: int, rng: random.Random | None = None, practice: bool
             counts = queue_counts(conn, deck_id)
     else:
         raise QuizError("No research-grade photos found for these species on iNaturalist.")
-    n_wrong = deck["num_choices"] - 1
-    distractors = pick_distractors(card["taxon_id"], n_wrong, deck_id=deck_id, place_id=deck["place_id"],
-                                   lat=obs["latitude"], lng=obs["longitude"], rng=rng)
-    choice_ids = [card["taxon_id"]] + [d["id"] for d in distractors]
-    rng.shuffle(choice_ids)
+    typed = deck["answer_mode"] == "typed"
+    if typed:
+        # Typed answers (0.12.0): no choices. Look up the species' family, genus etc. now, so
+        # the ranks you got right can be shown at once after a wrong guess.
+        choice_ids = []
+        try:
+            ancestor_ladder(card["taxon_id"])
+        except InatError:
+            pass
+    else:
+        n_wrong = deck["num_choices"] - 1
+        distractors = pick_distractors(card["taxon_id"], n_wrong, deck_id=deck_id, place_id=deck["place_id"],
+                                       lat=obs["latitude"], lng=obs["longitude"], rng=rng)
+        choice_ids = [card["taxon_id"]] + [d["id"] for d in distractors]
+        rng.shuffle(choice_ids)
 
     fresh = card["state"] == 0 and card.get("met_at") is None
     intro = build_intro(card, deck, obs) if fresh and deck["introduce_new"] else None
@@ -299,14 +316,9 @@ def next_question(deck_id: int, rng: random.Random | None = None, practice: bool
         qid = cur.lastrowid
         conn.execute("UPDATE observations SET times_shown = times_shown + 1, last_shown = ? WHERE id = ?",
                      (time.time(), obs["id"]))
-        choices = []
-        for tid in choice_ids:
-            t = get_taxon(conn, tid)
-            # A typical photo of each choice, so after a mix-up your pick and the right answer
-            # can be compared side by side at once (the page downloads these with the question).
-            photo = ({"url": photo_sizes(t["photo_url"])["url"], "attribution": t.get("photo_attribution"),
-                      **licence_info(t.get("photo_license"))} if t.get("photo_url") else None)
-            choices.append({"id": tid, "name": t["name"], "common_name": t.get("common_name"), "photo": photo})
+        # A typical photo of each choice, so after a mix-up your pick and the right answer
+        # can be compared side by side at once (the page downloads these with the question).
+        choices = [_choice(get_taxon(conn, tid)) for tid in choice_ids]
 
     photos = json.loads(obs["photos"])[: config.MAX_PHOTOS_PER_QUESTION]
     return {
@@ -327,19 +339,25 @@ def next_question(deck_id: int, rng: random.Random | None = None, practice: bool
         "choices": choices,
         "is_new": fresh,
         "scientific_names": bool(deck["scientific_names"]),   # show scientific names only (0.10.1)
+        "answer_mode": "typed" if typed else "choices",        # type your answer (0.12.0)
+        "guesses": config.TYPED_GUESSES if typed else None,
         "counts": counts,
         "intro": intro,
     }
 
 
-def answer_question(question_id: int, chosen_taxon_id: int, response_ms: int | None = None) -> dict:
+def answer_question(question_id: int, chosen_taxon_id: int | None, response_ms: int | None = None,
+                    typed: bool = False) -> dict:
+    """Answer a question. chosen_taxon_id None means you gave up (typed answers).
+    typed: a right answer is rated Good whatever the time (typing takes longer than a click)."""
     with get_conn() as conn:
         q = conn.execute("SELECT * FROM questions WHERE id = ?", (question_id,)).fetchone()
         if not q:
             raise QuizError("Question not found.")
         card = dict(conn.execute("SELECT * FROM cards WHERE id = ?", (q["card_id"],)).fetchone())
         obs = dict(conn.execute("SELECT * FROM observations WHERE id = ?", (q["observation_id"],)).fetchone())
-        correct = int(chosen_taxon_id) == card["taxon_id"]
+        chosen_id = int(chosen_taxon_id) if chosen_taxon_id is not None else None
+        correct = chosen_id == card["taxon_id"]
         observation = {
             "id": obs["id"], "uri": obs["uri"], "observer": obs["observer"],
             "observed_on": obs["observed_on"], "place_guess": obs["place_guess"],
@@ -358,25 +376,25 @@ def answer_question(question_id: int, chosen_taxon_id: int, response_ms: int | N
                 pick_back = False
                 if not q["answered"]:
                     conn.execute("UPDATE questions SET answered = 1, chosen_taxon_id = ? WHERE id = ?",
-                                 (int(chosen_taxon_id), question_id))
-                    pick_back = bring_pick_back(conn, q["deck_id"], int(chosen_taxon_id))
+                                 (chosen_id, question_id))
+                    pick_back = chosen_id is not None and bring_pick_back(conn, q["deck_id"], chosen_id)
                 answer = get_taxon(conn, card["taxon_id"])
-                chosen = get_taxon(conn, int(chosen_taxon_id))
+                chosen = get_taxon(conn, chosen_id) if chosen_id is not None else None
                 return {"correct": False, "rating": None, "intervals": {}, "warmup": True, "meet": True,
                         "pick_back": pick_back,
                         "answer": public(answer), "chosen": public(chosen) if chosen else None,
                         "observation": observation}
         pick_back = False
         if not q["answered"]:
-            if not correct:          # a mix-up: your pick comes back soon too (0.9.10)
-                pick_back = bring_pick_back(conn, q["deck_id"], int(chosen_taxon_id))
-            rating = rating_from_answer(correct, response_ms)
+            if not correct and chosen_id is not None:   # a mix-up: your pick comes back soon too (0.9.10)
+                pick_back = bring_pick_back(conn, q["deck_id"], chosen_id)
+            rating = rating_from_answer(correct, None if typed else response_ms)
             before, after = apply_rating(conn, card, rating)
             conn.execute(
                 """INSERT INTO reviews (question_id, deck_id, card_id, taxon_id, observation_id, chosen_taxon_id,
                                         correct, rating, response_ms, choices, reviewed_at, card_before, card_after)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (question_id, q["deck_id"], card["id"], card["taxon_id"], obs["id"], chosen_taxon_id,
+                (question_id, q["deck_id"], card["id"], card["taxon_id"], obs["id"], chosen_id,
                  int(correct), rating, response_ms, q["choices"], time.time(), before, after),
             )
             conn.execute("UPDATE questions SET answered = 1 WHERE id = ?", (question_id,))
@@ -384,7 +402,7 @@ def answer_question(question_id: int, chosen_taxon_id: int, response_ms: int | N
         correct = bool(review["correct"])
         intervals = rating_previews(review["card_before"], review["reviewed_at"])
         answer = get_taxon(conn, card["taxon_id"])
-        chosen = get_taxon(conn, int(chosen_taxon_id))
+        chosen = get_taxon(conn, chosen_id) if chosen_id is not None else None
     return {
         "correct": correct,
         "rating": review["rating"],
@@ -448,3 +466,140 @@ def rate_question(question_id: int, rating: int) -> dict:
         conn.execute("UPDATE reviews SET rating = ?, card_after = ? WHERE id = ?",
                      (rating, state_json(after), review["id"]))
     return {"rating": rating, "due": after.due, "state": after.state, "previous_state": restored.state}
+
+
+# ---- typed answers (0.12.0) --------------------------------------------------
+# Instead of multiple choice you type the species' name (common or scientific) and pick it
+# from the list that appears. A wrong guess fills in the "ladder": the ranks your guess shares
+# with the right answer (kingdom, phylum, class, order, family, genus). You get
+# config.TYPED_GUESSES goes. Only the first counts for spaced repetition, exactly like a
+# multiple-choice pick: right is rated Good, wrong (or giving up) is Again, even if a later
+# guess gets it. Every wrong guess counts as a mix-up (see app/mixups.py).
+# Same as the typed functions in static/local/quiz.js.
+
+def search_species(q: str, sci: bool = False, limit: int = 8) -> list[dict]:
+    """Species matching what you've typed, for the list under the answer box.
+    sci (deck setting "Scientific names only"): only scientific names match and are shown.
+    If iNaturalist can't be reached, species already saved on this computer are searched."""
+    q = " ".join((q or "").split())
+    if len(q) < 2:
+        return []
+    words = q.lower().split()
+
+    def sci_match(name: str) -> bool:
+        parts = (name or "").lower().split()
+        return all(any(p.startswith(w) for p in parts) for w in words)
+
+    try:
+        found = [t for t in get_client().autocomplete_species(q) if t.get("rank") == "species"]
+        out = [{"id": t["id"], "name": t["name"], "common_name": t.get("preferred_common_name")} for t in found]
+    except InatError:
+        like = f"%{q}%"
+        with get_conn() as conn:
+            rows = conn.execute(
+                """SELECT id, name, common_name FROM taxa WHERE rank = 'species'
+                   AND (name LIKE ? OR common_name LIKE ?) ORDER BY obs_count DESC LIMIT 30""",
+                (like, like)).fetchall()
+        out = [dict(r) for r in rows]
+    if sci:
+        out = [{**t, "common_name": None} for t in out if sci_match(t["name"])]
+    return out[:limit]
+
+
+def ancestor_ladder(taxon_id: int) -> list[dict]:
+    """The species' kingdom, phylum, class, order, family and genus (those it has), top down,
+    each {rank, id, name, common_name}. Names are looked up once (one batched, cached request)."""
+    t = ensure_details(taxon_id)
+    anc = [a for a in json.loads(t.get("ancestor_ids") or "[]") if a != taxon_id]
+    with get_conn() as conn:
+        have = {r["id"]: dict(r) for r in conn.execute(
+            f"SELECT id, name, common_name, rank FROM taxa WHERE id IN ({','.join('?' * len(anc))})", anc)} if anc else {}
+    missing = [a for a in anc if a not in have or not have[a].get("rank")]
+    if missing:
+        found = get_client().taxa_by_ids(missing)
+        with get_conn() as conn:
+            for a in found:
+                upsert_taxon(conn, a)
+                have[a["id"]] = {"id": a["id"], "name": a["name"], "common_name": a.get("preferred_common_name"),
+                                 "rank": a.get("rank")}
+    by_rank = {have[a]["rank"]: have[a] for a in anc if a in have}
+    return [{"rank": r, "id": by_rank[r]["id"], "name": by_rank[r]["name"], "common_name": by_rank[r].get("common_name")}
+            for r in config.LADDER_RANKS if r in by_rank]
+
+
+def ladder(answer_id: int, guess_id: int | None, reveal: bool = False) -> list[dict]:
+    """The ladder for one guess: each rank of the right answer, and whether the guess got it.
+    Names are only given for ranks the guess got right (or all of them once revealed)."""
+    try:
+        rows = ancestor_ladder(answer_id)
+    except InatError:
+        rows = []
+    shared: set = set()
+    if guess_id is not None:
+        g = ensure_details(guess_id)
+        shared = set(json.loads(g.get("ancestor_ids") or "[]")) | {guess_id}
+    with get_conn() as conn:
+        a = get_taxon(conn, answer_id) or {"id": answer_id, "name": None}
+    rows = rows + [{"rank": "species", "id": answer_id, "name": a["name"], "common_name": a.get("common_name")}]
+    out = []
+    for r in rows:
+        known = r["id"] in shared
+        out.append({"rank": r["rank"], "known": known,
+                    **({"name": r["name"], "common_name": r["common_name"]} if known or reveal else {})})
+    return out
+
+
+def guess_question(question_id: int, taxon_id: int | None, response_ms: int | None = None) -> dict:
+    """One typed guess (taxon_id), or giving up (None).
+    Returns {final, right, guesses_left, guess, ladder}. While you still have goes the answer
+    stays hidden. When final (right, out of goes, or gave up) it also has everything
+    answer_question returns (answer, rating, intervals...) plus "compare" photos."""
+    with get_conn() as conn:
+        q = conn.execute("SELECT * FROM questions WHERE id = ?", (question_id,)).fetchone()
+        if not q:
+            raise QuizError("Question not found.")
+        card = conn.execute("SELECT taxon_id FROM cards WHERE id = ?", (q["card_id"],)).fetchone()
+        if not card:
+            raise QuizError("Question not found.")
+    answer_id = card["taxon_id"]
+    state = json.loads(q["guesses"]) if q["guesses"] else {"ids": [], "pick_back": False}
+    ids = state["ids"]
+
+    def is_final() -> bool:
+        return bool(ids) and (ids[-1] == answer_id or ids[-1] is None or len(ids) >= config.TYPED_GUESSES)
+
+    if not is_final():
+        if taxon_id is not None:
+            taxon_id = int(taxon_id)
+            ensure_details(taxon_id)          # its name, photo and ancestors (for the ladder)
+        ids.append(taxon_id)
+        if len(ids) == 1:
+            first = answer_question(question_id, taxon_id, response_ms, typed=True)
+            state["pick_back"] = bool(first.get("pick_back"))
+        elif taxon_id is not None and taxon_id != answer_id:
+            with get_conn() as conn:          # a later wrong guess: a mix-up too
+                r = conn.execute("SELECT id, more_picks FROM reviews WHERE question_id = ?", (question_id,)).fetchone()
+                if r:
+                    more = json.loads(r["more_picks"] or "[]") + [taxon_id]
+                    conn.execute("UPDATE reviews SET more_picks = ? WHERE id = ?", (json.dumps(more), r["id"]))
+        with get_conn() as conn:
+            conn.execute("UPDATE questions SET guesses = ? WHERE id = ?", (json.dumps(state), question_id))
+    last = ids[-1]
+    final = is_final()
+    with get_conn() as conn:
+        g = get_taxon(conn, last) if last is not None else None
+    out = {"final": final, "right": last == answer_id, "guesses_left": max(0, config.TYPED_GUESSES - len(ids)),
+           "guess": public(g) if g else None,
+           "ladder": ladder(answer_id, last, reveal=final) if (last is not None or final) else []}
+    if not final:
+        return out
+    res = answer_question(question_id, ids[0], typed=True)     # already answered: just the reveal
+    res["pick_back"] = state["pick_back"]
+    with get_conn() as conn:
+        res["guesses"] = [public(get_taxon(conn, t)) if t is not None and get_taxon(conn, t) else None for t in ids]
+        wrong = next((t for t in ids if t is not None and t != answer_id), None)
+        res["compare"] = ({"right": _choice(get_taxon(conn, answer_id)), "pick": _choice(get_taxon(conn, wrong))}
+                          if wrong is not None and get_taxon(conn, wrong) else None)
+        if wrong is not None and res.get("chosen") is None:
+            res["chosen"] = public(get_taxon(conn, wrong))
+    return {**res, **out}

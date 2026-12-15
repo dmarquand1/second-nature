@@ -10,7 +10,7 @@ from . import config, decks, images, jobs, quiz, stats, warmup
 from .db import init_db
 from .inat_client import InatError, get_client
 
-__version__ = "0.11.0"
+__version__ = "0.12.0"
 
 
 @asynccontextmanager
@@ -46,6 +46,7 @@ class DeckCreate(BaseModel):
     new_order: str = Field(default="common", pattern="^(random|added|common|rare|hard|easy|grouped|varied)$")
     introduce_new: bool = True
     scientific_names: bool = False        # scientific names only, to learn them (0.10.1)
+    answer_mode: str = Field(default="choices", pattern="^(choices|typed)$")   # type your answer (0.12.0)
     skip_introduced: bool = True          # groups and places: leave out introduced species
     gallery: str | None = None            # id of the ready-made deck it came from (static/gallery.json)
     shared: str | None = Field(default=None, max_length=40)   # fingerprint of the shared link it came from (0.10.0)
@@ -66,6 +67,7 @@ class DeckSettings(BaseModel):
     new_order: str | None = Field(default=None, pattern="^(random|added|common|rare|hard|easy|grouped|varied)$")
     introduce_new: bool | None = None
     scientific_names: bool | None = None
+    answer_mode: str | None = Field(default=None, pattern="^(choices|typed)$")
 
 
 class SpeciesAdd(BaseModel):
@@ -78,6 +80,11 @@ class TaxonIds(BaseModel):
 
 class Answer(BaseModel):
     taxon_id: int
+    response_ms: int | None = None
+
+
+class Guess(BaseModel):
+    taxon_id: int | None = None      # None: give up
     response_ms: int | None = None
 
 
@@ -103,6 +110,13 @@ def search_taxa(q: str):
          "rank": t.get("rank"), "photo_url": (t.get("default_photo") or {}).get("square_url")}
         for t in results
     ]
+
+
+@app.get("/api/search/species")
+def search_species(q: str, sci: bool = False):
+    """Species whose common or scientific name matches, for typed answers (0.12.0).
+    With sci, only scientific names (the deck setting "Scientific names only")."""
+    return quiz.search_species(q, sci)
 
 
 @app.get("/api/search/places")
@@ -137,13 +151,13 @@ def list_decks():
 def create_deck(body: DeckCreate):
     params = body.model_dump(exclude={"name", "source_type", "num_choices", "new_per_day", "description",
                                       "hide_dead", "photo_choice", "answer_source", "new_order", "introduce_new",
-                                      "scientific_names"},
+                                      "scientific_names", "answer_mode"},
                              exclude_none=True)
     return _inat_guard(decks.create_deck, body.name, body.source_type, params,
                        num_choices=body.num_choices, new_per_day=body.new_per_day, hide_dead=body.hide_dead,
                        photo_choice=body.photo_choice, answer_source=body.answer_source,
                        new_order=body.new_order, introduce_new=body.introduce_new,
-                       scientific_names=body.scientific_names,
+                       scientific_names=body.scientific_names, answer_mode=body.answer_mode,
                        description=body.description)
 
 
@@ -228,6 +242,12 @@ def next_question(deck_id: int, practice: bool = False):
 @app.post("/api/questions/{question_id}/answer")
 def answer(question_id: int, body: Answer):
     return _inat_guard(quiz.answer_question, question_id, body.taxon_id, body.response_ms)
+
+
+@app.post("/api/questions/{question_id}/guess")
+def guess(question_id: int, body: Guess):
+    """Typed answers (0.12.0): one guess (taxon_id), or give up (no taxon_id)."""
+    return _inat_guard(quiz.guess_question, question_id, body.taxon_id, body.response_ms)
 
 
 @app.post("/api/questions/{question_id}/rate")

@@ -726,6 +726,18 @@ test.live("look-alike lookups work", async () => {
   ok((await IQ.inat.speciesCounts({ taxon_id: t.id, per_page: 5 })).length > 0, "no species counts");
 });
 
+test.live("typed answers: name search and the ladder (0.12.0)", async () => {
+  const found = await IQ.quiz.searchSpecies("blackbird");
+  const bb = found.find((t) => t.name === "Turdus merula");
+  ok(bb, "blackbird not found by its common name");
+  ok((await IQ.quiz.searchSpecies("turdus mer", true)).some((t) => t.name === "Turdus merula"), "not found by scientific name");
+  const whites = (await IQ.quiz.searchSpecies("zoothera dauma")).find((t) => t.name === "Zoothera dauma");
+  ok(whites, "White's Thrush not found");
+  const rows = Object.fromEntries((await IQ.quiz.ladder(bb.id, whites.id)).map((r) => [r.rank, r]));
+  eq(IQ.config.LADDER_RANKS.filter((r) => rows[r]).length, 6);
+  eq([rows.kingdom.name, rows.family.known, rows.family.name, rows.genus.known], ["Animalia", true, "Turdidae", false]);
+});
+
 test.live("a real deck gives a real question", async () => {
   const d = await listDeck(["Turdus merula", "Erithacus rubecula"]);
   eq(d.num_cards, 2);

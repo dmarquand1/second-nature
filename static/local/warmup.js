@@ -51,8 +51,10 @@ IQ.warmup = (() => {
         const obs = await Q.nextObservation(card.taxon_id, deck.place_id, o, deck.hide_dead !== false, deck.photo_choice || "any");
         if (!obs) { await IQ.decks.dropNoPhotoSpecies(deckId, card.taxon_id); removed++; }
         if (obs) {
-          await IQ.distractors.prepare(card.taxon_id, deckId, deck.place_id, obs.latitude, obs.longitude,
-                                       deck.num_choices - 1, o);
+          if (deck.answer_mode !== "typed") {        // typed answers have no wrong options to prepare
+            await IQ.distractors.prepare(card.taxon_id, deckId, deck.place_id, obs.latitude, obs.longitude,
+                                         deck.num_choices - 1, o);
+          }
           if (i <= cfg.WARMUP_IMAGES_FOR_NEXT) {
             preload(Q.usablePhotos(obs).slice(0, cfg.MAX_PHOTOS_PER_QUESTION).map((p) => Q.photoUrl(p.url, "medium")));
             // A new species gets a "meet" card first: get its photos and lookalikes ready too

@@ -30,6 +30,10 @@ After each answer you rate it. The app **suggests** a rating; press
 Tip: if you got it right by luck, choose **Again** or **Hard** so FSRS
 doesn't think you know it.
 
+**Typed answers** (deck setting, 0.12.0): only the first guess counts. Right first time is
+suggested as **Good** whatever the time (typing takes longer than a click); a wrong first guess
+or giving up is **Again**, even if a later guess gets it. See [09 Decks](09-decks.md).
+
 Each button shows when you'd see the species next with that rating,
 e.g. *Again 1 min · Hard 5 min · Good 3 days · Easy 16 days* for a new card.
 

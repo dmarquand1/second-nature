@@ -195,6 +195,13 @@ IQ.quiz = (() => {
     return intro;
   }
 
+  // A species as an answer option, with its typical photo (for "compare after a mix-up").
+  function choiceOf(t) {
+    const p = T.photoFor(t);
+    return { id: t.id, name: t.name, common_name: t.common_name ?? null,
+             photo: p ? { url: photoSizes(p).url, attribution: t.photo_attribution ?? null, ...licenceInfo(t.photo_license) } : null };
+  }
+
   async function nextQuestion(deckId, { practice = false } = {}) {
     const deck = S.get("decks", deckId);
     if (!deck) throw U.error("Deck not found.", 404);
@@ -223,9 +230,17 @@ IQ.quiz = (() => {
       counts = Sch.queueCounts(deckId);
     }
     if (!obs) throw U.error("No research-grade photos found for these species on iNaturalist.");
-    const distractors = await IQ.distractors.pick(card.taxon_id, deck.num_choices - 1,
-      { deckId, placeId: deck.place_id, lat: obs.latitude, lng: obs.longitude });
-    const choiceIds = U.shuffle([card.taxon_id, ...distractors.map((d) => d.id)]);
+    const typed = deck.answer_mode === "typed";
+    let choiceIds = [];
+    if (typed) {
+      // Typed answers (0.12.0): no choices. Look up the species' family, genus etc. now, so
+      // the ranks you got right can be shown at once after a wrong guess.
+      try { await ancestorLadder(card.taxon_id); } catch (e) { if (e.status !== 502) console.warn(e); }
+    } else {
+      const distractors = await IQ.distractors.pick(card.taxon_id, deck.num_choices - 1,
+        { deckId, placeId: deck.place_id, lat: obs.latitude, lng: obs.longitude });
+      choiceIds = U.shuffle([card.taxon_id, ...distractors.map((d) => d.id)]);
+    }
     const intro = Sch.isFresh(card) && deck.introduce_new !== false ? await buildIntro(card, deck, obs) : null;
     const q = await S.insert("questions", { deck_id: deckId, card_id: card.id, observation_id: obs.id, choices: choiceIds,
                                            created_at: U.now(), answered: 0, ...(intro ? { introduced: 1 } : {}) });
@@ -233,11 +248,7 @@ IQ.quiz = (() => {
     // Each choice comes with a typical photo of it (its iNaturalist photo), so after a mix-up
     // your pick and the right answer can be compared side by side at once: the page
     // downloads these with the question.
-    const choices = choiceIds.map((id) => {
-      const t = S.get("taxa", id), p = T.photoFor(t);
-      return { id, name: t.name, common_name: t.common_name ?? null,
-               photo: p ? { url: photoSizes(p).url, attribution: t.photo_attribution ?? null, ...licenceInfo(t.photo_license) } : null };
-    });
+    const choices = choiceIds.map((id) => choiceOf(S.get("taxa", id)));
     return {
       question_id: q.id, deck_id: deckId,
       // Photographer and licence go with each photo (shown under it), as the licences require.
@@ -247,6 +258,8 @@ IQ.quiz = (() => {
                   place_guess: obs.place_guess },
       observed_on: obs.observed_on, choices, is_new: Sch.isFresh(card), counts,
       scientific_names: !!deck.scientific_names,   // show scientific names only (0.10.1)
+      answer_mode: typed ? "typed" : "choices",     // type your answer (0.12.0)
+      guesses: typed ? cfg.TYPED_GUESSES : null,
       intro,
     };
   }
@@ -267,14 +280,16 @@ IQ.quiz = (() => {
     return out;
   }
 
-  async function answer(questionId, chosenTaxonId, responseMs = null) {
+  // chosenTaxonId null: you gave up (typed answers). typed: a right answer is rated Good
+  // whatever the time (typing takes longer than a click).
+  async function answer(questionId, chosenTaxonId, responseMs = null, typed = false) {
     const q = S.get("questions", questionId);
     if (!q) throw U.error("Question not found.", 404);
     const card = S.get("cards", q.card_id);
     const obs = S.get("observations", q.observation_id);
     if (!card || !obs) throw U.error("Question not found.", 404);
-    chosenTaxonId = Number(chosenTaxonId);
-    const ans = S.get("taxa", card.taxon_id), chosen = S.get("taxa", chosenTaxonId);
+    chosenTaxonId = chosenTaxonId == null ? null : Number(chosenTaxonId);
+    const ans = S.get("taxa", card.taxon_id), chosen = chosenTaxonId == null ? null : S.get("taxa", chosenTaxonId);
     const observation = {
       id: obs.id, uri: `https://www.inaturalist.org/observations/${obs.id}`, observer: obs.observer, observed_on: obs.observed_on, place_guess: obs.place_guess,
       photos: usablePhotos(obs).slice(0, cfg.MAX_PHOTOS_PER_QUESTION).map((p) => ({ ...p, ...licenceInfo(p.license) })),
@@ -289,7 +304,7 @@ IQ.quiz = (() => {
         let pickBack = false;
         if (!q.answered) {
           await S.update("questions", questionId, { answered: 1, chosen_taxon_id: chosenTaxonId });
-          pickBack = await Sch.bringPickBack(q.deck_id, chosenTaxonId);
+          pickBack = chosenTaxonId != null && await Sch.bringPickBack(q.deck_id, chosenTaxonId);
         }
         return { correct: false, rating: null, intervals: {}, warmup: true, meet: true, pick_back: pickBack,
                  answer: T.public(ans), chosen: chosen ? T.public(chosen) : null, observation };
@@ -298,8 +313,9 @@ IQ.quiz = (() => {
     let pickBack = false;
     if (!q.answered || !review) {
       const correct = chosenTaxonId === card.taxon_id;
-      if (!correct) pickBack = await Sch.bringPickBack(q.deck_id, chosenTaxonId);   // a mix-up: your pick comes back soon too (0.9.10)
-      const rating = Sch.ratingFromAnswer(correct, responseMs);
+      // A mix-up: your pick comes back soon too (0.9.10).
+      if (!correct && chosenTaxonId != null) pickBack = await Sch.bringPickBack(q.deck_id, chosenTaxonId);
+      const rating = Sch.ratingFromAnswer(correct, typed ? null : responseMs);
       const [before] = await Sch.applyRating(card, rating);
       review = await S.insert("reviews", {
         question_id: questionId, deck_id: q.deck_id, card_id: card.id, taxon_id: card.taxon_id, observation_id: obs.id,
@@ -314,6 +330,104 @@ IQ.quiz = (() => {
       pick_back: pickBack,       // your wrong pick is a learned species here: back soon (0.9.10)
       answer: T.public(ans), chosen: chosen ? T.public(chosen) : null, observation,
     };
+  }
+
+  // ---- typed answers (0.12.0), like app/quiz.py -------------------------------------
+  // You type the species' name (common or scientific) and pick it from the list. A wrong guess
+  // fills in the "ladder": the ranks it shares with the right answer. cfg.TYPED_GUESSES goes;
+  // only the first counts for spaced repetition (right: Good, wrong or giving up: Again), and
+  // every wrong guess counts as a mix-up (IQ.util.wrongPicks).
+
+  // Species matching what you've typed. sci: only scientific names match and are shown.
+  // If iNaturalist can't be reached, species already saved in this browser are searched.
+  async function searchSpecies(q, sci = false, limit = 8) {
+    q = String(q || "").trim().replace(/\s+/g, " ");
+    if (q.length < 2) return [];
+    const words = q.toLowerCase().split(" ");
+    const sciMatch = (name) => { const parts = String(name || "").toLowerCase().split(/\s+/);
+      return words.every((w) => parts.some((p) => p.startsWith(w))); };
+    let out;
+    try {
+      out = (await IQ.inat.autocompleteSpecies(q)).filter((t) => t.rank === "species")
+        .map((t) => ({ id: t.id, name: t.name, common_name: t.preferred_common_name ?? null }));
+    } catch (e) {
+      if (e.status !== 502) throw e;
+      const lq = q.toLowerCase();
+      out = S.where("taxa", (t) => t.rank === "species" &&
+        ((t.name || "").toLowerCase().includes(lq) || (t.common_name || "").toLowerCase().includes(lq)))
+        .sort((a, b) => (b.obs_count || 0) - (a.obs_count || 0))
+        .map((t) => ({ id: t.id, name: t.name, common_name: t.common_name ?? null }));
+    }
+    if (sci) out = out.filter((t) => sciMatch(t.name)).map((t) => ({ ...t, common_name: null }));
+    return out.slice(0, limit);
+  }
+
+  // The species' kingdom, phylum, class, order, family and genus (those it has), top down.
+  async function ancestorLadder(taxonId) {
+    const t = await T.ensureDetails(taxonId);
+    const anc = (t.ancestor_ids || []).filter((a) => a !== taxonId);
+    const missing = anc.filter((a) => !(S.get("taxa", a) || {}).rank);
+    if (missing.length) for (const a of await IQ.inat.taxaByIds(missing)) await T.upsert(a);
+    const byRank = {};
+    for (const a of anc) { const r = S.get("taxa", a); if (r && r.rank) byRank[r.rank] = r; }
+    return cfg.LADDER_RANKS.filter((r) => byRank[r])
+      .map((r) => ({ rank: r, id: byRank[r].id, name: byRank[r].name, common_name: byRank[r].common_name ?? null }));
+  }
+
+  // The ladder for one guess: names only for ranks it got right (or all, once revealed).
+  async function ladder(answerId, guessId, reveal = false) {
+    let rows = [];
+    try { rows = await ancestorLadder(answerId); } catch (e) { if (e.status !== 502) throw e; }
+    let shared = new Set();
+    if (guessId != null) {
+      const g = await T.ensureDetails(guessId);
+      shared = new Set([...(g.ancestor_ids || []), guessId]);
+    }
+    const a = S.get("taxa", answerId) || { name: null };
+    rows = rows.concat([{ rank: "species", id: answerId, name: a.name, common_name: a.common_name ?? null }]);
+    return rows.map((r) => {
+      const known = shared.has(r.id);
+      return { rank: r.rank, known, ...(known || reveal ? { name: r.name, common_name: r.common_name } : {}) };
+    });
+  }
+
+  // One typed guess (taxonId), or giving up (null). The answer stays hidden while you still
+  // have goes; the final result also has everything answer() returns, plus "compare" photos.
+  async function guess(questionId, taxonId, responseMs = null) {
+    const q = S.get("questions", questionId);
+    const card = q && S.get("cards", q.card_id);
+    if (!q || !card) throw U.error("Question not found.", 404);
+    const answerId = card.taxon_id;
+    const state = q.guesses ? U.clone(q.guesses) : { ids: [], pick_back: false };
+    const ids = state.ids;
+    const isFinal = () => ids.length > 0 && (ids[ids.length - 1] === answerId || ids[ids.length - 1] == null ||
+                                              ids.length >= cfg.TYPED_GUESSES);
+    if (!isFinal()) {
+      if (taxonId != null) { taxonId = Number(taxonId); await T.ensureDetails(taxonId); }
+      ids.push(taxonId);
+      if (ids.length === 1) {
+        const first = await answer(questionId, taxonId, responseMs, true);
+        state.pick_back = !!first.pick_back;
+      } else if (taxonId != null && taxonId !== answerId) {
+        const r = S.where("reviews", (x) => x.question_id === questionId)[0];   // a later wrong guess: a mix-up too
+        if (r) await S.update("reviews", r.id, { more_picks: [...(r.more_picks || []), taxonId] });
+      }
+      await S.update("questions", questionId, { guesses: state });
+    }
+    const last = ids[ids.length - 1], final = isFinal();
+    const g = last != null ? S.get("taxa", last) : null;
+    const out = { final, right: last === answerId, guesses_left: Math.max(0, cfg.TYPED_GUESSES - ids.length),
+                  guess: g ? T.public(g) : null,
+                  ladder: last != null || final ? await ladder(answerId, last, final) : [] };
+    if (!final) return out;
+    const res = await answer(questionId, ids[0], null, true);    // already answered: just the reveal
+    res.pick_back = state.pick_back;
+    res.guesses = ids.map((t) => (t != null && S.get("taxa", t) ? T.public(S.get("taxa", t)) : null));
+    const wrong = ids.find((t) => t != null && t !== answerId);
+    res.compare = wrong != null && S.get("taxa", wrong)
+      ? { right: choiceOf(S.get("taxa", answerId)), pick: choiceOf(S.get("taxa", wrong)) } : null;
+    if (wrong != null && !res.chosen && S.get("taxa", wrong)) res.chosen = T.public(S.get("taxa", wrong));
+    return { ...res, ...out };
   }
 
   async function rate(questionId, rating) {
@@ -333,5 +447,6 @@ IQ.quiz = (() => {
   }
 
   return { isDead, obsKey, minObs, licenceInfo, photoUrl, photoSizes, usablePhotos, storeObservations, retireFavouritePoolsOnce, observationPool, fillPoolsBatched,
-           nextObservation, nextQuestion, buildIntro, answer, rate, ratingPreviews, fmtSeconds };
+           nextObservation, nextQuestion, buildIntro, answer, rate, ratingPreviews, fmtSeconds,
+           searchSpecies, ancestorLadder, ladder, guess };
 })();

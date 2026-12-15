@@ -230,6 +230,12 @@ MIGRATIONS = [
     """
     ALTER TABLE decks ADD COLUMN scientific_names INTEGER NOT NULL DEFAULT 0;
     """,
+    # 15: type your answer instead of multiple choice (deck setting, version 0.12.0)
+    """
+    ALTER TABLE decks ADD COLUMN answer_mode TEXT NOT NULL DEFAULT 'choices';  -- 'choices' | 'typed'
+    ALTER TABLE questions ADD COLUMN guesses TEXT;     -- typed: JSON {"ids": [...], "pick_back": bool}
+    ALTER TABLE reviews ADD COLUMN more_picks TEXT;    -- typed: JSON list of wrong guesses after the first
+    """,
 ]
 
 
