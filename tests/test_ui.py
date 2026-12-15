@@ -217,6 +217,7 @@ FAKE_LEAFLET = """window.L = (() => {
     map(el, opts) {
       const m = { el, opts, layers: [], removed: false,
         setView(c, z) { this.centre = c; this.zoom = z; return this; },
+        fitBounds(b) { this.bounds = b; return this; },
         remove() { this.removed = true; }, invalidateSize() {},
         };
       fakeMaps.push(m);
@@ -231,7 +232,7 @@ FAKE_LEAFLET = """window.L = (() => {
 
 def test_meet_card_range_map(page):
     """0.13.0: the meet card shows where the species has been seen (iNaturalist map tiles for
-    that species), drawn just after the card, and its tiles were fetched ahead."""
+    that species, the whole world), drawn just after the card, and its tiles were fetched ahead."""
     grid = []
     page.route("**/api.inaturalist.org/v1/grid/**", lambda r: (grid.append(r.request.url), r.abort()))
     page.add_init_script(FAKE_LEAFLET)
@@ -256,12 +257,12 @@ def test_meet_card_range_map(page):
     page.wait_for_selector("#range-map")
     page.wait_for_function("fakeMaps.some((m) => m.el.id === 'range-map')")
     rng = page.evaluate("""(() => { const m = fakeMaps.filter((m) => m.el.id === 'range-map').at(-1);
-        return { urls: m.layers.map((l) => l.url), zoom: m.zoom, centre: m.centre }; })()""")
+        return { urls: m.layers.map((l) => l.url), bounds: m.bounds }; })()""")
     tid = page.evaluate("document.querySelector('.intro-links a[href*=\"/taxa/\"]').href").rstrip("/").split("/")[-1]
     assert any(f"/v1/grid/{{z}}/{{x}}/{{y}}.png?taxon_id={tid}&" in u for u in rng["urls"]), rng
     assert any("tile.openstreetmap.org" in u for u in rng["urls"])
     assert any(f"taxon_id={tid}&" in u for u in grid)       # the same species' tiles, fetched ahead
-    assert rng["zoom"] == 2 and len(rng["centre"]) == 2
+    assert rng["bounds"] == [[-60, -180], [75, 180]]          # the whole world
     # Leaving the card removes the map.
     for _ in range(2):
         if page.locator("#intro-go").count():

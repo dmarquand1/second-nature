@@ -5,8 +5,8 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
-    version: "0.13.0", date: "15 December 2026", items: [
-      "<b>Where it's been seen</b>: when you meet a new species, a small map now shows where people have recorded it on iNaturalist, starting from where the photo was taken. Drag it or zoom out to see the whole range.",
+    version: "0.13.1", date: "15 December 2026", items: [
+      "<b>Where it's been seen</b>: when you meet a new species, a small map now shows where people have recorded it on iNaturalist, all over the world. Zoom in or drag it to look closer.",
     ],
   },
   {

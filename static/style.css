@@ -682,21 +682,20 @@ body { overflow-x: clip; }
    The photos give up a little height for it, and the card still fits one screen. */
 .intro-info { display: flex; gap: 14px; align-items: flex-start; }
 .intro-text { flex: 1 1 auto; min-width: 0; }
-.intro-card figure.intro-range { flex: 0 0 300px; margin: 10px 0 0; }
-.range-map { height: 104px; border-radius: 8px; background: #dfe7ec; overflow: hidden; }
-.intro-card .intro-range figcaption { margin-top: 2px; }
+.intro-card figure.intro-range { flex: 0 0 200px; margin: 10px 0 0; }
+/* The world from 60°S to 75°N is about 1.9 times as wide as it is tall, so the box is too. */
+.range-map { aspect-ratio: 1.9; border-radius: 8px; background: #dfe7ec; overflow: hidden; }
+.intro-card .intro-range figcaption { margin-top: 2px; white-space: normal; line-height: 1.25; }
 .intro-range .map-credit { font-size: .68rem; }
 .range-map .range-base { filter: grayscale(1) brightness(1.1) contrast(.85); }   /* pale, so the squares stand out */
 .range-map .leaflet-control-zoom { margin: 4px 0 0 4px; }
 .range-map .leaflet-control-zoom a { width: 22px; height: 22px; line-height: 22px; font-size: 14px; }
-.intro-card:has(.intro-range) .intro-photos { --ph: calc(100dvh - 405px); }
-.intro-card:has(.intro-range):has(.rl-banner) .intro-photos { --ph: calc(100dvh - 465px); }
+.intro-card:has(.intro-range) .intro-photos { --ph: calc(100dvh - 420px); }
+.intro-card:has(.intro-range):has(.rl-banner) .intro-photos { --ph: calc(100dvh - 480px); }
 @media (max-width: 800px) {
   .intro-info { gap: 10px; }
   .intro-card figure.intro-range { flex-basis: 42%; margin-top: 6px; }
-  .range-map { height: 96px; }
   .range-map .leaflet-control-zoom { display: none; }   /* pinch or double-tap to zoom */
-  .intro-card .intro-range figcaption { white-space: normal; line-height: 1.2; }
   .intro-card:has(.intro-range) .intro-photos { height: clamp(140px, calc(100dvh - 490px), 440px); }
   .intro-card:has(.intro-range):has(.rl-banner) .intro-photos { height: clamp(120px, calc(100dvh - 570px), 400px); }
 }

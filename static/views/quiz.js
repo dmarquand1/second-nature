@@ -39,7 +39,7 @@ function QuizView(deckId) {
     if (q.intro) urls.push(...q.intro.photos.map((p) => p.url), ...q.intro.lookalikes.map((l) => l.photo_url));
     urls.push(...q.choices.filter((c) => c.photo).map((c) => c.photo.url));   // for "compare after a mix-up"
     urls.forEach((u) => { const im = new Image(); im.src = u; });
-    if (q.intro) quizPrefetchRange(q.intro.taxon.id, q.location);   // the meet card's range map
+    if (q.intro) quizPrefetchRange(q.intro.taxon.id);   // the meet card's range map
   }
 
   // Keep AHEAD questions in preparation. Stop at the first "done".
@@ -160,7 +160,7 @@ function QuizView(deckId) {
     if (!q0.done) sciMode = !!q0.scientific_names;
     showQueue(current.counts);
     if (current.done) return showDone(current.counts);
-    if (current.intro) quizPrefetchRange(current.intro.taxon.id, current.location);   // if not already
+    if (current.intro) quizPrefetchRange(current.intro.taxon.id);   // if not already
     // A new species (0.9.5): you guess first, then meet it (see rateAndNext).
 
     answered = false; result = null; photoIndex = 0;
@@ -401,7 +401,7 @@ function QuizView(deckId) {
     if (window.scrollY > 0) window.scrollTo({ top: 0 });
     // The range map (0.13.0) comes a moment after the card, so it never holds up the photos
     // or the button. Its tiles were fetched ahead with the question (quizPrefetchRange).
-    setTimeout(() => { if (meeting && current === q) rangeMap = quizRangeMap(t.id, q.location, rangeMap); }, 100);
+    setTimeout(() => { if (meeting && current === q) rangeMap = quizRangeMap(t.id, rangeMap); }, 100);
     fillAhead();
   }
   function introNext() {
@@ -784,51 +784,38 @@ function quizDrawMap(loc, map) {
 // Range map on the meet card (0.13.0): where the species has been seen, from iNaturalist's own
 // map tiles (squares coloured by how many research-grade, wild observations fall in each), over
 // a pale OpenStreetMap. Works for any species anywhere, with no extra request: the tiles are
-// pictures, like the photos. It opens on the place the photo was taken, zoomed out to show the
-// region around it (zoom in or drag to see more). Not a true range map: it shows where people
-// have recorded it, so well-watched countries look busier.
+// pictures, like the photos. It shows the whole world (60°S to 75°N; the box has the same shape),
+// so you see the range at a glance; zoom in or drag to see more. Not a true range map: it shows
+// where people have recorded it, so well-watched countries look busier.
 const RANGE_COLOUR = "#e8590c";
 const RANGE_MAX_ZOOM = 7;
-// Phones have a smaller box, so further out.
-function rangeZoom() { return window.matchMedia("(max-width: 800px)").matches ? 1 : 2; }
-function rangeCentre(loc) {
-  // Keep away from the poles, where a small box at this zoom would show mostly empty map.
-  if (!loc || loc.lat == null) return [25, 10];
-  return [Math.max(-55, Math.min(60, loc.lat)), loc.lng];
-}
+const RANGE_WORLD = [[-60, -180], [75, 180]];
 function rangeGridUrl(taxonId) {
   return `https://api.inaturalist.org/v1/grid/{z}/{x}/{y}.png?taxon_id=${encodeURIComponent(taxonId)}`
     + `&verifiable=true&captive=false&color=${encodeURIComponent(RANGE_COLOUR)}`;
 }
 // Draws the range map in #range-map; returns it (removing the old one).
-function quizRangeMap(taxonId, loc, old) {
+function quizRangeMap(taxonId, old) {
   if (old) old.remove();
   const el = document.getElementById("range-map");
   if (!el || !taxonId || typeof L === "undefined") return null;
+  // The whole world fits a small box at a zoom below 0: zoomSnap 0 allows in-between zooms,
+  // and the tiles of zoom 0 are shown smaller (minNativeZoom).
   // The credits are written under the map (the caption), where they fit better than on it.
   const m = L.map(el, { zoomControl: true, attributionControl: false, scrollWheelZoom: false,
-                        minZoom: 0, maxZoom: RANGE_MAX_ZOOM, worldCopyJump: true })
-    .setView(rangeCentre(loc), rangeZoom());
+                        zoomSnap: 0, zoomDelta: 1, minZoom: -2, maxZoom: RANGE_MAX_ZOOM })
+    .fitBounds(RANGE_WORLD, { padding: [0, 0] });
+  const tiles = { minZoom: -2, minNativeZoom: 0, maxZoom: RANGE_MAX_ZOOM };
   // OpenStreetMap tile policy: this exact address, and the credit must stay visible (caption).
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: RANGE_MAX_ZOOM, className: "range-base" }).addTo(m);
-  L.tileLayer(rangeGridUrl(taxonId), { maxZoom: RANGE_MAX_ZOOM, className: "range-grid" }).addTo(m);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { ...tiles, className: "range-base" }).addTo(m);
+  L.tileLayer(rangeGridUrl(taxonId), { ...tiles, className: "range-grid" }).addTo(m);
   return m;
 }
-// Fetch ahead the few iNaturalist tiles the range map will open on, while you answer the
-// question, so the map is there at once on the meet card. Base map tiles are left to load
-// when shown (OpenStreetMap asks apps not to fetch its tiles ahead).
-function quizPrefetchRange(taxonId, loc) {
+// Fetch ahead the one iNaturalist tile (the whole world) the range map opens on, while you
+// answer the question, so the map is there at once on the meet card. Base map tiles are left
+// to load when shown (OpenStreetMap asks apps not to fetch its tiles ahead).
+function quizPrefetchRange(taxonId) {
   if (!taxonId || typeof L === "undefined") return;
-  const z = rangeZoom(), n = 2 ** z, [lat, lng] = rangeCentre(loc);
-  const r = (lat * Math.PI) / 180;
-  const fx = ((lng + 180) / 360) * n, fy = ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n;
-  const x0 = Math.floor(fx - 0.5), y0 = Math.floor(fy - 0.5);
-  const url = rangeGridUrl(taxonId);
-  for (const dx of [0, 1]) for (const dy of [0, 1]) {
-    const y = y0 + dy;
-    if (y < 0 || y >= n) continue;
-    const x = (((x0 + dx) % n) + n) % n;
-    const im = new Image();
-    im.src = url.replace("{z}", z).replace("{x}", x).replace("{y}", y);
-  }
+  const im = new Image();
+  im.src = rangeGridUrl(taxonId).replace("{z}", 0).replace("{x}", 0).replace("{y}", 0);
 }

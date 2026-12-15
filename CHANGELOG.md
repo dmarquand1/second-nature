@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.1 (2026-12-15) - range map shows the whole world
+
+- The meet card's range map now shows **the whole world** (60°S to 75°N) instead of starting on the
+  place the photo was taken, so the range is clear at a glance. The box has the world map's shape
+  (`aspect-ratio: 1.9`) and the map fits the world into it (`fitBounds`, in-between zooms allowed).
+- Only one iNaturalist tile (the whole world) is fetched ahead while you answer, instead of 4.
+- The map credits wrap onto two lines on a laptop too, so they're never cut off; the photos give up
+  about 15 px more for it. Still one screen, no scrolling.
+
 ## 0.13.0 (2026-12-15) - range map on the meet card
 
 - **"Where it's been seen"**: step 1 of the meet card has a small map beside the description,
