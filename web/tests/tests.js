@@ -162,6 +162,21 @@ test("question: 4 choices (the default) incl. the answer, photos straight from i
   ok(q.choices.every((c) => c.photo && c.photo.url && c.photo.license_name), JSON.stringify(q.choices));
 });
 
+test("compare after a mix-up: a species whose iNaturalist photo isn't open gets one of its own saved photos", async () => {
+  const d = await listDeck();
+  // Like the European Robin: its default photo on iNaturalist is "all rights reserved".
+  for (const t of IQ.store.all("taxa")) await IQ.store.update("taxa", t.id, { photo_license: null });
+  const q = await api2("GET", `/api/decks/${d.id}/next`);
+  const asked = IQ.store.get("questions", q.question_id), answerId = IQ.store.get("cards", asked.card_id).taxon_id;
+  const right = q.choices.find((c) => c.id === answerId);
+  ok(right.photo && right.photo.url.includes("inaturalist-open-data") && right.photo.license_name === "CC BY", JSON.stringify(right));
+  const own = IQ.store.get("observations", asked.observation_id).photos.map((p) => p.url.replace("/large.", "/medium."));
+  const others = IQ.store.where("observations", (o) => o.taxon_id === answerId && o.id !== asked.observation_id).length;
+  if (others) ok(!own.includes(right.photo.url), "not the question's own photo when there's another");
+  const closed = q.choices.filter((c) => !IQ.store.get("taxa", c.id).photo_license);
+  ok(closed.length && closed.every((c) => !c.photo || !c.photo.url.includes("img.test")), "never a closed default photo");
+});
+
 test("look-alikes: a thrush gets other thrushes", async () => {
   const d = await listDeck(["Turdus merula"]);
   const q = await api2("GET", `/api/decks/${d.id}/next`);

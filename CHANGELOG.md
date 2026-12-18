@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.15.1 (2026-12-18) - photo fix
+
+- After a mix-up, the comparison showed "No photo" for a species whose default iNaturalist photo
+  isn't openly licensed (e.g. European Robin). It now uses one of that species' saved photos,
+  preferably not the one just shown (`choiceOf` in `static/local/quiz.js`).
+- Test: "compare after a mix-up: a species whose iNaturalist photo isn't open gets one of its own
+  saved photos" in `web/tests/tests.js`.
+
 ## 0.15.0 (2026-12-18) - spaced repetition tuned to you, and polish
 
 - **Spaced repetition tuned to you** (website): with at least 400 answers, 100 of them a day or

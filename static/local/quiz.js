@@ -196,10 +196,19 @@ IQ.quiz = (() => {
   }
 
   // A species as an answer option, with its typical photo (for "compare after a mix-up").
-  function choiceOf(t) {
+  // A species as an answer option, with a typical photo of it (for "compare after a mix-up").
+  // Its iNaturalist default photo if we may show it; if that one isn't openly licensed (the
+  // European Robin's is "all rights reserved", for one), the best photo of it we've already
+  // saved, preferably not the question's own (0.15.1: before, the comparison said "No photo").
+  function choiceOf(t, avoidObsId = null) {
     const p = T.photoFor(t);
+    if (p) return { id: t.id, name: t.name, common_name: t.common_name ?? null,
+                    photo: { url: photoSizes(p).url, attribution: t.photo_attribution ?? null, ...licenceInfo(t.photo_license) } };
+    const saved = storedFor(t.id).filter((o) => !o.dead)
+      .sort((a, b) => (a.id === avoidObsId) - (b.id === avoidObsId) || (b.faves || 0) - (a.faves || 0) || a.id - b.id)[0];
+    const sp = saved && usablePhotos(saved)[0];
     return { id: t.id, name: t.name, common_name: t.common_name ?? null,
-             photo: p ? { url: photoSizes(p).url, attribution: t.photo_attribution ?? null, ...licenceInfo(t.photo_license) } : null };
+             photo: sp ? { url: photoSizes(sp.url).url, attribution: sp.attribution ?? null, ...licenceInfo(sp.license) } : null };
   }
 
   async function nextQuestion(deckId, { practice = false } = {}) {
@@ -248,7 +257,7 @@ IQ.quiz = (() => {
     // Each choice comes with a typical photo of it (its iNaturalist photo), so after a mix-up
     // your pick and the right answer can be compared side by side at once: the page
     // downloads these with the question.
-    const choices = choiceIds.map((id) => choiceOf(S.get("taxa", id)));
+    const choices = choiceIds.map((id) => choiceOf(S.get("taxa", id), obs.id));
     return {
       question_id: q.id, deck_id: deckId,
       // Photographer and licence go with each photo (shown under it), as the licences require.
@@ -425,7 +434,7 @@ IQ.quiz = (() => {
     res.guesses = ids.map((t) => (t != null && S.get("taxa", t) ? T.public(S.get("taxa", t)) : null));
     const wrong = ids.find((t) => t != null && t !== answerId);
     res.compare = wrong != null && S.get("taxa", wrong)
-      ? { right: choiceOf(S.get("taxa", answerId)), pick: choiceOf(S.get("taxa", wrong)) } : null;
+      ? { right: choiceOf(S.get("taxa", answerId), q.observation_id), pick: choiceOf(S.get("taxa", wrong), q.observation_id) } : null;
     if (wrong != null && !res.chosen && S.get("taxa", wrong)) res.chosen = T.public(S.get("taxa", wrong));
     return { ...res, ...out };
   }
