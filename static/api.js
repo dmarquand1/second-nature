@@ -125,6 +125,10 @@ function jobResultHtml(job) {
     return `<div class="job running">${esc(job.message || "Finding species…")} ${progressBar(job.done, job.total)}
       <span class="muted small">${job.done} of ${job.total || "?"} · you can start studying already</span></div>`;
   }
+  if (job.status === "interrupted" && job.paused) {
+    return `<div class="job running">Finding species is paused for today.
+      <span class="muted small">${esc(job.message || "")}</span></div>`;
+  }
   if (job.status === "failed" || job.status === "interrupted") {
     return `<div class="job bad">Finding species ${job.status === "failed" ? "failed" : "was interrupted (the app was stopped)"}.
       ${esc(job.message || "")} You can add the rest from <b>Edit</b>.</div>`;

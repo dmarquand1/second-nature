@@ -72,9 +72,11 @@ IQ.inat = (() => {
   function checkBudget(bg) {
     const n = todayCount().n;
     if (n >= (bg ? cfg.DAILY_BACKGROUND_LIMIT : cfg.DAILY_REQUEST_LIMIT)) {
-      throw IQ.util.error(bg
+      const e = IQ.util.error(bg
         ? "Paused getting decks ready for today, to stay within iNaturalist's daily limit. It carries on tomorrow; studying still works."
         : "This browser has reached today's limit of requests to iNaturalist. Practise what's ready, or come back tomorrow.", 502);
+      e.budget = true;              // jobs.js: a deck build stopped by this carries on tomorrow
+      throw e;
     }
   }
 

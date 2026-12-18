@@ -58,11 +58,13 @@ IQ.config = {
   // iNaturalist's "Alive or Dead" annotation (controlled term 17; value 19 = Dead).
   ALIVE_OR_DEAD_TERM: 17,
   DEAD_VALUE: 19,
-  // Daily request budget per browser. iNaturalist asks API users to stay well under
-  // 10,000 requests a day; background work (warm-up, building big decks) stops at the
-  // lower number so there's always room left for studying.
-  DAILY_REQUEST_LIMIT: 9000,
-  DAILY_BACKGROUND_LIMIT: 7000,
+  // Daily request budget per browser. iNaturalist asks each app to stay well under
+  // 10,000 requests a day, and every player's browser counts towards that, so each one
+  // gets a small share. A normal day of studying needs a few hundred. Background work
+  // (warm-up, building big decks) stops at the lower number so there's always room left
+  // for studying; a deck build it stops carries on the next day.
+  DAILY_REQUEST_LIMIT: 2000,
+  DAILY_BACKGROUND_LIMIT: 1500,
   // The only photo licences the website shows: Creative Commons and public domain.
   // "All rights reserved" photos may not be shown on a public website.
   OPEN_LICENCES: ["cc0", "cc-by", "cc-by-nc", "cc-by-sa", "cc-by-nd", "cc-by-nc-sa", "cc-by-nc-nd"],

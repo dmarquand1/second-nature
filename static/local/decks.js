@@ -96,6 +96,9 @@ IQ.decks = (() => {
         for (let attempt = 1; ; attempt++) {
           try { [taxon, exact] = await resolveName(name, o); break; }
           catch (e) {
+            // The daily request limit: keep what's found so far and stop here; the build
+            // carries on from this name tomorrow (see jobs.js).
+            if (e.budget) { if (batch.length) await add(batch, done); throw e; }
             if (e.status === 502 && attempt < 3 && S.get("decks", deckId)) continue;
             result.not_found.push(`${name} (error: ${e.message})`); taxon = undefined; break;
           }

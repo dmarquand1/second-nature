@@ -274,6 +274,29 @@ test("daily request limit: background stops first, studying keeps a reserve", as
   } finally { [IQ.config.DAILY_REQUEST_LIMIT, IQ.config.DAILY_BACKGROUND_LIMIT] = lim; IQ.settings.set("requests", null); }
 });
 
+test("daily request limit: a deck build pauses, keeps what it found, and carries on next day", async () => {
+  const lim = [IQ.config.DAILY_REQUEST_LIMIT, IQ.config.DAILY_BACKGROUND_LIMIT];
+  IQ.config.DAILY_REQUEST_LIMIT = 100; IQ.config.DAILY_BACKGROUND_LIMIT = 3;
+  try {
+    IQ.settings.set("requests", null);
+    const all = ["Turdus merula", "Song Thrush", "Mistle Thrush", "Redwing", "Fieldfare", "European Robin", "Common Nightingale"];
+    const d = await api2("POST", "/api/decks", { name: "Big", source_type: "list", species: all, introduce_new: false });
+    await IQ.jobs.waitIdle();
+    const build = () => IQ.store.where("jobs", (j) => j.kind === "build" && j.deck_id === d.id).sort((a, b) => b.id - a.id)[0];
+    eq([build().status, !!build().paused], ["interrupted", true], "paused, not failed");
+    ok(/daily limit/.test(build().message));
+    const first = (await api2("GET", `/api/decks/${d.id}`)).num_cards;
+    ok(first > 0 && first < all.length, `kept the species found before the limit (${first})`);
+    for (let day = 2; day <= 3; day++) {                        // a new day: carries on from where it got to
+      IQ.settings.set("requests", null);
+      await IQ.jobs.markInterrupted();
+      await IQ.jobs.waitIdle();
+    }
+    eq(build().status, "done");
+    eq((await api2("GET", `/api/decks/${d.id}`)).num_cards, all.length, "found the rest over the next days");
+  } finally { [IQ.config.DAILY_REQUEST_LIMIT, IQ.config.DAILY_BACKGROUND_LIMIT] = lim; IQ.settings.set("requests", null); }
+});
+
 test("dead organisms: hidden by default, can be shown", async () => {
   const d = await listDeck(["Turdus merula"]);
   eq(d.hide_dead, true);

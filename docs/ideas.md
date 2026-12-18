@@ -35,8 +35,8 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [ ] **Ask for links**: iNatGuessr's maker, identifi.life, ID course tutors, natural history
   societies ([14 Getting found](14-getting-found.md), step 5).
 
-- [ ] Lower the daily iNaturalist request limits per browser, and email iNaturalist
-  (help@inaturalist.org) to tell them about the site.
+- [x] Lower the daily iNaturalist request limits per browser (0.13.2: 2,000 a day, background 1,500)
+- [ ] Email iNaturalist (help@inaturalist.org) to tell them about the site (only you can do this).
 - [ ] Update the remaining GitHub Actions in the publish workflow off Node.js 20 (the
   warning on each run).
 
@@ -66,3 +66,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] How you did today (0.11.0)
 - [x] Type your answer (deck setting): pick from a list of names as you type; a wrong guess shows the ranks you got right, 3 goes, only the first counts (0.12.0)
 - [x] A small range map ("where it's been seen") on the meet card, drawn without holding the card up (0.13.0)
+- [x] Lower daily iNaturalist request limits per browser; a deck build stopped by the limit carries on the next day (0.13.2)

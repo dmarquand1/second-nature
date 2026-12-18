@@ -48,8 +48,11 @@ the same screens.
   [13 Putting it online responsibly](13-compliance.md) for all the rules the
   site follows.
 * **A daily budget**: each browser makes at most 1 request per second (background
-  work one every 2 seconds) and at most 9,000 a day (background work pauses at
-  7,000), within iNaturalist's guidance.
+  work one every 2 seconds) and at most 2,000 a day (background work pauses at
+  1,500). iNaturalist's guidance of 10,000 a day is for the whole site, and every
+  player's browser counts, so each gets a small share; a normal day of studying needs
+  a few hundred. A deck build that reaches the limit keeps what it found, pauses, and
+  carries on from where it got to the next day.
 * **Backs off when asked.** If iNaturalist answers "429 Too Many Requests" (the
   browser often reports it as a failed connection), every request waits 15 s,
   then 30 s, 60 s and so on up to 5 minutes, and the warm-up stops until next time.

@@ -79,6 +79,13 @@ IQ.jobs = (() => {
         await S.update("jobs", id, { status: "done", result: result || {}, finished_at: U.now() });
       } catch (e) {
         console.error(e);
+        // Stopped by the daily request limit: a deck build is only paused, and carries on
+        // from where it got to next time the page opens (markInterrupted); on the same day it
+        // just pauses again, at no cost, until the limit resets.
+        if (e.budget && job.kind === "build") {
+          await S.update("jobs", id, { status: "interrupted", paused: true, message: String(e.message), finished_at: U.now() });
+          continue;
+        }
         await S.update("jobs", id, { status: "failed", message: String(e.message || e).slice(0, 500), finished_at: U.now() });
       }
     }

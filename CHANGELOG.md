@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.13.2 (2026-12-18) - lower daily request limits
+
+- **Lower daily iNaturalist request limits per browser**, before sharing the site more widely:
+  everything stops at **2,000** a day (was 9,000) and background work (warm-up, building decks)
+  at **1,500** (was 7,000). iNaturalist's 10,000-a-day guidance is for the whole site, and every
+  player's browser counts towards it. A normal day of studying needs a few hundred.
+- **Fixed: a deck build that reached the limit now pauses and carries on the next day**, as its
+  message always said. Before, a list build marked every remaining name "not found (error: ...)"
+  and finished, and other builds were marked failed and never carried on. Now it keeps the species
+  found so far, the deck page says "Finding species is paused for today", and the build carries on
+  from where it got to when the page is next opened on a new day.
+- Code: `DAILY_REQUEST_LIMIT`, `DAILY_BACKGROUND_LIMIT` in `static/local/config.js`; `e.budget` in
+  `static/local/inat.js`, `static/local/decks.js`, `static/local/jobs.js`; `jobResultHtml` in
+  `static/api.js`. Test: "daily request limit: a deck build pauses..." in `web/tests/tests.js`.
+
 ## 0.13.1 (2026-12-15) - range map shows the whole world
 
 - The meet card's range map now shows **the whole world** (60°S to 75°N) instead of starting on the
