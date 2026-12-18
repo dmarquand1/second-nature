@@ -26,9 +26,9 @@ async function StatsView(deckId) {
     <div class="tiles">
       ${tile("Answers", t.reviews.toLocaleString(), t.today_reviews ? `${t.today_reviews} today` : "none today")}
       ${tile("Accuracy", pct(t.accuracy), t.today_accuracy != null ? `${pct(t.today_accuracy)} today` : "")}
-      ${tile("Study streak", `${t.streak} day${t.streak === 1 ? "" : "s"}`, `${t.days_studied} days studied`)}
+      ${tile("Study streak", `${t.streak} day${t.streak === 1 ? "" : "s"}`, `${t.days_studied} day${t.days_studied === 1 ? "" : "s"} studied`)}
       ${tile("Known species", (st.young + st.mature).toLocaleString(), `of ${stTotal.toLocaleString()} · ${st.mature} mature`)}
-      ${tile("Time answering", `${t.minutes} min`, "")}
+      ${tile("Time answering", t.minutes || !t.reviews ? `${t.minutes} min` : "under 1 min", "")}
     </div>
 
     <section class="card chart-card">
@@ -90,11 +90,11 @@ async function StatsView(deckId) {
       <div class="strong-list">${s.strongest.map((r) => `<span class="chip">${taxonLabel(r)} <span class="muted small">${r.stability_days} d</span></span>`).join("")}</div>
     </section>` : ""}
 
-    ${s.per_deck.length ? `<section class="card"><h2>Decks</h2><table class="data">
+    ${s.per_deck.length ? `<section class="card"><h2>Decks</h2><div class="table-scroll"><table class="data">
       <thead><tr><th>Deck</th><th class="num">Species</th><th class="num">Studied</th><th class="num">Mature</th><th class="num">Due</th><th class="num">Answers</th><th class="num">Accuracy</th></tr></thead>
       <tbody>${s.per_deck.map((d) => `<tr><td><a href="#/stats/${d.id}">${esc(d.name)}</a></td><td class="num">${d.species}</td>
         <td class="num">${d.studied}</td><td class="num">${d.mature}</td><td class="num">${d.due}</td><td class="num">${d.reviews}</td>
-        <td class="num">${pct(d.accuracy)}</td></tr>`).join("")}</tbody></table></section>` : ""}
+        <td class="num">${pct(d.accuracy)}</td></tr>`).join("")}</tbody></table></div></section>` : ""}
   `;
 
   document.getElementById("deck-pick").addEventListener("change", (e) => {

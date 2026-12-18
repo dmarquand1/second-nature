@@ -27,6 +27,7 @@ const T = (() => {
     for (const t of list.filter((t) => !!t.live === live && (!filter || t.name.includes(filter)))) {
       await IQ.jobs.waitIdle();
       await IQ.store.wipe();
+      IQ.tune.forget();                                  // standard FSRS weights for every test
       if (!live) { FakeInat.reset(); IQ.inat.setMinInterval(0); }
       IQ.util.random = seeded(42);
       IQ.settings.set("openLicenceOnly", true);
@@ -662,6 +663,81 @@ test("deck link: species ids packed small and read back exactly", () => {
   eq(DeckLink.read(`n=f%20u%20c%20k&s=${packed}`).name, "Shared deck");   // checked when opened, too
   eq(DeckLink.read("n=hello"), null);
   ok(DeckLink.read(`s=${packed}`).key === DeckLink.read(`s=${packed}&n=other`).key, "same species, same fingerprint");
+});
+
+// ---- spaced repetition tuned to you (0.15.0) ------------------------------------
+// A pretend learner: the app schedules them with the standard weights, but whether they
+// remember each time comes from their own memory (weights trueW), with dice.
+function simulateLearner(trueW, cards = 60, days = 240, seed = 7) {
+  const F = IQ.fsrs, app = F.make(F.DEFAULT_W), truth = F.make(trueW);
+  let x = seed;
+  const dice = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; };
+  const reviews = [], t0 = 1.75e9;
+  for (let c = 1; c <= cards; c++) {
+    let st = F.newCard(), tr = F.newCard(), t = t0 + c * 3600;
+    while (t < t0 + days * 86400) {
+      const p = tr.stability == null ? 0.7 : truth.retrievability((t - tr.last_review) / 86400, tr.stability);
+      const rating = dice() < p ? F.GOOD : F.AGAIN;
+      reviews.push({ id: reviews.length + 1, card_id: c, deck_id: 1, rating, correct: rating > 1 ? 1 : 0, reviewed_at: t });
+      st = IQ.scheduler.scheduleWith(app, st, rating, t);
+      tr = truth.review(tr, rating, t);
+      t = st.due;
+    }
+  }
+  return reviews;
+}
+
+test("spaced repetition tuned to you: finds how a learner really remembers", async () => {
+  const F = IQ.fsrs;
+  for (const [label, factor] of [["remembers well", 4], ["forgets fast", 0.3]]) {
+    const trueW = F.DEFAULT_W.map((v, i) => (i < 4 ? v * factor : v));
+    const d = IQ.tune.data(simulateLearner(trueW, 150));
+    ok(IQ.tune.enough(d), `${label}: ${d.answers} answers, ${d.spaced} a day or more apart`);
+    const r = await IQ.tune.fit(d.hist);
+    ok(r.after < r.before * 0.98, `${label}: fits better (${r.before.toFixed(4)} → ${r.after.toFixed(4)})`);
+    ok(r.after < IQ.tune.loss(trueW, d.hist).loss + 0.02, `${label}: about as good as the truth`);
+    ok(r.w.every((v, i) => v >= IQ.tune.BOUNDS[i][0] && v <= IQ.tune.BOUNDS[i][1]), `${label}: inside FSRS's limits`);
+    ok(r.w[0] <= r.w[1] && r.w[1] <= r.w[2] && r.w[2] <= r.w[3], `${label}: Again < Hard < Good < Easy`);
+    // On average, the tuned weights predict how often they're right, closer than the standard ones.
+    const std = IQ.tune.loss(F.DEFAULT_W, d.hist), tuned = IQ.tune.loss(r.w, d.hist);
+    const off = (x) => Math.abs(x.predicted - x.actual);
+    ok(off(tuned) < 0.015 && off(tuned) < off(std),
+       `${label}: right ${(100 * std.actual).toFixed(1)}% of the time; predicted ${(100 * std.predicted).toFixed(1)}% standard, ${(100 * tuned.predicted).toFixed(1)}% tuned`);
+    ok(factor > 1 ? r.w[2] > F.DEFAULT_W[2] : r.w[2] < F.DEFAULT_W[2], `${label}: a first Good sticks ${factor > 1 ? "longer" : "less long"}: ${r.w[2]}`);
+  }
+});
+
+test("spaced repetition tuned to you: the quick replay gives the same as FSRS itself", () => {
+  const F = IQ.fsrs, w = F.DEFAULT_W.map((v, i) => (i < 4 ? v * 2 : i === 8 ? v + 0.3 : v));
+  // Some Hard and Easy answers too, and a practice answer before it was due.
+  const revs = simulateLearner(F.DEFAULT_W, 30, 120).map((r, k) => ({ ...r, rating: r.rating === 3 ? [2, 3, 3, 4][k % 4] : r.rating }));
+  revs.push({ id: 9999, card_id: 1, rating: 3, reviewed_at: revs.filter((r) => r.card_id === 1).pop().reviewed_at + 2 * 86400 });
+  const hist = IQ.tune.histories(revs);
+  for (const weights of [F.DEFAULT_W, w]) {
+    const a = IQ.tune.loss(weights, hist), b = IQ.tune.lossByReview(weights, hist);
+    eq(a.n, b.n);
+    near(a.loss, b.loss, 1e-9);
+  }
+});
+
+test("spaced repetition tuned to you: needs enough answers, used straight away, can be undone", async () => {
+  const F = IQ.fsrs;
+  await IQ.store.putMany("reviews", simulateLearner(F.DEFAULT_W, 5, 30));
+  let r = await IQ.tune.tuneNow();
+  eq([r.tuned, r.reason], [false, "not enough"]);
+  eq(IQ.tune.saved(), null);
+  await IQ.store.wipe();
+  await IQ.store.putMany("reviews", simulateLearner(F.DEFAULT_W.map((v, i) => (i < 4 ? v * 4 : v))));
+  r = await IQ.tune.tuneNow();
+  ok(r.tuned && IQ.tune.better(r) > 0, JSON.stringify(r));
+  eq(IQ.scheduler.fsrs.w, r.w, "used from the next answer");
+  const std = F.make(F.DEFAULT_W).review(F.newCard(), F.GOOD, 0).scheduled_days;
+  ok(IQ.scheduler.fsrs.review(F.newCard(), F.GOOD, 0).scheduled_days > std, "a new species answered Good comes back later");
+  IQ.scheduler.useWeights(null);
+  IQ.tune.start();                                         // the page opening again
+  eq(IQ.scheduler.fsrs.w, r.w, "kept for next time");
+  IQ.tune.reset();
+  eq([IQ.scheduler.fsrs.w, IQ.tune.saved(), IQ.tune.auto()], [F.DEFAULT_W, null, false], "back to the standard settings");
 });
 
 // ---- daily challenge (0.10.0) -------------------------------------------------

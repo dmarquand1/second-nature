@@ -1,7 +1,7 @@
 // The website version's "backend": the screens call the same /api/... addresses
 // as the local app, and this answers them inside the browser instead of a server.
 // (static/api.js sends requests here when IQ.router exists.)
-IQ.VERSION = "0.14.0";
+IQ.VERSION = "0.15.0";
 
 IQ.ready = (async () => {
   await IQ.store.open();
@@ -10,6 +10,7 @@ IQ.ready = (async () => {
   try { if (navigator.storage && navigator.storage.persist) IQ.persisted = await navigator.storage.persist(); } catch {}
   await IQ.jobs.markInterrupted();          // jobs only run while the page is open
   await IQ.scheduler.replayOnce().catch(() => {});   // undo intervals inflated by practice (before 0.5.4)
+  IQ.tune.start();                                    // spaced repetition tuned to you (0.15.0)
   await IQ.decks.photosAnyOnce().catch(() => {});
   await IQ.quiz.retireFavouritePoolsOnce().catch(() => {});  // photo pools were most-favourited first (before 0.6.3)      // old default favoured favourited photos (before 0.6.1)
   // Keep what's saved small: tidy away anything that isn't progress (see store.compact).

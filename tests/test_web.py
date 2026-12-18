@@ -566,6 +566,36 @@ def test_phone_never_scrolls_sideways(page):
     assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
     box = page.locator("#reveal").bounding_box()
     assert box["x"] >= 0 and box["x"] + box["width"] <= 391
+    # 0.15.0: every other page too (the Stats page's table of decks used to push it wider).
+    page.keyboard.press("Enter")
+    for h in ("#/", "#/stats", "#/deck/1", "#/deck/1/edit", "#/new", "#/gallery", "#/daily", "#/daily/past",
+              "#/settings", "#/updates", "#/nowhere"):
+        page.goto(page.base + "/play/" + h)
+        page.wait_for_timeout(700)
+        assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0, h
+
+
+def test_small_wording_fixes(page):
+    """0.15.0 polish: a page that doesn't exist offers a way back; Stats says "1 day studied" and
+    "under 1 min" rather than "1 days" and "0 min"."""
+    page.route("https://api.inaturalist.org/**", _fake_inat)
+    page.route("https://inaturalist-open-data.s3.amazonaws.com/**",
+               lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
+    page.goto(page.base + "/play/#/nowhere")
+    page.wait_for_selector("text=Page not found")
+    page.click("text=Your decks")
+    page.wait_for_url("**/#/")
+    page.evaluate("""async () => {
+        const d = await IQ.store.insert('decks', { name: 'D', source_type: 'list', source_params: {}, num_choices: 4,
+                                                   new_per_day: 20, created_at: IQ.util.now() });
+        const c = await IQ.store.insert('cards', { deck_id: d.id, taxon_id: 1, added_at: IQ.util.now(), ...IQ.fsrs.newCard() });
+        await IQ.store.insert('reviews', { deck_id: d.id, card_id: c.id, question_id: 1, correct: 1, rating: 3,
+                                           response_ms: 5000, reviewed_at: IQ.util.now(), card_before: { state: 0 } });
+    }""")
+    page.goto(page.base + "/play/#/stats")
+    page.wait_for_selector(".tiles")
+    tiles = page.inner_text(".tiles")
+    assert "1 day studied" in tiles and "under 1 min" in tiles, tiles
 
 
 def test_loading_bar_while_the_photo_downloads(page):
@@ -598,3 +628,48 @@ def test_loading_bar_while_the_photo_downloads(page):
                lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
     page.wait_for_selector(".choice:not([disabled])", timeout=5000)
     assert page.locator(".loading-box").count() == 0
+
+
+def test_spaced_repetition_tuned_to_you(page):
+    """0.15.0: with enough answers, FSRS's weights are tuned to the player, by itself when the
+    page opens or with Tune now on Settings; kept after a reload; undone with one button."""
+    page.goto(page.base + "/play/#/settings")
+    page.wait_for_selector("#tune-status")
+    assert "Using the standard settings" in page.inner_text("#tune-status")
+    assert page.is_disabled("#tune-now")
+    # A pretend history: 150 species over 8 months, by someone who forgets faster than average.
+    page.evaluate("""async () => {
+        const F = IQ.fsrs, app = F.make(F.DEFAULT_W), truth = F.make(F.DEFAULT_W.map((v, i) => (i < 4 ? v * 0.3 : v)));
+        let x = 7; const dice = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; };
+        const reviews = [], t0 = IQ.util.now() - 240 * 86400;
+        for (let c = 1; c <= 150; c++) {
+            let st = F.newCard(), tr = F.newCard(), t = t0 + c * 3600;
+            while (t < t0 + 240 * 86400) {
+                const p = tr.stability == null ? 0.7 : truth.retrievability((t - tr.last_review) / 86400, tr.stability);
+                const rating = dice() < p ? 3 : 1;
+                reviews.push({ id: reviews.length + 1, deck_id: 1, card_id: c, question_id: reviews.length + 1, rating,
+                               correct: rating > 1 ? 1 : 0, reviewed_at: t, card_before: { state: st.state } });
+                st = IQ.scheduler.scheduleWith(app, st, rating, t); tr = truth.review(tr, rating, t); t = st.due;
+            }
+        }
+        await IQ.store.putMany("reviews", reviews);
+    }""")
+    # Opening the site again tunes by itself, in the background.
+    page.reload()
+    page.wait_for_function("IQ.tune && IQ.tune.saved()", timeout=30000)
+    assert page.evaluate("JSON.stringify(IQ.scheduler.fsrs.w) === JSON.stringify(IQ.tune.saved().w)")
+    assert page.evaluate("JSON.stringify(IQ.scheduler.fsrs.w) !== JSON.stringify(IQ.fsrs.DEFAULT_W)")
+    page.goto(page.base + "/play/#/stats")
+    page.goto(page.base + "/play/#/settings")
+    page.wait_for_selector("#tune-status")
+    status = page.inner_text("#tune-status")
+    assert "Tuned to you" in status and "better than the standard settings" in status, status
+    # Undo it, then tune again by hand.
+    page.click("#tune-reset")
+    page.wait_for_selector("#tune-status:has-text('enough')")
+    assert page.evaluate("JSON.stringify(IQ.scheduler.fsrs.w) === JSON.stringify(IQ.fsrs.DEFAULT_W)")
+    assert not page.is_checked("#tune-auto")
+    page.click("#tune-now")
+    page.wait_for_selector("#tune-status:has-text('Tuned to you')", timeout=30000)
+    page.reload()
+    page.wait_for_function("IQ.tune && IQ.tune.saved() && JSON.stringify(IQ.scheduler.fsrs.w) === JSON.stringify(IQ.tune.saved().w)")

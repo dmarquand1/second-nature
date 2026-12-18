@@ -39,7 +39,9 @@ function route() {
     const m = hash.match(re);
     if (m) { app.innerHTML = ""; view(m); window.scrollTo(0, 0); return; }
   }
-  app.innerHTML = "<p>Page not found.</p>";
+  app.innerHTML = `<div class="card"><h1>Page not found</h1>
+    <p>That address doesn't lead anywhere here. It may be an old or mistyped link.</p>
+    <div class="row wrap"><a class="btn primary" href="#/">Your decks</a><a class="btn" href="#/daily">Today's daily challenge</a></div></div>`;
 }
 
 document.getElementById("nav-help").addEventListener("click", (e) => { e.preventDefault(); Shortcuts.toggle(); });

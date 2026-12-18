@@ -18,31 +18,33 @@ IQ.fsrs = (() => {
                            reps: 0, lapses: 0, scheduled_days: 0, elapsed_days: 0 });
   const clampD = (d) => Math.min(Math.max(d, 1), 10);
 
+  // f.w can be swapped for weights tuned to the player (0.15.0, see tune.js); every
+  // formula reads it each time.
   function make(w = DEFAULT_W, desiredRetention = 0.9) {
     const f = {
-      w, desiredRetention,
+      w: w.slice(), desiredRetention,
       retrievability: (elapsed, s) => Math.pow(1 + FACTOR * Math.max(elapsed, 0) / s, DECAY),
       intervalDays(s) {
         const days = s / FACTOR * (Math.pow(f.desiredRetention, 1 / DECAY) - 1);
         return Math.trunc(Math.min(Math.max(IQ.util.pyRound(days), 1), MAX_INTERVAL_DAYS));
       },
-      initStability: (r) => Math.max(w[r - 1], 0.1),
-      initDifficulty: (r) => clampD(w[4] - Math.exp(w[5] * (r - 1)) + 1),
+      initStability: (r) => Math.max(f.w[r - 1], 0.1),
+      initDifficulty: (r) => clampD(f.w[4] - Math.exp(f.w[5] * (r - 1)) + 1),
       nextDifficulty(d, r) {
-        const delta = -w[6] * (r - 3);
+        const delta = -f.w[6] * (r - 3);
         let dn = d + delta * (10 - d) / 9;
-        dn = w[7] * f.initDifficulty(EASY) + (1 - w[7]) * dn;
+        dn = f.w[7] * f.initDifficulty(EASY) + (1 - f.w[7]) * dn;
         return clampD(dn);
       },
       recallStability(d, s, r, rating) {
-        const hard = rating === HARD ? w[15] : 1, easy = rating === EASY ? w[16] : 1;
-        return s * (1 + Math.exp(w[8]) * (11 - d) * Math.pow(s, -w[9]) * (Math.exp(w[10] * (1 - r)) - 1) * hard * easy);
+        const hard = rating === HARD ? f.w[15] : 1, easy = rating === EASY ? f.w[16] : 1;
+        return s * (1 + Math.exp(f.w[8]) * (11 - d) * Math.pow(s, -f.w[9]) * (Math.exp(f.w[10] * (1 - r)) - 1) * hard * easy);
       },
       forgetStability(d, s, r) {
-        const sn = w[11] * Math.pow(d, -w[12]) * (Math.pow(s + 1, w[13]) - 1) * Math.exp(w[14] * (1 - r));
+        const sn = f.w[11] * Math.pow(d, -f.w[12]) * (Math.pow(s + 1, f.w[13]) - 1) * Math.exp(f.w[14] * (1 - r));
         return Math.min(sn, s);
       },
-      shortTermStability: (s, r) => s * Math.exp(w[17] * (r - 3 + w[18])),
+      shortTermStability: (s, r) => s * Math.exp(f.w[17] * (r - 3 + f.w[18])),
 
       review(card, rating, now) {
         if (![AGAIN, HARD, GOOD, EASY].includes(rating)) throw new Error(`rating must be 1-4, got ${rating}`);
@@ -85,5 +87,5 @@ IQ.fsrs = (() => {
     return f;
   }
 
-  return { NEW, LEARNING, REVIEW, RELEARNING, AGAIN, HARD, GOOD, EASY, DEFAULT_W, FACTOR, newCard, make };
+  return { NEW, LEARNING, REVIEW, RELEARNING, AGAIN, HARD, GOOD, EASY, DEFAULT_W, DECAY, FACTOR, newCard, make };
 })();

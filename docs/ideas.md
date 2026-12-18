@@ -22,7 +22,6 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [ ] **Rare visitors from checklists**: if iNaturalist ever lets searches filter by a
   checklist's "occurrence" (e.g. vagrant), use that instead of the record-count rule.
 - [ ] **Harder modes**: hide the place name until the answer.
-- [ ] **Tune FSRS to you**: optimise the spaced repetition settings from your own answers.
 - [ ] **Own domain name**: easier to remember and share; best done early if at all, since the address
   changes (GitHub Pages supports it).
 - [ ] **Sign-in so progress follows you between devices** (needs a small server; for now,
@@ -68,3 +67,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] A small range map ("where it's been seen") on the meet card, drawn without holding the card up (0.13.0)
 - [x] Lower daily iNaturalist request limits per browser; a deck build stopped by the limit carries on the next day (0.13.2)
 - [x] Past challenges: play any daily challenge since #1, outside the streak; shared results link to their own day (0.14.0)
+- [x] Spaced repetition tuned to you: FSRS weights fitted to your own answers (0.15.0)

@@ -37,10 +37,14 @@ IQ.scheduler = (() => {
   // (practice) leaves its schedule alone. Otherwise answering the same species again and
   // again on one day (e.g. "Keep practising" with a tiny deck) multiplies its interval
   // each time: six Easys in a row gave over 2000 days. Wrong answers always count.
-  function schedule(before, rating, now) {
+  function scheduleWith(f, before, rating, now) {
     if (before.state === F.REVIEW && before.due != null && before.due > now && rating !== F.AGAIN) return { ...before };
-    return fsrs.review(before, rating, now);
+    return f.review(before, rating, now);
   }
+  const schedule = (before, rating, now) => scheduleWith(fsrs, before, rating, now);
+  // Weights tuned to this player (0.15.0, see tune.js), or null for the standard ones. They
+  // apply from each species' next answer; nothing is rescheduled.
+  const useWeights = (w) => { fsrs.w = (w || F.DEFAULT_W).slice(); };
   // Once (v0.5.4): re-run every species' answers with the rule above, to undo intervals
   // that practice had pushed years away. Species without early practice come out the same.
   async function replayOnce() {
@@ -207,6 +211,6 @@ IQ.scheduler = (() => {
     return cards.length > 0;
   }
 
-  return { fsrs, schedule, replayOnce, bringPickBack, LEARN_AHEAD_SECONDS, ratingFromAnswer, dayStart, toState, saveState, applyRating,
+  return { fsrs, schedule, scheduleWith, useWeights, replayOnce, bringPickBack, LEARN_AHEAD_SECONDS, ratingFromAnswer, dayStart, toState, saveState, applyRating,
            queueCounts, orderNew, pickNextCard, isMet, isFresh };
 })();

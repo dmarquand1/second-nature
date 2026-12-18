@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.15.0 (2026-12-18) - spaced repetition tuned to you, and polish
+
+- **Spaced repetition tuned to you** (website): with at least 400 answers, 100 of them a day or
+  more apart, FSRS's 19 weights are fitted to the player's own answers, so species come back
+  sooner for someone who forgets fast and later for someone who doesn't. Automatic (in the
+  background a few seconds after the page opens; again every 14 days once there are a fifth more
+  answers), kept only if it fits better than the standard weights, and applied from each species'
+  next answer (nothing is rescheduled). **Settings → Spaced repetition tuned to you** shows the
+  status, with Tune now, Use the standard settings and an on/off switch. Forgotten after restoring
+  a backup or deleting everything, then tuned again. See docs/07-spaced-repetition.md.
+- How: a lean replay of every answer scores weights by log loss; Adam with finite-difference slopes,
+  FSRS-5's limits, a pull towards the standard weights with little data. 0.5 s for 500 answers.
+- `fsrs.js` reads its weights from `f.w`, so they can change while the page is open;
+  `scheduler.useWeights`, `scheduler.scheduleWith`.
+- **Polish** (from a walk through the whole site as a new player, laptop and phone):
+  - The Stats page's table of decks no longer makes the page wider than a phone (it scrolls in its card).
+  - "1 day studied", not "1 days"; time answering says "under 1 min" instead of "0 min" after a quick answer.
+  - "Page not found" is a proper card with ways back (Your decks, today's daily challenge).
+  - Keyboard hints on buttons ("Enter") are hidden on touch screens, like the other key hints.
+  - The welcome tour says "Tap Study to start" (there are two green buttons on the Decks page).
+  - The Edit page's place box hint no longer gets cut off on a phone.
+- Tests: tuning (pretend learners, the lean replay against FSRS itself, enough answers, undo) in
+  `web/tests/tests.js`; `test_spaced_repetition_tuned_to_you`, `test_small_wording_fixes`, and
+  `test_phone_never_scrolls_sideways` now visits every page, in `tests/test_web.py`.
+
 ## 0.14.0 (2026-12-18) - past challenges
 
 - **Past challenges** (`#/daily/past`, linked from the daily challenge's start and result screens):

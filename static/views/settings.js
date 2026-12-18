@@ -26,6 +26,20 @@ async function SettingsView() {
         : "This browser may clear saved data if space runs low or you don't visit for a while (Safari: 7 days), so keep a backup."}</p>
     </section>
 
+    <section class="card" id="tuning">
+      <h2>Spaced repetition tuned to you</h2>
+      <p class="small">When each species comes back is worked out by FSRS, from settings that fit people on average.
+        Once you've answered enough, it can tune them to how <i>you</i> remember: species come back sooner if you tend
+        to forget them, later if you don't.</p>
+      <p class="small" id="tune-status"></p>
+      <label class="small check"><input type="checkbox" id="tune-auto"> Tune automatically (again every couple of weeks as you answer more)</label>
+      <div class="row wrap">
+        <button class="btn" id="tune-now">Tune now</button>
+        <button class="btn" id="tune-reset">Use the standard settings</button>
+      </div>
+      <p class="muted small">A change applies from each species' next answer: nothing is moved.</p>
+    </section>
+
     <section class="card">
       <h2>Photos</h2>
       <p class="small">Only photos that their photographers have released under a Creative Commons licence or into
@@ -102,6 +116,39 @@ async function SettingsView() {
     showUsage();
   };
 
+  // Spaced repetition tuned to you (0.15.0, static/local/tune.js).
+  const tuneStatus = () => {
+    const s = IQ.tune.saved(), d = IQ.tune.data(), cfg = IQ.config;
+    const el = document.getElementById("tune-status");
+    if (!el) return;
+    if (s) {
+      el.innerHTML = `<b>Tuned to you</b> on ${esc(formatDate(new Date(s.at * 1000).toISOString().slice(0, 10)))}, from
+        ${s.answers.toLocaleString()} answers. It predicts your answers ${IQ.tune.better(s)}% better than the standard settings.`;
+    } else if (!IQ.tune.enough(d)) {
+      el.innerHTML = `Using the standard settings. Tuning needs ${cfg.TUNE_MIN_ANSWERS} answers, ${cfg.TUNE_MIN_SPACED} of them
+        a day or more after you last saw that species. So far: <b>${d.answers.toLocaleString()}</b> and <b>${d.spaced.toLocaleString()}</b>.`;
+    } else {
+      el.innerHTML = `Using the standard settings. You've answered enough (${d.answers.toLocaleString()}) to tune them.`;
+    }
+    document.getElementById("tune-now").disabled = !IQ.tune.enough(d);
+    document.getElementById("tune-reset").classList.toggle("hidden", !s);
+    document.getElementById("tune-auto").checked = IQ.tune.auto();
+  };
+  tuneStatus();
+  document.getElementById("tune-auto").onchange = (e) => IQ.tune.setAuto(e.target.checked);
+  document.getElementById("tune-reset").onclick = () => { IQ.tune.reset(); tuneStatus(); toast("Back to the standard settings."); };
+  document.getElementById("tune-now").onclick = async () => {
+    const btn = document.getElementById("tune-now");
+    btn.disabled = true;
+    const r = await IQ.tune.tuneNow((step, of) => { btn.textContent = `Tuning… ${Math.round(100 * step / of)}%`; })
+      .catch((e) => ({ error: e }));
+    if (!here()) return;
+    btn.textContent = "Tune now";
+    tuneStatus();
+    toast(r.error ? "Couldn't tune, sorry." : r.tuned ? `Tuned: it predicts your answers ${IQ.tune.better(r)}% better.`
+      : r.reason === "no better" ? "The standard settings already fit your answers best, so they're kept." : "Not enough answers yet.", !!r.error);
+  };
+
   document.getElementById("tour").onclick = () => Tutorial.start("intro");
   document.getElementById("deck-tour").onclick = () => Tutorial.start("newDeck");
 
@@ -122,6 +169,7 @@ async function SettingsView() {
       const data = JSON.parse(await readTextFile(file));
       if (!confirm("Replace everything in this browser with this backup?")) return;
       await IQ.store.importData(data);
+      IQ.tune.forget();                       // tuned again from the restored answers
       toast("Backup restored.");
       location.hash = "#/";
     } catch (err) { toast(err instanceof SyntaxError ? "That file isn't an Second Nature backup." : err.message, true); }
@@ -130,6 +178,7 @@ async function SettingsView() {
   document.getElementById("wipe").onclick = async () => {
     if (!confirm("Delete all decks, progress and saved data in this browser? Download a backup first if you might want it.")) return;
     await IQ.store.wipe();
+    IQ.tune.forget();
     toast("Everything deleted.");
     location.hash = "#/";
   };

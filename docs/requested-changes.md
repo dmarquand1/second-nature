@@ -400,6 +400,7 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 
 | Change | Version |
 |---|---|
+| Spaced repetition tuned to you (FSRS weights from your own answers, automatic, Settings card); polish: Stats fits a phone, wording fixes, a proper "page not found", no keyboard hints on touch screens | 0.15.0 |
 | Past challenges: a list of every daily challenge with your scores, play any past day (outside the streak); a shared result links to its own day | 0.14.0 |
 | Lower daily iNaturalist request limits per browser (2,000; background 1,500), and a deck build stopped by the limit pauses and carries on the next day | 0.13.2 |
 | Range map on the meet card ("where it's been seen"), drawn without holding the card up; whole world in 0.13.1 | 0.13.0 |

@@ -53,6 +53,13 @@ IQ.config = {
   MAX_NO_PHOTO_SKIPS: 10,            // species without usable photos one question may skip (and take out)
   NEW_ORDERS: ["random", "added", "common", "rare", "hard", "easy", "grouped", "varied"],
   DESIRED_RETENTION: 0.9,
+  // Spaced repetition tuned to you (0.15.0, static/local/tune.js): needs this many answers,
+  // and this many that came a day or more after the one before; tunes again every few days
+  // once you've answered at least a fifth more.
+  TUNE_AUTO: true,
+  TUNE_MIN_ANSWERS: 400,
+  TUNE_MIN_SPACED: 100,
+  TUNE_EVERY_DAYS: 14,
   DEFAULT_NEW_PER_DAY: 20,
   DAY_STARTS_AT_HOUR: 4,
   // iNaturalist's "Alive or Dead" annotation (controlled term 17; value 19 = Dead).

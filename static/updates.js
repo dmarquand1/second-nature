@@ -5,6 +5,12 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.15.0", date: "18 December 2026", items: [
+      "<b>Spaced repetition tuned to you</b>: once you've answered 400 times, the site learns how quickly <i>you</i> forget, from your own answers, and brings species back at the right moment for you: sooner if you tend to forget them, later if you don't. It happens by itself; see <b>Settings</b> to check it or go back to the standard settings.",
+      "Small fixes: the Stats page fits a phone screen, and a few bits of wording are clearer.",
+    ],
+  },
+  {
     version: "0.14.0", date: "18 December 2026", items: [
       "<b>Past challenges</b>: missed a day? Every daily challenge since the first is now in a list, with your score for the ones you've played. Play any of them: the same photos everyone got on the day. (Played late, they don't count towards your streak.) Find it on the daily challenge's start and result screens.",
       "A shared daily result now links to that day's challenge, so friends who open it the next day still get the same photos.",

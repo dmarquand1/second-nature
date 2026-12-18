@@ -89,6 +89,37 @@ you don't know X or don't know Y, so this checks rather than guesses. Species st
 learned are coming back soon anyway, and species you haven't met are left alone. The result
 says "Your pick (…) comes back soon too".
 
+## Tuned to you (0.15.0, website)
+
+FSRS has 19 numbers ("weights") that describe how memory works: how long a species sticks
+after a first answer, how much a right answer strengthens it, how much a wrong one sets it
+back. The standard weights fit people on average. Once a player has enough answers, the
+website finds the weights that fit **them** (`static/local/tune.js`), so species come back
+sooner for someone who forgets fast and later for someone who doesn't.
+
+* **When:** at least 400 answers (`TUNE_MIN_ANSWERS`), 100 of them a day or more after the
+  one before for that species (`TUNE_MIN_SPACED`). With **Tune automatically** on (the default),
+  it tunes in the background a few seconds after the page opens: the first time there are enough
+  answers, then again every 14 days (`TUNE_EVERY_DAYS`) once there are a fifth more. **Settings →
+  Spaced repetition tuned to you** shows the status and has **Tune now** and **Use the standard settings**.
+* **How:** replay every species' answers with a set of weights and, at each answer that came a
+  day or more after the one before, compare the predicted chance of a right answer (retrievability)
+  with what really happened (log loss). The weights are nudged downhill 200 times (Adam, with
+  slopes found by trying each weight a little up and down), kept inside FSRS-5's limits (the same
+  as the official optimiser, fsrs-rs), with Again < Hard < Good < Easy for first answers, and pulled
+  towards the standard weights when there's little data. They're kept only if they fit better
+  than the standard ones. About half a second for 500 answers, 4 s for 5,000, in the background.
+* **Every answer counts** in the replay, including practice answers that don't move a species'
+  due date (see above): a right answer still shows you remembered. (The replay is a lean copy of
+  `review()` in `fsrs.js`, for speed; a test checks they agree to the last digit.)
+* **Nothing is rescheduled** when the weights change: they apply from each species' next answer.
+* Saved in this browser (`iq.fsrsTuned`), not in backups: after restoring a backup or deleting
+  everything it's forgotten and tunes again from the answers there are. The local app uses the
+  standard weights.
+* Tested with pretend learners whose memory is stronger or weaker than average
+  (`web/tests/tests.js`): the tuned weights predict how often they're right more closely than
+  the standard ones, about as well as their true weights.
+
 ## Settings
 
 | Setting | Where | Default |

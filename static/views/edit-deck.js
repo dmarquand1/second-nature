@@ -47,7 +47,7 @@ async function EditDeckView(deckId) {
         Scientific names only: hide common names, to learn the scientific ones</label>
       <div>
         <label>Focus place (photos and look-alikes come from here)
-          <input id="place-q" autocomplete="off" placeholder="Search a place, or leave empty for worldwide">
+          <input id="place-q" autocomplete="off" placeholder="Search a place, or leave empty">
           <ul id="place-results" class="ac"></ul>
         </label>
         <div id="place-picked" class="picked muted"></div>
