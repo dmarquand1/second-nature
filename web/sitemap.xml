@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The pages search engines should know about. Submit this address in Google Search
      Console and Bing Webmaster Tools: https://dmarquand1.github.io/second-nature/sitemap.xml
-     See docs/14-getting-found.md. -->
+     See docs/14-getting-found.md. Made by tools/build_compare.py: change that, not this file. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://dmarquand1.github.io/second-nature/</loc></url>
   <url><loc>https://dmarquand1.github.io/second-nature/about.html</loc></url>
+  <url><loc>https://dmarquand1.github.io/second-nature/compare/</loc></url>
+  <url><loc>https://dmarquand1.github.io/second-nature/compare/carrion-crow-vs-rook.html</loc></url>
+  <url><loc>https://dmarquand1.github.io/second-nature/compare/common-frog-vs-common-toad.html</loc></url>
+  <url><loc>https://dmarquand1.github.io/second-nature/compare/small-white-vs-green-veined-white.html</loc></url>
+  <url><loc>https://dmarquand1.github.io/second-nature/compare/song-thrush-vs-mistle-thrush.html</loc></url>
+  <url><loc>https://dmarquand1.github.io/second-nature/compare/stoat-vs-weasel.html</loc></url>
+  <url><loc>https://dmarquand1.github.io/second-nature/compare/chiffchaff-vs-willow-warbler.html</loc></url>
+  <url><loc>https://dmarquand1.github.io/second-nature/compare/downy-vs-hairy-woodpecker.html</loc></url>
+  <url><loc>https://dmarquand1.github.io/second-nature/compare/house-finch-vs-purple-finch.html</loc></url>
+  <url><loc>https://dmarquand1.github.io/second-nature/compare/american-crow-vs-common-raven.html</loc></url>
+  <url><loc>https://dmarquand1.github.io/second-nature/compare/monarch-vs-viceroy.html</loc></url>
 </urlset>

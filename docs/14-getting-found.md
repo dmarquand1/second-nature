@@ -38,6 +38,26 @@ about it since 0.9.12, and the steps only you can do. Researched 4 December 2026
 | llms.txt | `web/llms.txt` | The proposed AI summary file (see above). |
 | Publishing | `.github/workflows/pages.yml` | Copies the new files to the website, plus Google's verification file if you add one (step 1). |
 
+## "Tell them apart" pages (December 2026)
+
+Plain pages for pairs of species people often mix up, such as `compare/carrion-crow-vs-rook.html`.
+People search for exactly these ("crow or rook", "downy vs hairy woodpecker") every day, and the quiz
+itself is invisible to search engines, so each page is a way in. Each one has a photo of both species,
+"Check this first", a side-by-side table, "Watch out for", its sources, and **Practise this pair**:
+a shared-deck link (the pair plus a few lookalikes, all new on day one, wrong answers only from the deck).
+
+* **The words:** `tools/compare_pairs.py`. **Every statement comes from a source listed with it**, read
+  when the page was written; the small numbers on the page say which. To add or change a line, check
+  it against a source first, and if no source you can read says it, leave it out. Wrong ID tips
+  would cost the site its credibility with naturalists.
+* **The pages:** `python -m tools.build_compare` writes `web/compare/*.html` and `web/sitemap.xml`
+  from that file. Don't edit those by hand: a test checks they match what the script makes.
+* **Photos** are hotlinked from iNaturalist (open licences only), credited and linked on the page.
+* After publishing, ask Search Console to index the sitemap again (step 2). The pages take weeks to
+  months to rank; GoatCounter's Referrers will show when searches start arriving.
+* Good next pairs: whatever players mix up most (Stats, "Mixed up most"), and whatever people ask
+  about on the iNaturalist forum and r/whatsthisbird.
+
 **No robots.txt.** Search engines only read robots.txt at the very top of a web address
 (`https://dmarquand1.github.io/robots.txt`), not in the `/second-nature/` folder, so a file there
 would be ignored. With none, everything is allowed, which is what we want.

@@ -591,6 +591,28 @@ body { overflow-x: clip; }
 .about-page h2 { margin-top: 1.6rem; }
 .about-page li { margin-bottom: 6px; }
 
+/* ---- Tell them apart pages, web/compare/ (made by tools/build_compare.py) ---- */
+.compare-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+.compare-photos figure { margin: 0; }
+.compare-photos img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); background: var(--grid); }
+.compare-photos figcaption { margin-top: 4px; line-height: 1.35; overflow-wrap: anywhere; }
+.compare-quick { margin: 12px 0; }
+.compare-table th[scope="row"] { color: var(--text); font-weight: 600; width: 22%; vertical-align: top; }
+.compare-table td { vertical-align: top; width: 39%; }
+.compare-table sup, .compare-page li sup { margin-left: 2px; }
+.compare-practise { margin: 22px 0 8px; }
+.compare-practise h2 { margin-top: 0; }
+@media (max-width: 600px) {
+  .compare-photos { gap: 8px; }
+  .compare-table, .compare-table thead, .compare-table tbody, .compare-table tr, .compare-table th, .compare-table td { display: block; width: auto; }
+  .compare-table thead { display: none; }
+  .compare-table tr { border-bottom: 1px solid var(--border); padding: 6px 0; }
+  .compare-table th[scope="row"], .compare-table td { border: 0; padding: 2px 0; }
+  .compare-table td::before { font-weight: 600; color: var(--muted); }
+  .compare-table td:nth-of-type(1)::before { content: attr(data-label) ": "; }
+  .compare-table td:nth-of-type(2)::before { content: attr(data-label) ": "; }
+}
+
 /* ---- Share a deck as a link (0.10.0) ---- */
 .share-box { margin: 10px 0; max-width: 760px; }
 .share-box h2 { margin: 0; }

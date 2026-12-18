@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.16.0 (2026-12-18) - Tell them apart pages
+
+- **Tell them apart** (`web/compare/`): 10 pages for species people often mix up, for search engines
+  and for people: Carrion Crow vs Rook, Common Frog vs Common Toad, Small White vs Green-veined White,
+  Song Thrush vs Mistle Thrush, Stoat vs Weasel, Chiffchaff vs Willow Warbler (Britain); Downy vs Hairy
+  Woodpecker, House Finch vs Purple Finch, American Crow vs Common Raven, Monarch vs Viceroy (North
+  America). Photos, "Check this first", a side-by-side table, "Watch out for", numbered sources, and
+  **Practise this pair** (a shared-deck link). Every statement is from a listed source.
+- Made by `tools/build_compare.py` from `tools/compare_pairs.py`, which also writes `web/sitemap.xml`.
+  Linked from the About page and llms.txt; published by the workflow; served at `/play/compare/` in the
+  local preview. See docs/14-getting-found.md.
+- Tests in `tests/test_getting_found.py`.
+
 ## 0.15.1 (2026-12-18) - photo fix
 
 - After a mix-up, the comparison showed "No photo" for a species whose default iNaturalist photo

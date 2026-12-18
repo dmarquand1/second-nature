@@ -1,5 +1,6 @@
 """FastAPI app: JSON API under /api, frontend served from /static."""
 from contextlib import asynccontextmanager
+import re
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, RedirectResponse
@@ -10,7 +11,7 @@ from . import config, decks, images, jobs, quiz, stats, warmup
 from .db import init_db
 from .inat_client import InatError, get_client
 
-__version__ = "0.15.1"
+__version__ = "0.16.0"
 
 
 @asynccontextmanager
@@ -309,6 +310,20 @@ app.mount("/play/tests", StaticFiles(directory=config.WEB_DIR / "tests"), name="
 def play_about():
     """The About page of the website version (0.9.12)."""
     return FileResponse(config.WEB_DIR / "about.html")
+
+
+@app.get("/play/compare/")
+def play_compare_index():
+    """The "Tell them apart" pages of the website version, made by tools/build_compare.py."""
+    return FileResponse(config.WEB_DIR / "compare" / "index.html")
+
+
+@app.get("/play/compare/{name}.html")
+def play_compare(name: str):
+    path = config.WEB_DIR / "compare" / f"{name}.html"
+    if not re.fullmatch(r"[a-z0-9-]+", name) or not path.is_file():
+        raise HTTPException(404, "No such page")
+    return FileResponse(path)
 
 
 @app.get("/play/tests.html")

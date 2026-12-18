@@ -37,6 +37,8 @@ jobs:
           # About page, sitemap, llms.txt, and Google's verification file if you add one.
           cp web/about.html web/sitemap.xml web/llms.txt _site/
           cp web/google*.html _site/ 2>/dev/null || true
+          # "Tell them apart" pages, made by tools/build_compare.py (docs/14-getting-found.md).
+          cp -r web/compare _site/compare
           cp -r web/tests _site/tests
           cp -r static _site/static
           rm _site/static/index.html      # that page is for the local app only

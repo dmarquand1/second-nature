@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.16.0", date: "18 December 2026", items: [
+      "<b>Tell them apart</b>: guides to species people often mix up, like Carrion Crow and Rook, Stoat and Weasel, or Monarch and Viceroy. Each has photos, the one thing to check first, the differences side by side, and a <b>Practise this pair</b> button that adds a small deck of them and their lookalikes. They're linked from the About page.",
+    ],
+  },
+  {
     version: "0.15.1", date: "18 December 2026", items: [
       "Fixed: after a mix-up, the side-by-side comparison sometimes said \"No photo\" for a species (like the European Robin). It now always shows one of its photos.",
     ],

@@ -10,6 +10,7 @@ Players can make a deck for any group (taxon) in any place, several groups at on
 
 - [Play Second Nature](https://dmarquand1.github.io/second-nature/): the quiz itself (runs in the browser)
 - [About Second Nature](https://dmarquand1.github.io/second-nature/about.html): how it works, who it is for, privacy and credits
+- [Tell them apart](https://dmarquand1.github.io/second-nature/compare/): how to tell apart commonly confused species (e.g. Carrion Crow vs Rook, Downy vs Hairy Woodpecker, Monarch vs Viceroy), with sources
 
 ## Optional
 
