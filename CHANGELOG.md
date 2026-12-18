@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.14.0 (2026-12-18) - past challenges
+
+- **Past challenges** (`#/daily/past`, linked from the daily challenge's start and result screens):
+  every daily challenge since #1, newest first, with its theme and level, and your score and
+  squares for the ones you've played. Nothing is asked of iNaturalist to draw the list.
+- **Play any past day** (`#/daily/12`): worked out from its date like today's, so it's the photos
+  everyone got. One go each. Played late, it's marked so, and doesn't count towards the streak; a
+  result from the day itself is never replaced. A day that hasn't come yet says so.
+- The last 7 past challenges you played keep their photos and answers (`sn.dailyPast`), including
+  yesterday's, which moves there at midnight; older ones show their saved score and squares.
+- **A shared result links to its own day** (`#/daily/3` instead of `#/daily`), so a friend who
+  opens it tomorrow still plays the same challenge.
+- The Daily menu item stays highlighted on these pages.
+- Code: `keyFor`, `archive`, `result`, `shareTextFor`, `saveState` in `static/daily.js`;
+  `DailyPastView`, `savedResult` in `static/views/daily.js`; routes in `static/app.js`.
+  Tests: "daily challenge: past challenges..." in `web/tests/tests.js`, `test_past_challenges` in
+  `tests/test_share_and_daily.py`.
+
 ## 0.13.2 (2026-12-18) - lower daily request limits
 
 - **Lower daily iNaturalist request limits per browser**, before sharing the site more widely:

@@ -228,3 +228,52 @@ def test_daily_challenge_with_a_country_theme(page):
     page.click("#daily-go")
     page.wait_for_selector(".choice:not([disabled])", timeout=20000)
     assert any("place_id=6857" in u and "introduced=false" in u for u in seen)
+
+
+def test_past_challenges(page):
+    """0.14.0: every day since #1 in a list; a past one plays like today's, marked late, outside the streak."""
+    _offline_inat(page)
+    page.goto(page.base + "/play/#/stats")
+    page.wait_for_selector("text=Progress")
+    page.evaluate("""() => {
+        Daily.worldForTests = Array.from({ length: 8 }, (_, i) => ({ id: "t" + i, taxon_id: 12705, name: "Thrushes " + (i + 1), icon: "🐦", level: "easy" }));
+        Daily.todayForTests = "2026-12-08";            // challenge #4
+        [Daily.KEY, Daily.RESULTS, Daily.PAST].forEach((k) => localStorage.removeItem(k));
+    }""")
+    page.set_viewport_size(LAPTOP)
+    page.evaluate("location.hash = '#/daily/past'")
+    page.wait_for_selector(".daily-day")
+    assert page.locator(".daily-day").count() == 4
+    assert "Today" in page.locator(".daily-day").first.inner_text()
+    _shot(page, "daily-past-laptop")
+    page.locator(".daily-day").nth(2).click()      # challenge #2
+    page.wait_for_url("**/#/daily/2")
+    page.wait_for_selector("#daily-go")
+    text = page.inner_text(".daily-start")
+    assert "#2" in text and "streak" in text
+    page.click("#daily-go")
+    n, total = 0, 1
+    while n < total:
+        page.wait_for_selector(".choice:not([disabled])", timeout=20000)
+        total = page.evaluate("Daily.total(JSON.parse(localStorage.getItem(Daily.PAST))['2026-12-06'])")
+        page.keyboard.press("1")
+        page.wait_for_selector("#daily-next")
+        page.keyboard.press("Enter")
+        n += 1
+    page.wait_for_selector(".daily-result")
+    assert "Played late" in page.inner_text(".daily-result")
+    assert page.evaluate("Daily.streak()") == 0
+    assert page.evaluate("Daily.shareText(JSON.parse(localStorage.getItem(Daily.PAST))['2026-12-06'])").endswith("#/daily/2")
+    assert page.evaluate("localStorage.getItem(Daily.KEY) === null"), "today's challenge untouched"
+    page.click("text=Past challenges")
+    page.wait_for_selector(".daily-day.played")
+    assert "/" in page.locator(".daily-day.played").inner_text()
+    page.set_viewport_size(PHONE)
+    page.wait_for_timeout(300)
+    _shot(page, "daily-past-phone")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "no sideways scrolling on a phone"
+    # Opening it again shows the result (one go), and a day that hasn't come yet says so.
+    page.evaluate("location.hash = '#/daily/2'")
+    page.wait_for_selector(".daily-result")
+    page.evaluate("location.hash = '#/daily/9'")
+    page.wait_for_selector("text=No challenge #9 yet")

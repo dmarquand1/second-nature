@@ -1,12 +1,24 @@
 // Daily challenge screen (#/daily, 0.10.0): today's 10 photos, then your result to share.
+// #/daily/12 (0.14.0) is challenge #12, today's or a past one; #/daily/past lists them all.
 // The picking happens in static/daily.js. Uses the quiz's layout, so it fits one screen.
-async function DailyView() {
+async function DailyView(n = null) {
   const app = document.getElementById("app");
-  app.innerHTML = `<div class="card daily-start"><p class="muted">Loading today's challenge…</p></div>`;
+  const todayKey = Daily.today(), latest = Daily.number(todayKey);
+  if (n != null && (n < 1 || n > latest)) {
+    app.innerHTML = `<div class="card daily-start"><h1>No challenge #${esc(String(n))} yet</h1>
+      <p>Today's is #${latest}.</p>
+      <div class="row"><a class="btn primary" href="#/daily">Today's challenge</a><a class="btn" href="#/daily/past">Past challenges</a></div></div>`;
+    return;
+  }
+  const key = n == null ? todayKey : Daily.keyFor(n), past = key !== todayKey;
+  app.innerHTML = `<div class="card daily-start"><p class="muted">Loading ${past ? `challenge #${n}` : "today's challenge"}…</p></div>`;
   const here = stillHere();
   let s;
-  try { s = await Daily.state(); } catch (e) { app.innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
+  try { s = await Daily.state(key); } catch (e) { app.innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
   if (!here()) return;
+  // Played already, but its photos are no longer kept: show the saved score.
+  const saved = Daily.result(key);
+  if (saved && !Daily.finished(s)) return savedResult(app, s, saved);
 
   let map = null, i = 0, alive = true, answered = false, startedTheQuiz = false, current = null;
   const onResize = () => { if (startedTheQuiz) { quizPlaceMap(map); quizFit(map); } };
@@ -31,19 +43,21 @@ async function DailyView() {
   function startCard() {
     const streak = Daily.streak();
     app.innerHTML = `
-      <div class="card daily-start">
+      <div class="card daily-start${past ? " daily-past" : ""}">
         <p class="muted small">Daily challenge #${s.number} · ${esc(formatDate(s.key))}${s.theme.level
           ? ` · <span class="level level-${esc(s.theme.level)}">${esc(Daily.LEVEL_LABEL[s.theme.level])}</span>` : ""}</p>
         <div class="daily-theme"><span class="gallery-icon" aria-hidden="true">${esc(s.theme.icon)}</span><h1>${esc(s.theme.name)}</h1></div>
         <p>${Daily.QUESTIONS} wildlife photos from iNaturalist${s.theme.taxon_id ? (s.theme.place ? `, all seen in ${esc(s.theme.place)}` : ", from all over the world") : ""}:
-          <b>the same ones for everyone today</b>. Name each one,
+          <b>${past ? `the ones everyone got on ${esc(formatDate(s.key))}` : "the same ones for everyone today"}</b>. Name each one,
           then share your score and see how your friends did.</p>
         <ul class="small daily-rules">
-          <li>One go a day. A new challenge every midnight, from easy to expert.</li>
+          ${past ? `<li>A past challenge: one go, and it doesn't count towards your streak.</li>`
+                 : `<li>One go a day. A new challenge every midnight, from easy to expert.</li>`}
           <li>Just for fun: it doesn't change your decks or when species come back.</li>
         </ul>
-        ${streak ? `<p class="small">🔥 ${streak} day${streak === 1 ? "" : "s"} in a row</p>` : ""}
-        <div class="row"><button class="btn primary big" id="daily-go">Start <kbd>Enter</kbd></button><a class="btn" href="#/">Your decks</a></div>
+        ${streak && !past ? `<p class="small">🔥 ${streak} day${streak === 1 ? "" : "s"} in a row</p>` : ""}
+        <div class="row"><button class="btn primary big" id="daily-go">Start <kbd>Enter</kbd></button>
+          <a class="btn" href="#/daily/past">${past ? "All past challenges" : "Past challenges"}</a></div>
       </div>`;
     document.getElementById("daily-go").onclick = startQuiz;
   }
@@ -54,7 +68,7 @@ async function DailyView() {
     document.body.classList.add("quiz-page");
     app.innerHTML = `
       <div class="row between quiz-head">
-        <a href="#/" class="muted">← Decks</a>
+        <a href="${past ? "#/daily/past" : "#/"}" class="muted">← ${past ? "Past challenges" : "Decks"}</a>
         <span class="muted daily-title">Daily #${s.number}${s.theme.level ? ` (${esc(Daily.LEVEL_LABEL[s.theme.level].toLowerCase())})` : ""} · ${esc(s.theme.icon)} ${esc(s.theme.name)}</span>
         <span id="score" class="muted"></span>
       </div>
@@ -70,7 +84,7 @@ async function DailyView() {
 
   async function showQuestion() {
     const quiz = document.getElementById("quiz");
-    quiz.innerHTML = `<div class="loading-box" role="status"><p class="loading-text">Finding today's photo ${i + 1} on iNaturalist…</p>
+    quiz.innerHTML = `<div class="loading-box" role="status"><p class="loading-text">Finding ${past ? "" : "today's "}photo ${i + 1} on iNaturalist…</p>
       <div class="lbar"><span style="width:50%"></span></div></div>`;
     let q;
     try { q = await Daily.question(s, i); } catch (e) {
@@ -175,14 +189,15 @@ async function DailyView() {
           ? ` · <span class="level level-${esc(s.theme.level)}">${esc(Daily.LEVEL_LABEL[s.theme.level])}</span>` : ""}</p>
         <h1>${verdict} ${right} out of ${n}</h1>
         <p class="daily-squares" aria-label="${right} right, ${n - right} wrong">${s.answers.map((a) => (a && a.right ? "🟩" : "🟥")).join("")}</p>
-        ${streak > 1 ? `<p class="small">🔥 ${streak} days in a row</p>` : ""}
+        ${streak > 1 && !past ? `<p class="small">🔥 ${streak} days in a row</p>` : ""}
+        ${s.late ? `<p class="muted small">Played late, on a later day: it doesn't count towards your streak.</p>` : ""}
         <div class="row wrap">
           <button class="btn primary big" id="daily-copy">Copy result</button>
           ${navigator.share ? `<button class="btn big" id="daily-share">Share…</button>` : ""}
-          <a class="btn" href="#/">Your decks</a>
+          <a class="btn" href="#/daily/past">Past challenges</a>
         </div>
         <p class="muted small">Paste it anywhere to compare with friends: it shows your score, not the answers.
-          A new challenge tomorrow.</p>
+          ${past ? "" : "A new challenge tomorrow. "}Missed a day? Play it from <a href="#/daily/past">past challenges</a>.</p>
         <ol class="daily-list small">${s.questions.slice(0, n).map((q, k) => `
           <li class="${s.answers[k] && s.answers[k].right ? "ok" : "bad"}">${s.answers[k] && s.answers[k].right ? "✓" : "✗"}
             <a href="${esc(q.obs.uri)}" target="_blank" rel="noopener">${esc(q.answer.common_name || q.answer.name)}</a></li>`).join("")}</ol>
@@ -203,6 +218,54 @@ async function DailyView() {
     else if (e.key === "ArrowRight") current.setPhoto(1 + (+document.querySelector(".thumbs img.active")?.dataset.i || 0));
   }
   document.addEventListener("keydown", onKey);
+}
+
+// A challenge you've played whose photos are no longer kept (only the last few are): the
+// saved score, to look at or share again.
+function savedResult(app, s, r) {
+  const text = Daily.shareTextFor(r);
+  app.innerHTML = `
+    <div class="card daily-result">
+      <p class="muted small">Daily challenge #${r.n} · ${esc(formatDate(s.key))} · ${esc(r.icon || "")} ${esc(r.theme)}${r.level && Daily.LEVEL_LABEL[r.level]
+        ? ` · <span class="level level-${esc(r.level)}">${esc(Daily.LEVEL_LABEL[r.level])}</span>` : ""}</p>
+      <h1>You got ${r.right} out of ${r.of}</h1>
+      ${r.sq ? `<p class="daily-squares">${r.sq.split("").map((x) => (x === "1" ? "🟩" : "🟥")).join("")}</p>` : ""}
+      <p class="muted small">You've played this one${r.late ? " (late)" : ""}: one go each.</p>
+      <div class="row wrap">
+        <button class="btn primary" id="daily-copy">Copy result</button>
+        <a class="btn" href="#/daily/past">Past challenges</a>
+      </div>
+    </div>`;
+  document.getElementById("daily-copy").onclick = async () => toast((await copyText(text)) ? "Result copied. Paste it to share." : "Couldn't copy, sorry.");
+}
+
+// Past challenges (#/daily/past, 0.14.0): every day since #1, newest first, with your score
+// where you played it. Worked out from the dates, so it needs nothing from iNaturalist.
+async function DailyPastView() {
+  const app = document.getElementById("app");
+  app.innerHTML = `<div class="card"><p class="muted">Loading past challenges…</p></div>`;
+  const here = stillHere();
+  let days;
+  try { days = await Daily.archive(); } catch (e) { app.innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
+  if (!here()) return;
+  const played = days.filter((d) => d.result).length;
+  const row = (d, k) => {
+    const r = d.result, lv = d.theme.level;
+    const label = k === 0 ? "Today" : formatDate(d.key);
+    return `<li><a class="daily-day${r ? " played" : ""}" href="#/daily/${d.number}">
+      <span class="gallery-icon" aria-hidden="true">${esc(r ? r.icon || d.theme.icon : d.theme.icon) || "🗓"}</span>
+      <span class="dd-text"><b>#${d.number} · ${esc(r ? r.theme : d.theme.name)}</b>
+        <span class="muted small">${esc(label)}${lv ? ` · <span class="level level-${esc(lv)}">${esc(Daily.LEVEL_LABEL[lv])}</span>` : ""}</span></span>
+      <span class="dd-score">${r ? `<b>${r.right}/${r.of}</b>${r.sq ? `<span class="small">${r.sq.split("").map((x) => (x === "1" ? "🟩" : "🟥")).join("")}</span>` : ""}`
+        : `<span class="btn${k === 0 ? " primary" : ""}">Play</span>`}</span></a></li>`;
+  };
+  app.innerHTML = `
+    <div class="card daily-archive">
+      <h1>Past challenges</h1>
+      <p class="muted">Every daily challenge so far, the same photos everyone got on the day. Played late,
+        they don't count towards your streak. You've played ${played} of ${days.length}.</p>
+      <ol class="daily-days">${days.map(row).join("")}</ol>
+    </div>`;
 }
 
 // The daily challenge's box at the top of the Decks page.

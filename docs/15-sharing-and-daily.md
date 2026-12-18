@@ -83,12 +83,31 @@ both rude names and nature names, so add any name that was wrongly blocked there
    Second Nature daily #3 🌿
    🦋 British butterflies: 8/10
    🟩🟩🟥🟩🟩🟩🟥🟩🟩🟩
-   https://dmarquand1.github.io/second-nature/#/daily
+   https://dmarquand1.github.io/second-nature/#/daily/3
    ```
+
+   The link opens that day's challenge (0.14.0), so a friend who opens it the next day
+   still gets the same photos.
 
 One go a day, and a new challenge at midnight (your own midnight, like Wordle). If you
 close the page halfway, it carries on where you were; answered photos can't be redone.
 It's just for fun: it doesn't change your decks or when species come back.
+
+### Past challenges (0.14.0)
+
+**Past challenges** (on the start and result screens, or `#/daily/past`) lists every
+challenge since #1, newest first, with its theme and level, and your score and squares where
+you've played it. `#/daily/12` opens challenge #12.
+
+* A past challenge is worked out from its date exactly like today's, so it's the photos
+  everyone got on the day. Two small caveats: iNaturalist's species counts change slowly, so an
+  old day can differ a little; and **changing `static/daily-themes.json` reshuffles which theme
+  past days had**, so add or remove themes only if that's acceptable.
+* One go each, like today's. Played late, it's marked `late` in the saved results and **doesn't
+  count towards the streak**; a result played on the day is never replaced by a late one.
+* Today's challenge is kept under `sn.daily`; past ones under `sn.dailyPast`, by date, the 7 most
+  recently played (yesterday's moves there when a new day starts). Older ones keep just the score
+  and squares in `sn.dailyResults`, and opening one shows that.
 
 ### How everyone gets the same photos without a server
 
@@ -199,7 +218,7 @@ second); on the website it goes through the same polite iNaturalist client as ev
 
 - `web/tests/tests.js` (run by `tests/test_web.py`): the word filter, packing species into a
   link, and the daily picks being the same whatever order iNaturalist lists things in.
-- `tests/test_share_and_daily.py`: clicks through sharing, opening a link, a rude name, and a
-  whole daily challenge, on laptop and phone sizes, checking each screen fits. Set
+- `tests/test_share_and_daily.py`: clicks through sharing, opening a link, a rude name, a
+  whole daily challenge, and a past one from the list (0.14.0), on laptop and phone sizes, checking each screen fits. Set
   `SN_SCREENSHOTS=some/folder` to save pictures of each screen.
 - `tests/test_shared_api.py`: the local app's side (preview, adding a shared deck).

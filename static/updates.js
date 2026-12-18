@@ -5,6 +5,12 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.14.0", date: "18 December 2026", items: [
+      "<b>Past challenges</b>: missed a day? Every daily challenge since the first is now in a list, with your score for the ones you've played. Play any of them: the same photos everyone got on the day. (Played late, they don't count towards your streak.) Find it on the daily challenge's start and result screens.",
+      "A shared daily result now links to that day's challenge, so friends who open it the next day still get the same photos.",
+    ],
+  },
+  {
     version: "0.13.1", date: "15 December 2026", items: [
       "<b>Where it's been seen</b>: when you meet a new species, a small map now shows where people have recorded it on iNaturalist, all over the world. Zoom in or drag it to look closer.",
     ],

@@ -11,7 +11,7 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 
 ## Later
 
-- [ ] **Daily challenge extras**: an archive to play past days, or a "hard mode" day each week.
+- [ ] **Daily challenge extras**: a "hard mode" day each week.
 - [ ] **Gentle daily goal**: e.g. "10 minutes a day", shown with your streak.
 - [ ] **Bird sounds**: "Which bird is singing?" using iNaturalist sound recordings.
 - [ ] **In season now** new-species order: species most often seen at this time of year
@@ -67,3 +67,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] Type your answer (deck setting): pick from a list of names as you type; a wrong guess shows the ranks you got right, 3 goes, only the first counts (0.12.0)
 - [x] A small range map ("where it's been seen") on the meet card, drawn without holding the card up (0.13.0)
 - [x] Lower daily iNaturalist request limits per browser; a deck build stopped by the limit carries on the next day (0.13.2)
+- [x] Past challenges: play any daily challenge since #1, outside the streak; shared results link to their own day (0.14.0)

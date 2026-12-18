@@ -718,6 +718,51 @@ test("daily challenge: levels shown, mixed through the days, gentler wrong answe
     .includes("Gulls of the world (hard): 1/1"));
 });
 
+test("daily challenge: past challenges (0.14.0), played late, kept, not in the streak", async () => {
+  eq([Daily.keyFor(1), Daily.keyFor(28), Daily.number(Daily.keyFor(400))], ["2026-12-05", "2027-01-01", 400]);
+  ok(Daily.shareText({ number: 3, theme: { name: "B" }, answers: [{ right: true }] }).endsWith("#/daily/3"), "the link opens that day");
+  const keys = [Daily.KEY, Daily.RESULTS, Daily.PAST], kept = keys.map((k) => localStorage.getItem(k));
+  const world = Array.from({ length: 8 }, (_, i) => ({ id: `t${i}`, taxon_id: i + 1, name: `G${i}`, icon: "🐦", level: "hard" }));
+  Daily.worldForTests = world;
+  // Play a day without iNaturalist: one question, answered right or wrong.
+  const play = async (key, right = true) => {
+    const s = await Daily.state(key);
+    Object.assign(s, { pool: [], order: [], short: true, questions: [{ answer: { id: 1 } }] });
+    Daily.answer(s, 0, right ? 1 : 2);
+    return s;
+  };
+  try {
+    keys.forEach((k) => localStorage.removeItem(k));
+    Daily.todayForTests = "2026-12-10";                                   // challenge #6
+    const days = await Daily.archive();
+    eq(days.map((d) => d.number), [6, 5, 4, 3, 2, 1], "newest first, from today");
+    eq(days[3].theme.name, Daily.themeFor("2026-12-07", world).name, "the theme everyone got that day");
+    const s = await play("2026-12-07");
+    eq([s.number, s.late], [3, true]);
+    eq([Daily.result("2026-12-07").late, Daily.result("2026-12-07").sq, Daily.streak()], [true, "1", 0], "late: no streak");
+    eq((await Daily.state("2026-12-07")).answers.length, 1, "kept with its answers");
+    eq(Daily.shareTextFor(Daily.result("2026-12-07")).split("\n"), ["Second Nature daily #3 🌿", `🐦 ${s.theme.name} (hard): 1/1`, "🟩",
+       (typeof siteUrl === "function" ? siteUrl() : "https://dmarquand1.github.io/second-nature/") + "#/daily/3"]);
+    eq((await Daily.archive())[3].result.right, 1, "your score in the list");
+    await play("2026-12-10", false);                                       // today's, on the day
+    eq(Daily.streak(), 1);
+    ok(!Daily.result("2026-12-10").late);
+    // The next day, yesterday's goes with the past ones (so it can be shown in full).
+    Daily.todayForTests = "2026-12-11";
+    await Daily.state();
+    eq((await Daily.state("2026-12-10")).answers.length, 1);
+    eq(Daily.streak(), 1, "yesterday's still counts until today's is missed");
+    // Only the most recent few past days keep their photos.
+    Daily.todayForTests = "2026-12-30";
+    for (let d = 12; d <= 29; d++) await play(`2026-12-${d}`);
+    eq(Object.keys(JSON.parse(localStorage.getItem(Daily.PAST))).length, 7);
+    ok(Daily.result("2026-12-12"), "older scores are still kept");
+  } finally {
+    Daily.worldForTests = null; Daily.todayForTests = null;
+    keys.forEach((k, i) => (kept[i] == null ? localStorage.removeItem(k) : localStorage.setItem(k, kept[i])));
+  }
+});
+
 test("daily challenge: only open-licence photos, never dead ones", () => {
   const photo = (code) => ({ url: "https://x/photos/1/square.jpg", license_code: code, attribution: "(c) a" });
   eq(Daily.usable({ id: 1, photos: [photo(null)] }), null);

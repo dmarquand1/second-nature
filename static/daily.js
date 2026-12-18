@@ -18,13 +18,19 @@
 //      (same genus, then family...), with ties settled by the date again.
 // The day is the player's own calendar day, like Wordle.
 //
+// Past challenges (0.14.0): any day since #1 can be played from #/daily/past, worked out from
+// its date in the same way. Played late, it doesn't count towards the streak. Since the date
+// picks from the theme list, changing static/daily-themes.json reshuffles past days too.
+// (iNaturalist's species counts also change slowly, so an old day may differ a little.)
+//
 // Nothing here touches your decks or your spaced repetition schedule.
 const Daily = (() => {
   const FIRST_DAY = "2026-12-05";    // challenge #1
   const QUESTIONS = 10, CHOICES = 4;
   const ID_RANGE = [2e6, 2.4e8];     // observation ids to aim at (all long since taken)
   const OPEN = ["cc0", "cc-by", "cc-by-nc", "cc-by-sa", "cc-by-nd", "cc-by-nc-sa", "cc-by-nc-nd"];
-  const KEY = "sn.daily", RESULTS = "sn.dailyResults";
+  const KEY = "sn.daily", RESULTS = "sn.dailyResults", PAST = "sn.dailyPast";
+  const KEEP_PAST = 7;               // past challenges kept with their photos and answers
 
   const pad = (n) => String(n).padStart(2, "0");
   function today(d) {
@@ -33,6 +39,9 @@ const Daily = (() => {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
   const dayNumber = (key) => { const [y, m, d] = key.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
   const number = (key) => dayNumber(key) - dayNumber(FIRST_DAY) + 1;
+  const keyOfDay = (d) => { const dt = new Date(d * 864e5); return `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`; };
+  // The date of challenge #n (the opposite of number()).
+  const keyFor = (n) => keyOfDay(dayNumber(FIRST_DAY) + n - 1);
 
   // A number from 0 to 1 that depends only on the text (FNV-1a hash, then mixed).
   function rnd(text) {
@@ -154,12 +163,28 @@ const Daily = (() => {
   const load = (k, dflt) => { try { return JSON.parse(localStorage.getItem(k)) ?? dflt; } catch { return dflt; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-  // Today's state: { key, number, theme, place_id, pool, order, cursor, questions, answers }.
+  // A day's state: { key, number, theme, place_id, pool, order, cursor, questions, answers, late }.
+  // Today's is kept under KEY; past days' (the last KEEP_PAST played) under PAST, by date.
+  const pastStates = () => load(PAST, {});
+  function saveState(s) {
+    if (s.key === today()) return save(KEY, s);
+    const all = pastStates();
+    s.saved = Date.now();
+    all[s.key] = s;
+    // Keep the most recently played ones.
+    for (const k of Object.keys(all).sort((a, b) => (all[a].saved || 0) - (all[b].saved || 0)).slice(0, -KEEP_PAST)) delete all[k];
+    save(PAST, all);
+  }
   async function state(key = today()) {
     const s = load(KEY, null);
     if (s && s.key === key && s.v === 1) return s;
+    // Yesterday's (or older) challenge is still under KEY: keep it with the past ones, so the
+    // archive can show it in full.
+    if (s && s.v === 1 && s.key !== key && s.key < today() && !pastStates()[s.key]) saveState(s);
+    const p = pastStates()[key];
+    if (p && p.v === 1) return p;
     const g = themeFor(key, await themes(key));
-    return { v: 1, key, number: number(key),
+    return { v: 1, key, number: number(key), late: key < today(),
              theme: { id: g.id, name: g.name, icon: g.icon || "", limit: g.limit || (g.taxon_id ? 40 : 30), taxon_id: g.taxon_id || null,
                       place_id: g.taxon_id && g.place_id ? g.place_id : null, place: g.place || null,
                       level: LEVEL_LABEL[g.level] ? g.level : null },
@@ -189,7 +214,7 @@ const Daily = (() => {
     s.pool = pool;
     s.place_id = place ? place.id : null;
     s.order = byHash(pool, (t) => `${s.key}|species|${t.id}`).map((t) => t.id);
-    if (s.key === today()) save(KEY, s);
+    saveState(s);
     return s;
   }
 
@@ -207,7 +232,7 @@ const Daily = (() => {
         const obs = await observationFor(s.key, sp, s.place_id);
         if (!obs) continue;                    // no usable photo: the next species takes its place
         s.questions.push({ answer: { id: sp.id, name: sp.name, common_name: sp.common_name }, obs, choices: choicesFor(s.key, sp, s.pool, s.theme.level || "hard") });
-        if (s.key === today()) save(KEY, s);
+        saveState(s);
       }
       if (i >= s.questions.length) { s.short = true; return null; }   // fewer usable species than questions
       return s.questions[i];
@@ -221,10 +246,13 @@ const Daily = (() => {
     if (s.answers[i]) return s.answers[i];
     const a = { pick: pickId, right: pickId === s.questions[i].answer.id };
     s.answers[i] = a;
-    save(KEY, s);
+    saveState(s);
     if (finished(s)) {
       const all = load(RESULTS, {});
-      all[s.key] = { n: s.number, right: score(s), of: s.answers.length, theme: s.theme.name };
+      // A result played on the day is never replaced by one played late.
+      if (all[s.key] && !all[s.key].late) return a;
+      all[s.key] = { n: s.number, right: score(s), of: s.answers.length, theme: s.theme.name, icon: s.theme.icon || "",
+                     level: s.theme.level || null, sq: s.answers.map((x) => (x && x.right ? 1 : 0)).join(""), late: !!s.late };
       // Keep just the last 400 days.
       const keys = Object.keys(all).sort();
       for (const k of keys.slice(0, Math.max(0, keys.length - 400))) delete all[k];
@@ -235,26 +263,43 @@ const Daily = (() => {
   const score = (s) => s.answers.filter((a) => a && a.right).length;
   const finished = (s) => s.answers.filter(Boolean).length >= (s.short ? s.questions.length : total(s)) && s.answers.length > 0;
 
-  // Days in a row with a finished challenge, up to today (or yesterday, if today's isn't done yet).
+  // Days in a row with a challenge finished on the day, up to today (or yesterday, if today's
+  // isn't done yet). Past challenges played late don't count.
   function streak(key = today()) {
     const all = load(RESULTS, {});
+    const onTime = (k) => all[k] && !all[k].late;
     let n = 0, d = dayNumber(key);
-    if (!all[key]) d--;
-    for (;; d--) {
-      const dt = new Date(d * 864e5);
-      const k = `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
-      if (!all[k]) return n;
-      n++;
+    if (!onTime(key)) d--;
+    for (; onTime(keyOfDay(d)); d--) n++;
+    return n;
+  }
+
+  // Every challenge so far, newest first: { key, number, theme, result } (result: yours, if played).
+  async function archive(key = today()) {
+    const list = await themes(key), all = load(RESULTS, {}), out = [];
+    for (let n = number(key); n >= 1; n--) {
+      const k = keyFor(n), g = themeFor(k, list);
+      out.push({ key: k, number: n, result: all[k] || null,
+                 theme: { name: g.name, icon: g.icon || "", level: LEVEL_LABEL[g.level] ? g.level : null } });
     }
+    return out;
   }
+  const result = (key) => load(RESULTS, {})[key] || null;
 
-  // The result to share: no spoilers, just how it went.
+  // The result to share: no spoilers, just how it went. The link opens that day's challenge,
+  // so it still works for a friend who opens it tomorrow (0.14.0).
   function shareText(s) {
-    const squares = s.answers.map((a) => (a && a.right ? "🟩" : "🟥")).join("");
-    const lv = s.theme.level ? ` (${LEVEL_LABEL[s.theme.level].toLowerCase()})` : "";
-    return `Second Nature daily #${s.number} 🌿\n${s.theme.icon ? s.theme.icon + " " : ""}${s.theme.name}${lv}: ${score(s)}/${s.answers.length}\n${squares}\n${typeof siteUrl === "function" ? siteUrl() : "https://dmarquand1.github.io/second-nature/"}#/daily`;
+    return shareLines(s.number, s.theme, score(s), s.answers.length, s.answers.map((a) => (a && a.right ? "🟩" : "🟥")).join(""));
+  }
+  // The same, from a saved result (a day whose photos are no longer kept).
+  const shareTextFor = (r) => shareLines(r.n, { name: r.theme, icon: r.icon, level: r.level }, r.right, r.of,
+                                         (r.sq || "").split("").map((x) => (x === "1" ? "🟩" : "🟥")).join(""));
+  function shareLines(n, theme, right, of, squares) {
+    const lv = theme.level && LEVEL_LABEL[theme.level] ? ` (${LEVEL_LABEL[theme.level].toLowerCase()})` : "";
+    const site = typeof siteUrl === "function" ? siteUrl() : "https://dmarquand1.github.io/second-nature/";
+    return `Second Nature daily #${n} 🌿\n${theme.icon ? theme.icon + " " : ""}${theme.name}${lv}: ${right}/${of}${squares ? `\n${squares}` : ""}\n${site}#/daily/${n}`;
   }
 
-  return { today, number, rnd, themeFor, themes, state, prepare, question, answer, score, finished, total, streak,
+  return { today, number, keyFor, archive, result, shareTextFor, PAST, rnd, themeFor, themes, state, prepare, question, answer, score, finished, total, streak,
            shareText, choicesFor, usable, LEVEL_LABEL, QUESTIONS, CHOICES, KEY, RESULTS, themesForTests: null, worldForTests: null, todayForTests: null, resolveForTests: null };
 })();

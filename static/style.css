@@ -620,6 +620,17 @@ body { overflow-x: clip; }
 .daily-list li { break-inside: avoid; }
 .daily-list li.ok::marker { color: var(--right); }
 .daily-list li.bad::marker { color: var(--wrong); }
+/* Past challenges (0.14.0) */
+.daily-archive { max-width: 640px; margin: 0 auto; }
+.daily-archive h1 { margin: 0 0 4px; }
+.daily-days { list-style: none; padding: 0; margin: 12px 0 0; }
+.daily-day { display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-top: 1px solid var(--border);
+  text-decoration: none; color: inherit; }
+.daily-day:hover { text-decoration: none; background: var(--bg); }
+.daily-day .dd-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.daily-day .dd-text b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.daily-day .dd-score { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.daily-day .dd-score .small { letter-spacing: 0; font-size: .6rem; }
 @media (max-width: 600px) {
   .daily-squares { font-size: 1.35rem; letter-spacing: 1px; }
   .quiz-head .daily-title { font-size: .85rem; }

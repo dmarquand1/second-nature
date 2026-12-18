@@ -4,12 +4,14 @@ const NEW_ORDER_OPTIONS = [["common", "Common species first"], ["random", "Mixed
     ["hard", "Relatives of the ones you find hardest"], ["easy", "Relatives of the ones you know best"],
     ["grouped", "One group at a time (genus by genus)"], ["varied", "Variety first (unlike any you've started)"]];
 
-// Hash router: #/  #/daily  #/shared?...  #/updates  #/new  #/deck/3  #/deck/3/edit  #/quiz/3  #/stats  #/stats/3  #/settings
+// Hash router: #/  #/daily  #/daily/past  #/daily/12  #/shared?...  #/updates  #/new  #/deck/3  #/deck/3/edit  #/quiz/3  #/stats  #/stats/3  #/settings
 const routes = [
   [/^#?\/?$/, () => DecksView()],
   [/^#\/new$/, () => NewDeckView()],
   [/^#\/gallery$/, () => GalleryView()],
   [/^#\/daily$/, () => DailyView()],                       // daily challenge (0.10.0)
+  [/^#\/daily\/past$/, () => DailyPastView()],              // past challenges (0.14.0)
+  [/^#\/daily\/(\d+)$/, (m) => DailyView(+m[1])],            // challenge #12, today's or a past one
   [/^#\/shared\?(.*)$/, (m) => SharedDeckView(m[1])],      // a deck shared as a link (0.10.0)
   [/^#\/deck\/(\d+)$/, (m) => DeckDetailView(+m[1])],
   [/^#\/deck\/(\d+)\/edit$/, (m) => EditDeckView(+m[1])],
@@ -31,7 +33,8 @@ function route() {
   const hash = location.hash || "#/";
   document.querySelectorAll(".topbar nav a").forEach((a) =>
     a.classList.toggle("active", a.getAttribute("href") !== "#" && (hash === a.getAttribute("href") ||
-      (a.getAttribute("href") === "#/stats" && hash.startsWith("#/stats")))));
+      (a.getAttribute("href") === "#/stats" && hash.startsWith("#/stats")) ||
+      (a.getAttribute("href") === "#/daily" && hash.startsWith("#/daily/")))));
   for (const [re, view] of routes) {
     const m = hash.match(re);
     if (m) { app.innerHTML = ""; view(m); window.scrollTo(0, 0); return; }
