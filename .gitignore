@@ -10,6 +10,7 @@ venv/
 # Local database and cache (created when you run the app)
 data/*
 !data/.gitkeep
+analytics/
 
 # Editors / OS
 .vscode/*
@@ -21,3 +22,6 @@ Thumbs.db
 
 # Env files
 .env
+
+# Claude specific files
+CLAUDE.local.md

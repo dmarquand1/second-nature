@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.16.1 (2026-12-20) - visit counts on the About and Tell them apart pages
+
+- The About page and the Tell them apart pages now load the visit counter (`static/local/visits.js`),
+  so GoatCounter shows whether search engines send people to them. They're counted as `/about`,
+  `/compare` and `/compare/<pair>` (e.g. `/compare/stoat-vs-weasel`); the game's screens are counted
+  as before. Same rules: no cookies, off on your own computer and with Do Not Track.
+- `visits.js` works out which page it's on from where it was loaded from, so it works on GitHub
+  Pages and in the local preview (`/play/`). `tools/build_compare.py` adds it to every page it makes.
+- Test: `test_about_and_compare_pages_count_visits` in `tests/test_getting_found.py`.
+
 ## 0.16.0 (2026-12-18) - Tell them apart pages
 
 - **Tell them apart** (`web/compare/`): 10 pages for species people often mix up, for search engines

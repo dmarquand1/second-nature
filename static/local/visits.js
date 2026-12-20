@@ -1,7 +1,8 @@
 // Anonymous visit counts for the website, with GoatCounter (goatcounter.com): free for
 // non-commercial sites, no cookies, nothing stored in the browser, and no way to follow
 // one person around. Each screen someone opens sends one tiny request with only:
-//   - which screen it was, with deck numbers taken out ("/quiz", "/new", "/settings" ...)
+//   - which screen it was, with deck numbers taken out ("/quiz", "/new", "/settings" ...),
+//     or which page, for pages outside the game ("/about", "/compare/stoat-vs-weasel") (0.16.1)
 //   - the site the visitor came from, if any (for example a link on social media)
 //   - the screen size (width, height and pixel density), so phones and laptops can be told apart
 // GoatCounter also sees the browser's IP address and type, like any website, and uses them
@@ -23,6 +24,23 @@ IQ.visits = (() => {
     if (LOCAL_HOSTS.includes(location.hostname)) return false;
     if (navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return false;
     return true;
+  }
+
+  // The page this script is on, relative to the site: "" or "index.html" for the game,
+  // "about.html", "compare/stoat-vs-weasel.html" ... Worked out from where the script itself
+  // was loaded (".../static/local/visits.js"), so it works on GitHub Pages and in /play/.
+  const SCRIPT = document.currentScript && document.currentScript.src;
+  function relativePage(href, scriptSrc) {
+    const base = (scriptSrc || "").split("static/local/visits.js")[0];
+    const path = (href || "").split("#")[0].split("?")[0];
+    return base && path.startsWith(base) ? path.slice(base.length) : "";
+  }
+
+  // Pages outside the game: "about.html" -> "/about", "compare/" -> "/compare",
+  // "compare/monarch-vs-viceroy.html" -> "/compare/monarch-vs-viceroy". The game -> null.
+  function pageName(rel) {
+    const name = (rel || "").replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "").replace(/\/$/, "");
+    return name ? "/" + name : null;
   }
 
   // "#/quiz/12" -> "/quiz", "#/deck/3/edit" -> "/deck/edit", "" -> "/"
@@ -47,7 +65,7 @@ IQ.visits = (() => {
   let last = null, first = true;
   function count() {
     if (!enabled()) return;
-    const screen = screenName(location.hash);
+    const screen = pageName(relativePage(location.href, SCRIPT)) || screenName(location.hash);
     if (screen === last) return;           // the same screen again (for example the next question)
     last = screen;
     new Image().src = countUrl(GOATCOUNTER_CODE, screen, first ? document.referrer : "");
@@ -58,5 +76,5 @@ IQ.visits = (() => {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", count);
   else count();
 
-  return { enabled, screenName, countUrl };
+  return { enabled, screenName, pageName, relativePage, countUrl };
 })();

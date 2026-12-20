@@ -99,6 +99,13 @@ open-licence photos only by default, switchable in Settings.
 
 ## Shipped in v0.4.2
 
+### 57. Count visits on the About and Tell them apart pages
+*Requested 2026-12-20.* Status: **Done (0.16.1)**.
+
+The GoatCounter export showed about 144 visitors in the first 17 days and none from search
+engines, but the About and compare pages (the ones meant to be found by search) weren't counted
+at all. They now are, each under its own name (`/about`, `/compare/stoat-vs-weasel`).
+
 ### 56. More than one group in a deck
 *Requested 2026-12-04.* Status: **Done (0.9.11)**.
 
@@ -400,6 +407,9 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 
 | Change | Version |
 |---|---|
+| Visit counts on the About and Tell them apart pages | 0.16.1 |
+| Tell them apart pages: 10 commonly confused pairs, side by side, with sources and a deck to practise each | 0.16.0 |
+| Fixed: compare after a mix-up showed "No photo" when a species' default photo isn't openly licensed | 0.15.1 |
 | Spaced repetition tuned to you (FSRS weights from your own answers, automatic, Settings card); polish: Stats fits a phone, wording fixes, a proper "page not found", no keyboard hints on touch screens | 0.15.0 |
 | Past challenges: a list of every daily challenge with your scores, play any past day (outside the streak); a shared result links to its own day | 0.14.0 |
 | Lower daily iNaturalist request limits per browser (2,000; background 1,500), and a deck build stopped by the limit pauses and carries on the next day | 0.13.2 |

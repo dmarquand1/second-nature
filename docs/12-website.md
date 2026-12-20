@@ -141,7 +141,8 @@ To see how many people use the website, it can count visits with
 [GoatCounter](https://www.goatcounter.com): free for non-commercial sites, no cookies,
 nothing saved in the player's browser, and no way to follow one person between visits.
 Each screen a player opens sends one tiny request saying only which screen it was, with
-deck numbers taken out (`/quiz`, `/new`, `/settings`...), the screen size (so you can
+deck numbers taken out (`/quiz`, `/new`, `/settings`...), or which page for the pages outside
+the game (`/about`, `/compare`, `/compare/stoat-vs-weasel`, since 0.16.1), the screen size (so you can
 see phones vs laptops), plus the site they came from
 on their first screen. Opening the next question doesn't count again. Nothing is sent
 from your own computer (`localhost`) or from browsers set to Do Not Track.
@@ -171,7 +172,7 @@ To turn counting off again, set the code back to `""`.
 | `static/local/fsrs.js`, `scheduler.js` | Spaced repetition (same numbers as `app/fsrs.py`, checked by a test) |
 | `static/local/taxa.js`, `decks.js`, `distractors.js`, `quiz.js`, `warmup.js`, `stats.js`, `jobs.js` | Same as the Python modules with the same names |
 | `static/local/router.js` | Answers the screens' `/api/...` requests |
-| `static/local/visits.js` | Anonymous visit counts with GoatCounter (off until its code is filled in) |
+| `static/local/visits.js` | Anonymous visit counts with GoatCounter (off until its code is filled in); also loaded by `web/about.html` and the `web/compare/` pages |
 | `static/updates.js` | What's new page (add an entry for each version players would notice) |
 | `static/starter.js` | The starter deck a first-time player gets (big cats of the world, twelve species) |
 | `static/tutorial.js` | Guided tours (welcome tour, New deck tour): highlights each part of the screen and waits for each step (shared with the local app) |

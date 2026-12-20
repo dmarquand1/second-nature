@@ -150,6 +150,7 @@ def page(p):
 {more}
     </ul>
   </main>
+  <script src="../static/local/visits.js"></script>
 </body>
 </html>
 """
@@ -171,6 +172,7 @@ def index():
     </ul>
     <p><a class="btn primary" href="../">Play Second Nature</a> <a class="btn" href="../about.html">About</a></p>
   </main>
+  <script src="../static/local/visits.js"></script>
 </body>
 </html>
 """

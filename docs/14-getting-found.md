@@ -142,7 +142,9 @@ time, written by you, saying what it is and that it's free:
 
 ### 6. See what's working
 
-* **GoatCounter** → Referrers: which sites people arrived from.
+* **GoatCounter** → Referrers: which sites people arrived from. The About and Tell them apart pages
+  are counted too (since 0.16.1), as `/about`, `/compare` and `/compare/<pair>`: visitors from
+  Google or Bing landing there are the sign that search is working.
 * **Search Console** → Performance (after a couple of weeks): what people googled to find you.
 
 ## Things to avoid

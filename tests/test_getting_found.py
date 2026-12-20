@@ -147,3 +147,13 @@ def test_compare_pages_are_served_in_the_local_preview(fake):
         assert r.status_code == 200 and "how to tell them apart" in r.text
         assert c.get("/play/compare/nope.html").status_code == 404
         assert c.get("/play/compare/..%2Fabout.html").status_code == 404
+
+
+def test_about_and_compare_pages_count_visits():
+    """0.16.1: pages outside the game load the visit counter too, so GoatCounter shows whether
+    search engines send people to them (they're counted as /about, /compare, /compare/<pair>)."""
+    about = (config.WEB_DIR / "about.html").read_text(encoding="utf-8")
+    assert '<script src="static/local/visits.js' in about
+    for name in ["index"] + [p["slug"] for p in PAIRS]:
+        html = (config.WEB_DIR / "compare" / f"{name}.html").read_text(encoding="utf-8")
+        assert '<script src="../static/local/visits.js"></script>' in html, name
