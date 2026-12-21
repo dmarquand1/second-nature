@@ -21,7 +21,7 @@ async function EditDeckView(deckId) {
       <label>Description (optional) <input id="e-desc" value="${esc(d.description || "")}" placeholder="e.g. Thrushes for the spring survey"></label>
       <div class="row wrap">
         <label>How you answer
-          <select id="e-mode">${[["choices", "Multiple choice"], ["typed", "Type the name (harder)"]].map(([v, t]) =>
+          <select id="e-mode">${[["choices", "Multiple choice"], ["photos", "Pick the photo"], ["typed", "Type the name (harder)"]].map(([v, t]) =>
             `<option value="${v}" ${(d.answer_mode || "choices") === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
         <label>New species per day <input id="e-new" type="number" min="0" max="500" value="${d.new_per_day}"></label>
         <label>Choices per question

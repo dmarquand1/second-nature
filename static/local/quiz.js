@@ -211,6 +211,31 @@ IQ.quiz = (() => {
              photo: sp ? { url: photoSizes(sp.url).url, attribution: sp.attribution ?? null, ...licenceInfo(sp.license) } : null };
   }
 
+  // Pick the photo (0.17.0): the question's own photo plus one photo of each lookalike, from
+  // a real observation like the question's (never the species' polished iNaturalist photo,
+  // which would stand out). Same rules as the question's photo: the deck's place first,
+  // dead ones left out, least shown first. Lookalikes with no photo we can use are skipped
+  // (pick() gave a couple of spares). Shuffled. Each tile: the species and its photo.
+  function photoTile(t, o) {
+    const p = usablePhotos(o)[0];
+    return { id: t.id, name: t.name, common_name: t.common_name ?? null,
+             photo: { ...photoSizes(p.url), attribution: p.attribution ?? null, ...licenceInfo(p.license),
+                      observation_id: o.id, place_guess: o.place_guess ?? null, observed_on: o.observed_on ?? null } };
+  }
+  async function photoTiles(targetId, obs, distractors, want, deck) {
+    const tiles = [photoTile(S.get("taxa", targetId), obs)];
+    for (const d of distractors) {
+      if (tiles.length > want) break;
+      let o = null;
+      try { o = await nextObservation(d.id, deck.place_id, {}, deck.hide_dead !== false, deck.photo_choice || "any"); }
+      catch (e) { if (e.status !== 502) throw e; }
+      if (!o || !usablePhotos(o).length) continue;
+      tiles.push(photoTile(S.get("taxa", d.id) || d, o));
+      await S.update("observations", o.id, { times_shown: (o.times_shown || 0) + 1, last_shown: U.now() });
+    }
+    return U.shuffle(tiles);
+  }
+
   async function nextQuestion(deckId, { practice = false } = {}) {
     const deck = S.get("decks", deckId);
     if (!deck) throw U.error("Deck not found.", 404);
@@ -239,16 +264,20 @@ IQ.quiz = (() => {
       counts = Sch.queueCounts(deckId);
     }
     if (!obs) throw U.error("No research-grade photos found for these species on iNaturalist.");
-    const typed = deck.answer_mode === "typed";
-    let choiceIds = [];
+    const typed = deck.answer_mode === "typed", photoMode = deck.answer_mode === "photos";
+    let choiceIds = [], tiles = null;
     if (typed) {
       // Typed answers (0.12.0): no choices. Look up the species' family, genus etc. now, so
       // the ranks you got right can be shown at once after a wrong guess.
       try { await ancestorLadder(card.taxon_id); } catch (e) { if (e.status !== 502) console.warn(e); }
     } else {
-      const distractors = await IQ.distractors.pick(card.taxon_id, deck.num_choices - 1,
+      const want = deck.num_choices - 1;
+      const distractors = await IQ.distractors.pick(card.taxon_id, photoMode ? want + cfg.PHOTO_SPARE_LOOKALIKES : want,
         { deckId, placeId: deck.place_id, lat: obs.latitude, lng: obs.longitude });
-      choiceIds = U.shuffle([card.taxon_id, ...distractors.map((d) => d.id)]);
+      if (photoMode) {
+        tiles = await photoTiles(card.taxon_id, obs, distractors, want, deck);
+        choiceIds = tiles.map((t) => t.id);
+      } else choiceIds = U.shuffle([card.taxon_id, ...distractors.map((d) => d.id)]);
     }
     const intro = Sch.isFresh(card) && deck.introduce_new !== false ? await buildIntro(card, deck, obs) : null;
     const q = await S.insert("questions", { deck_id: deckId, card_id: card.id, observation_id: obs.id, choices: choiceIds,
@@ -257,7 +286,7 @@ IQ.quiz = (() => {
     // Each choice comes with a typical photo of it (its iNaturalist photo), so after a mix-up
     // your pick and the right answer can be compared side by side at once: the page
     // downloads these with the question.
-    const choices = choiceIds.map((id) => choiceOf(S.get("taxa", id), obs.id));
+    const choices = tiles || choiceIds.map((id) => choiceOf(S.get("taxa", id), obs.id));
     return {
       question_id: q.id, deck_id: deckId,
       // Photographer and licence go with each photo (shown under it), as the licences require.
@@ -267,8 +296,10 @@ IQ.quiz = (() => {
                   place_guess: obs.place_guess },
       observed_on: obs.observed_on, choices, is_new: Sch.isFresh(card), counts,
       scientific_names: !!deck.scientific_names,   // show scientific names only (0.10.1)
-      answer_mode: typed ? "typed" : "choices",     // type your answer (0.12.0)
+      answer_mode: typed ? "typed" : photoMode ? "photos" : "choices",     // typed (0.12.0), pick the photo (0.17.0)
       guesses: typed ? cfg.TYPED_GUESSES : null,
+      // Pick the photo: the species to find (its name is the question).
+      ask: photoMode ? (({ name, common_name }) => ({ name, common_name: common_name ?? null }))(S.get("taxa", card.taxon_id)) : null,
       intro,
     };
   }

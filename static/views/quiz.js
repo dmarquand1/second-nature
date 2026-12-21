@@ -151,8 +151,9 @@ function QuizView(deckId) {
     if (!alive) return;
     if (!q0.done) {
       // Wait for the first photo, so the question appears whole rather than as a black box.
-      loading.step("Downloading the photo…", 95);
-      await photoReady(q0.photos[0].url);
+      loading.step(q0.answer_mode === "photos" ? "Downloading the photos…" : "Downloading the photo…", 95);
+      if (q0.answer_mode === "photos") await Promise.all(q0.choices.map((c) => photoReady(c.photo && c.photo.url)));
+      else await photoReady(q0.photos[0].url);
       if (!alive) return;
     }
     loading.finish();
@@ -166,7 +167,11 @@ function QuizView(deckId) {
     answered = false; result = null; photoIndex = 0;
     const q = current;
     typedMode = q.answer_mode === "typed";
+    photoMode = q.answer_mode === "photos";
     ladderKnown = {}; guessLog = []; guessing = false;
+    quiz.classList.toggle("pp-mode", photoMode);
+    quiz.classList.remove("pp-revealed");
+    if (photoMode) return showPhotoQuestion(q, quiz);
     const loc = q.location || {};
     quiz.innerHTML = `
       <section class="photos">
@@ -214,6 +219,94 @@ function QuizView(deckId) {
       document.getElementById("guess-in").focus({ preventScroll: true });
     }
     fillAhead();
+  }
+
+  // ---- Pick the photo (0.17.0) --------------------------------------------------------
+  // The question names a species; you pick its photo from several. The others are photos of
+  // the lookalikes multiple choice would offer, each from a real observation. Tap (or press
+  // its number) to answer; the small ⤢ zooms. After answering, each photo says what it is
+  // and where it was taken. The photos fill whatever room there is, so it all fits one screen.
+  let photoMode = false;
+  function showPhotoQuestion(q, quiz) {
+    quiz.innerHTML = `
+      <section class="pp">
+        <div class="pp-ask">
+          ${q.is_new ? `<span class="pill new">New species</span>` : ""}
+          <span class="muted">Which photo is</span>
+          <h2>${nameLabel(q.ask)}?</h2>
+        </div>
+        <div class="pp-grid" id="pp-grid">
+          ${q.choices.map((c, i) => `
+          <div class="pp-tile" data-id="${c.id}" data-i="${i}" role="button" tabindex="0" aria-label="Photo ${i + 1}">
+            <img src="${esc(c.photo.url)}" alt="Photo ${i + 1}">
+            <kbd>${i + 1}</kbd>
+            <button class="pp-zoom" type="button" title="Zoom" aria-label="Zoom photo ${i + 1}">⤢</button>
+            <div class="pp-cap"><span class="pp-name"></span><span class="pp-credit">${esc(c.photo.attribution || "")}${
+              c.photo.license_url ? ` · <a href="${esc(c.photo.license_url)}" target="_blank" rel="noopener">${esc(c.photo.license_name)}</a>` : ""}</span></div>
+          </div>`).join("")}
+        </div>
+      </section>
+      <div id="reveal"></div>`;
+    quiz.querySelectorAll(".pp-tile").forEach((t) => {
+      t.addEventListener("click", (e) => {
+        if (e.target.closest("a")) return;
+        if (e.target.closest(".pp-zoom")) { e.stopPropagation(); return openZoom(+t.dataset.i); }
+        if (!answered) answer(+t.dataset.id);
+      });
+      t.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !answered) { e.preventDefault(); e.stopPropagation(); answer(+t.dataset.id); } });
+    });
+    if (map) { map.remove(); map = null; }
+    if (window.scrollY > 0) window.scrollTo({ top: 0 });
+    fit();
+    startedAt = performance.now();
+    fillAhead();
+  }
+
+  // After answering: right and wrong photos marked, and every photo named, with a link to its
+  // observation on iNaturalist and where it was taken.
+  function revealPhotos(r, taxonId) {
+    document.getElementById("quiz").classList.add("pp-revealed");
+    document.querySelectorAll(".pp-tile").forEach((t) => {
+      const id = +t.dataset.id, c = current.choices[+t.dataset.i];
+      t.setAttribute("aria-disabled", "true");
+      t.classList.add("pp-answered");
+      if (id === r.answer.id) t.classList.add("right");
+      else if (id === taxonId) t.classList.add("wrong");
+      const where = c.photo.place_guess ? ` <span class="pp-where">· ${esc(c.photo.place_guess)}</span>` : "";
+      t.querySelector(".pp-name").innerHTML = `${id === r.answer.id ? "✓ " : id === taxonId ? "✗ " : ""}<a
+        href="https://www.inaturalist.org/observations/${esc(c.photo.observation_id)}" target="_blank" rel="noopener">${nameLabel(c)}</a>${where}`;
+    });
+  }
+
+  // Lay the photos out in whichever number of columns gives the biggest photos (roughly 4:3)
+  // in the room left once the question and the result panel have theirs.
+  function fitPhotos() {
+    const grid = document.getElementById("pp-grid");
+    if (!grid) return;
+    const n = grid.children.length, gap = 8;
+    const sheet = document.querySelector("#reveal.sheet");
+    const sheetH = sheet ? sheet.offsetHeight : 0;
+    const nav = narrow() && window.matchMedia("(max-width: 600px)").matches ? 64 : 0;   // bottom tab bar
+    const top = grid.getBoundingClientRect().top + window.scrollY;
+    const W = grid.parentElement.clientWidth;
+    // With the result showing, the photos may get small on a small phone, but stay in view.
+    const H = Math.max(sheetH ? 110 : narrow() ? 220 : 260, window.innerHeight - top - sheetH - nav - 12);
+    let best = { area: -1, cols: 1 };
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols);
+      const w = (W - gap * (cols - 1)) / cols, h = (H - gap * (rows - 1)) / rows;
+      const area = Math.min(w, h * 4 / 3) * Math.min(h, w * 3 / 4);
+      if (area > best.area) best = { area, cols, h };
+    }
+    grid.style.gridTemplateColumns = `repeat(${best.cols}, minmax(0, 1fr))`;
+    grid.style.gridAutoRows = `${Math.floor(best.h)}px`;
+    // Whatever else is on the page (padding, margins) mustn't make it scroll: take any overflow
+    // off the photos.
+    const over = document.documentElement.scrollHeight - window.innerHeight;
+    if (over > 0 && !sheetH) {
+      const rows = Math.ceil(n / best.cols);
+      grid.style.gridAutoRows = `${Math.max(60, Math.floor(best.h - over / rows) - 1)}px`;
+    }
   }
 
   // ---- Typed answers (0.12.0) ---------------------------------------------------------
@@ -437,7 +530,7 @@ function QuizView(deckId) {
   }
 
   function setPhoto(i) {
-    if (!current || current.done) return;
+    if (!current || current.done || photoMode) return;
     const n = current.photos.length;
     photoIndex = (i + n) % n;
     showSharp(photoIndex);
@@ -445,8 +538,13 @@ function QuizView(deckId) {
     document.querySelectorAll(".thumbs img").forEach((x) => x.classList.toggle("active", +x.dataset.i === photoIndex));
   }
 
-  function openZoom() {
+  function openZoom(start = 0) {
     if (!current || current.done) return;
+    if (photoMode) {
+      // Before you answer, the viewer mustn't give the species away: photographer and licence only.
+      return Viewer.open(current.choices.map((c) => ({ url: c.photo.large || c.photo.url, original: c.photo.original,
+        credit: photoCredit(c.photo) })), start);
+    }
     Viewer.open(current.photos.map((p) => ({ url: p.large || p.url, original: p.original, credit: photoCredit(p) })),
                 photoIndex, (i) => setPhoto(i));
   }
@@ -514,7 +612,7 @@ function QuizView(deckId) {
 
   // ---- One screen, no scrolling (see quizFit and friends below) ----------------------
   function placeMap() { quizPlaceMap(map); }
-  function fit() { quizFit(map); }
+  function fit() { if (photoMode) fitPhotos(); else quizFit(map); }
   const onResize = () => { placeMap(); fit(); };
   window.addEventListener("resize", onResize);
   function drawMap(loc) { map = quizDrawMap(loc, map); }
@@ -552,7 +650,8 @@ function QuizView(deckId) {
       document.getElementById("typed").classList.add("finished");
     }
     const o = r.observation;
-    const pair = typed ? r.compare
+    if (photoMode) revealPhotos(r, taxonId);
+    const pair = photoMode ? null : typed ? r.compare
       : { right: current.choices.find((c) => c.id === r.answer.id), pick: current.choices.find((c) => c.id === taxonId) };
     const cmpCredits = r.correct || !pair ? "" : showCompare(pair.right, pair.pick);
     // Typed: right in the end, after a wrong first guess (still rated Again: only the first counts).
@@ -591,7 +690,8 @@ function QuizView(deckId) {
             <a href="${esc(r.answer.url)}" target="_blank" rel="noopener">About this species</a>
             ${r.chosen && !r.correct ? ` · <a href="${esc(r.chosen.url)}" target="_blank" rel="noopener">About ${esc(shortName(r.chosen))}</a>` : ""}
           </p>
-          <p class="muted small attribution">Photos: ${photoCredits(o)}${cmpCredits ? `<br>Comparison photos: ${cmpCredits}` : ""}</p>
+          <p class="muted small attribution">${photoMode ? "Photos from iNaturalist: each one's photographer and licence are on it (tap its name for the observation)."
+            : `Photos: ${photoCredits(o)}`}${cmpCredits ? `<br>Comparison photos: ${cmpCredits}` : ""}</p>
         </div>
       </div>`;
     document.querySelectorAll(".rating").forEach((b) => b.addEventListener("click", () => rateAndNext(+b.dataset.r)));

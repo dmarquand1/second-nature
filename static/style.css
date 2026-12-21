@@ -735,3 +735,43 @@ body { overflow-x: clip; }
   .intro-card:has(.intro-range) .intro-photos { height: clamp(140px, calc(100dvh - 490px), 440px); }
   .intro-card:has(.intro-range):has(.rl-banner) .intro-photos { height: clamp(120px, calc(100dvh - 570px), 400px); }
 }
+
+/* Pick the photo (0.17.0): the species' name on top, its photo among the lookalikes' below.
+   The number of columns and the row height are set by fitPhotos() in views/quiz.js, so the
+   photos are as big as they can be and everything fits one screen. */
+.quiz.pp-mode { display: block; }
+.pp-ask { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 8px; }
+.pp-ask h2 { margin: 0; font-size: 1.5rem; }
+.pp-ask h2 .sci { font-size: 1rem; font-weight: normal; color: var(--muted); }
+.pp-grid { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 240px; }
+.pp-tile { position: relative; min-width: 0; background: #000; border-radius: var(--radius); overflow: hidden; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; border: 3px solid transparent; outline: none; }
+.pp-tile:hover:not(.pp-answered), .pp-tile:focus-visible { border-color: var(--accent); }
+.pp-tile.pp-answered { cursor: default; }
+.pp-tile.right { border-color: var(--right); }
+.pp-tile.wrong { border-color: var(--wrong); }
+.pp-tile.pp-answered:not(.right):not(.wrong) img { opacity: .75; }
+.pp-tile img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.pp-tile kbd { position: absolute; top: 6px; left: 6px; background: rgba(0, 0, 0, .6); color: #fff; border-color: transparent; }
+.pp-zoom { position: absolute; top: 6px; right: 6px; background: rgba(0, 0, 0, .55); color: #fff; border: 0; border-radius: 6px;
+  width: 30px; height: 30px; font-size: 1rem; cursor: zoom-in; }
+.pp-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 8px 4px; background: linear-gradient(transparent, rgba(0, 0, 0, .75));
+  color: #fff; font-size: .7rem; line-height: 1.25; display: flex; flex-direction: column; }
+.pp-cap a { color: #fff; }
+.pp-cap .pp-credit { opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-tile.pp-answered .pp-credit { white-space: normal; }
+.pp-name:empty { display: none; }
+.pp-name { font-size: .95rem; font-weight: 600; }
+.pp-name .sci, .pp-name .muted, .pp-where { color: #ddd; font-weight: normal; font-size: .8rem; }
+.pp-tile.right .pp-cap { background: linear-gradient(rgba(46, 139, 58, .55), rgba(46, 139, 58, .95)); }
+.pp-tile.wrong .pp-cap { background: linear-gradient(rgba(180, 40, 40, .55), rgba(180, 40, 40, .95)); }
+@media (max-width: 600px) {
+  .pp-ask { margin-bottom: 6px; }
+  .pp-ask h2 { font-size: 1.15rem; }
+  .pp-grid { gap: 6px; }
+  .pp-name { font-size: .8rem; }
+  .pp-name .sci, .pp-where { display: none; }
+  /* After answering, the result panel names the species: the question makes room for the photos. */
+  .quiz.pp-revealed .pp-ask { display: none; }
+}
+@media (hover: none) and (pointer: coarse) { .pp-tile kbd { display: none; } }

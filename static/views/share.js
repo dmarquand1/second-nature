@@ -56,6 +56,7 @@ const DeckLink = (() => {
     q.set("in", d.introduce_new === false || d.introduce_new === 0 ? "0" : "1");
     if (d.scientific_names) q.set("sci", "1");
     if (d.answer_mode === "typed") q.set("ty", "1");      // type your answer (0.12.0)
+    if (d.answer_mode === "photos") q.set("pp", "1");     // pick the photo (0.17.0)
     return { url: `${siteUrl()}#/shared?${q.toString()}`, nameOk: name === String(d.name || "").trim(), name,
              count: packed ? packed.split(".").length : 0 };
   }
@@ -78,7 +79,7 @@ const DeckLink = (() => {
       num_choices: int("c", 4, 6, 4), new_per_day: int("d", 0, 500, 20),
       new_order: pick("o", ORDERS, "common"), answer_source: pick("a", SOURCES, "anywhere"),
       photo_choice: pick("ph", PHOTOS, "any"), hide_dead: q.get("hd") !== "0", introduce_new: q.get("in") !== "0",
-      scientific_names: q.get("sci") === "1", answer_mode: q.get("ty") === "1" ? "typed" : "choices",
+      scientific_names: q.get("sci") === "1", answer_mode: q.get("ty") === "1" ? "typed" : q.get("pp") === "1" ? "photos" : "choices",
     };
   }
 
@@ -136,7 +137,8 @@ async function SharedDeckView(query) {
       <a href="#/gallery">pick a ready-made deck</a>.</p></div>`;
     return;
   }
-  const settings = [s.answer_mode === "typed" ? "type the names" : `${s.num_choices} answers to choose from`,
+  const settings = [s.answer_mode === "typed" ? "type the names"
+    : s.answer_mode === "photos" ? `pick the right photo from ${s.num_choices}` : `${s.num_choices} answers to choose from`,
     `${s.new_per_day} new species a day`,
     s.place_id ? `photos from ${esc(s.place_name)}` : null].filter(Boolean).join(" · ");
   app.innerHTML = `

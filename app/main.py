@@ -11,7 +11,7 @@ from . import config, decks, images, jobs, quiz, stats, warmup
 from .db import init_db
 from .inat_client import InatError, get_client
 
-__version__ = "0.16.1"
+__version__ = "0.17.0"
 
 
 @asynccontextmanager
@@ -47,7 +47,7 @@ class DeckCreate(BaseModel):
     new_order: str = Field(default="common", pattern="^(random|added|common|rare|hard|easy|grouped|varied)$")
     introduce_new: bool = True
     scientific_names: bool = False        # scientific names only, to learn them (0.10.1)
-    answer_mode: str = Field(default="choices", pattern="^(choices|typed)$")   # type your answer (0.12.0)
+    answer_mode: str = Field(default="choices", pattern="^(choices|typed|photos)$")   # typed (0.12.0), pick the photo (0.17.0)
     skip_introduced: bool = True          # groups and places: leave out introduced species
     gallery: str | None = None            # id of the ready-made deck it came from (static/gallery.json)
     shared: str | None = Field(default=None, max_length=40)   # fingerprint of the shared link it came from (0.10.0)
@@ -68,7 +68,7 @@ class DeckSettings(BaseModel):
     new_order: str | None = Field(default=None, pattern="^(random|added|common|rare|hard|easy|grouped|varied)$")
     introduce_new: bool | None = None
     scientific_names: bool | None = None
-    answer_mode: str | None = Field(default=None, pattern="^(choices|typed)$")
+    answer_mode: str | None = Field(default=None, pattern="^(choices|typed|photos)$")
 
 
 class SpeciesAdd(BaseModel):

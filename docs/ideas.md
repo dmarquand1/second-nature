@@ -69,3 +69,4 @@ The list of ideas for Second Nature, kept up to date as we go: ticked when they 
 - [x] Lower daily iNaturalist request limits per browser; a deck build stopped by the limit carries on the next day (0.13.2)
 - [x] Past challenges: play any daily challenge since #1, outside the streak; shared results link to their own day (0.14.0)
 - [x] Spaced repetition tuned to you: FSRS weights fitted to your own answers (0.15.0)
+- [x] Pick the photo (deck setting): the question names a species and you pick its photo from its lookalikes' (0.17.0)

@@ -14,7 +14,7 @@ import json
 
 from . import config, images, jobs
 from .db import get_conn
-from .distractors import prepare_candidates
+from .distractors import pick_distractors, prepare_candidates
 from .inat_client import InatError
 from .quiz import _photo_url, build_intro, fill_pools_batched, next_observation
 from .taxa import ensure_details, ensure_details_many, ensure_obs_counts
@@ -46,6 +46,7 @@ def warmup_deck(job_id: int, deck_id: int, params: dict, progress) -> dict:
     total = len(cards)
     progress(0, total, "Getting photos and look-alikes ready", force=True)
     failed = removed = 0
+    lookalike_ids: set[int] = set()     # pick the photo (0.17.0): lookalikes whose photos to fetch
     ids = [c["taxon_id"] for c in all_cards]
     # Batched first: taxonomy for 30 species per request, photo pools for 10 per request.
     try:
@@ -73,6 +74,11 @@ def warmup_deck(job_id: int, deck_id: int, params: dict, progress) -> dict:
             if obs and deck["answer_mode"] != "typed":     # typed answers have no wrong options to prepare
                 prepare_candidates(card["taxon_id"], deck_id, deck["place_id"],
                                    obs["latitude"], obs["longitude"], needed=deck["num_choices"] - 1)
+                if deck["answer_mode"] == "photos":        # pick the photo (0.17.0): the lookalikes' photos too
+                    picks = pick_distractors(card["taxon_id"], deck["num_choices"] - 1 + config.PHOTO_SPARE_LOOKALIKES,
+                                             deck_id=deck_id, place_id=deck["place_id"],
+                                             lat=obs["latitude"], lng=obs["longitude"])
+                    lookalike_ids.update(d["id"] for d in picks)
             if obs:
                 if i <= config.WARMUP_IMAGES_FOR_NEXT:
                     photos = json.loads(obs["photos"])[: config.MAX_PHOTOS_PER_QUESTION]
@@ -84,6 +90,13 @@ def warmup_deck(job_id: int, deck_id: int, params: dict, progress) -> dict:
         except InatError:
             failed += 1
         progress(i, total, f"Ready: {i} of {total} species")
+    # Pick the photo: photos of the lookalikes too, 10 species per request (any that come back
+    # with too few are fetched one by one when a question needs them).
+    if lookalike_ids:
+        try:
+            fill_pools_batched(list(lookalike_ids), deck["place_id"])
+        except InatError:
+            pass
     progress(total, total, force=True)
     return {"species": total, "failed": failed, "no_photos": removed}
 

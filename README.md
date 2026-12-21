@@ -29,6 +29,8 @@ Inspired by [iNatGuessr](https://simonrolph.github.io/iNatGuessr/) and
   related species seen nearby, and the ones *you* have mixed up before.
 - **After a mix-up**, the right answer and your pick are shown side by side, and your wrong pick
   comes back soon to check you still know it.
+- **Pick the photo** (a deck setting): you're given a name and pick its photo from photos of its
+  lookalikes.
 - **Type your answer** (a harder deck setting): type the name instead of choosing, and a wrong guess
   shows what you got right (the family, the genus...) before your next go.
 - **Spaced repetition (FSRS)** with Again / Hard / Good / Easy, a daily limit of new species, and a

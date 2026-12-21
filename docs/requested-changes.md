@@ -407,6 +407,7 @@ Ideas not built yet are kept in [ideas.md](ideas.md).
 
 | Change | Version |
 |---|---|
+| Pick the photo (deck setting): a species' name, and its photo to find among photos of its lookalikes | 0.17.0 |
 | Visit counts on the About and Tell them apart pages | 0.16.1 |
 | Tell them apart pages: 10 commonly confused pairs, side by side, with sources and a deck to practise each | 0.16.0 |
 | Fixed: compare after a mix-up showed "No photo" when a species' default photo isn't openly licensed | 0.15.1 |

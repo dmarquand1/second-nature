@@ -5,6 +5,11 @@
 // newest entry (remembered in this browser only).
 const UPDATES = [
   {
+    version: "0.17.0", date: "21 December 2026", items: [
+      "<b>Pick the photo</b>: a new way to answer. The question names a species and shows several photos: one of it and the rest of its lookalikes. Pick the right one. After you answer, every photo says what it is and where it was taken. Turn it on for a deck under <b>Edit</b> → <b>How you answer</b> (or in <b>More options</b> when you make a deck).",
+    ],
+  },
+  {
     version: "0.16.0", date: "18 December 2026", items: [
       "<b>Tell them apart</b>: guides to species people often mix up, like Carrion Crow and Rook, Stoat and Weasel, or Monarch and Viceroy. Each has photos, the one thing to check first, the differences side by side, and a <b>Practise this pair</b> button that adds a small deck of them and their lookalikes. They're linked from the About page.",
     ],

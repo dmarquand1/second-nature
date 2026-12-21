@@ -45,8 +45,10 @@ IQ.config = {
   MAX_DECK_SPECIES: 5000,
   // Where wrong answers come from (deck setting, see app/config.py ANSWER_SOURCES).
   ANSWER_SOURCES: ["anywhere", "mostly_deck", "deck"],
-  // How you answer (deck setting, 0.12.0, see app/config.py ANSWER_MODES): multiple choice or typed.
-  ANSWER_MODES: ["choices", "typed"],
+  // How you answer (deck setting, 0.12.0, see app/config.py ANSWER_MODES): multiple choice,
+  // typed, or pick the photo (0.17.0).
+  ANSWER_MODES: ["choices", "typed", "photos"],
+  PHOTO_SPARE_LOOKALIKES: 2,         // pick the photo: extra lookalikes to try if some have no usable photo
   TYPED_GUESSES: 3,                  // typed answers: goes per question (only the first counts)
   LADDER_RANKS: ["kingdom", "phylum", "class", "order", "family", "genus"],
   // The order new species are introduced in (deck setting, see app/config.py NEW_ORDERS).

@@ -26,6 +26,7 @@ IQ.warmup = (() => {
     const total = cards.length;
     const ids = all.map((c) => c.taxon_id);
     let failed = 0, removed = 0;
+    const lookalikeIds = new Set();     // pick the photo (0.17.0): lookalikes whose photos to fetch
     try {
       progress(0, total, "Fetching taxonomy for all species", true);
       await IQ.taxa.ensureDetailsMany(ids, o);
@@ -54,6 +55,11 @@ IQ.warmup = (() => {
           if (deck.answer_mode !== "typed") {        // typed answers have no wrong options to prepare
             await IQ.distractors.prepare(card.taxon_id, deckId, deck.place_id, obs.latitude, obs.longitude,
                                          deck.num_choices - 1, o);
+            if (deck.answer_mode === "photos") {
+              const picks = await IQ.distractors.pick(card.taxon_id, deck.num_choices - 1 + cfg.PHOTO_SPARE_LOOKALIKES,
+                { deckId, placeId: deck.place_id, lat: obs.latitude, lng: obs.longitude }, o);
+              picks.forEach((d) => lookalikeIds.add(d.id));
+            }
           }
           if (i <= cfg.WARMUP_IMAGES_FOR_NEXT) {
             preload(Q.usablePhotos(obs).slice(0, cfg.MAX_PHOTOS_PER_QUESTION).map((p) => Q.photoUrl(p.url, "medium")));
@@ -71,6 +77,12 @@ IQ.warmup = (() => {
         failed++;
       }
       progress(i, total, `Ready: ${i} of ${total} species`);
+    }
+    // Pick the photo: photos of the lookalikes too, 10 species per request (any that come back
+    // with too few are fetched one by one when a question needs them).
+    if (lookalikeIds.size) {
+      try { await Q.fillPoolsBatched([...lookalikeIds], deck.place_id, 10, 5, o); }
+      catch (e) { if (e.status !== 502) throw e; }
     }
     progress(total, total, null, true);
     return { species: total, failed, no_photos: removed };

@@ -81,7 +81,11 @@ ANSWER_SOURCES = ("anywhere", "mostly_deck", "deck")
 #   typed   - type the species' name (common or scientific) and pick it from the list that
 #             appears. A wrong guess shows the ranks you got right (family, genus...), and you
 #             get TYPED_GUESSES goes. Only the first guess counts for spaced repetition.
-ANSWER_MODES = ("choices", "typed")
+#   photos  - pick the photo (0.17.0): the question names a species and you pick its photo
+#             from several, the others being photos of lookalikes (the same wrong answers
+#             multiple choice would use). One photo each, from a real observation.
+ANSWER_MODES = ("choices", "typed", "photos")
+PHOTO_SPARE_LOOKALIKES = 2      # pick the photo: extra lookalikes to try if some have no usable photo
 TYPED_GUESSES = 3
 # The ranks shown on the ladder after a wrong typed guess, top to bottom (then the species).
 LADDER_RANKS = ("kingdom", "phylum", "class", "order", "family", "genus")

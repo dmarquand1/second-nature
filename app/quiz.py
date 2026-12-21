@@ -255,6 +255,47 @@ def _choice(t: dict) -> dict:
     return {"id": t["id"], "name": t["name"], "common_name": t.get("common_name"), "photo": photo}
 
 
+def _photo_tile(t: dict, obs: dict) -> dict | None:
+    """Pick the photo (0.17.0): a species with one photo from one of its observations."""
+    photos = json.loads(obs["photos"] or "[]")
+    if not photos:
+        return None
+    p = photos[0]
+    return {"id": t["id"], "name": t["name"], "common_name": t.get("common_name"),
+            "photo": {**photo_sizes(p["url"]), "attribution": p.get("attribution"), **licence_info(p.get("license")),
+                      "observation_id": obs["id"], "place_guess": obs.get("place_guess"),
+                      "observed_on": obs.get("observed_on")}}
+
+
+def _photo_tiles(target_id: int, obs: dict, distractors: list[dict], want: int, deck, rng: random.Random) -> list[dict]:
+    """Pick the photo (0.17.0): the question's own photo plus one photo of each lookalike, from
+    a real observation like the question's (never the species' polished iNaturalist photo,
+    which would stand out). Same rules as the question's photo: the deck's place first, dead
+    ones left out, least shown first. Lookalikes with no photo we can use are skipped (the
+    caller asks for a couple of spares). Shuffled. Same as photoTiles in static/local/quiz.js."""
+    with get_conn() as conn:
+        tiles = [_photo_tile(get_taxon(conn, target_id), obs)]
+    for d in distractors:
+        if len(tiles) > want:
+            break
+        try:
+            o = next_observation(d["id"], deck["place_id"], bool(deck["hide_dead"]), deck["photo_choice"])
+        except InatError:
+            o = None
+        if not o:
+            continue
+        with get_conn() as conn:
+            tile = _photo_tile(get_taxon(conn, d["id"]) or {"id": d["id"], "name": d.get("name"),
+                                                             "common_name": d.get("preferred_common_name")}, o)
+            if not tile:
+                continue
+            tiles.append(tile)
+            conn.execute("UPDATE observations SET times_shown = times_shown + 1, last_shown = ? WHERE id = ?",
+                         (time.time(), o["id"]))
+    rng.shuffle(tiles)
+    return tiles
+
+
 def next_question(deck_id: int, rng: random.Random | None = None, practice: bool = False) -> dict:
     rng = rng or random.Random()
     with get_conn() as conn:
@@ -291,6 +332,8 @@ def next_question(deck_id: int, rng: random.Random | None = None, practice: bool
     else:
         raise QuizError("No research-grade photos found for these species on iNaturalist.")
     typed = deck["answer_mode"] == "typed"
+    photo_mode = deck["answer_mode"] == "photos"
+    tiles = None
     if typed:
         # Typed answers (0.12.0): no choices. Look up the species' family, genus etc. now, so
         # the ranks you got right can be shown at once after a wrong guess.
@@ -301,10 +344,15 @@ def next_question(deck_id: int, rng: random.Random | None = None, practice: bool
             pass
     else:
         n_wrong = deck["num_choices"] - 1
-        distractors = pick_distractors(card["taxon_id"], n_wrong, deck_id=deck_id, place_id=deck["place_id"],
+        distractors = pick_distractors(card["taxon_id"], n_wrong + (config.PHOTO_SPARE_LOOKALIKES if photo_mode else 0),
+                                       deck_id=deck_id, place_id=deck["place_id"],
                                        lat=obs["latitude"], lng=obs["longitude"], rng=rng)
-        choice_ids = [card["taxon_id"]] + [d["id"] for d in distractors]
-        rng.shuffle(choice_ids)
+        if photo_mode:
+            tiles = _photo_tiles(card["taxon_id"], obs, distractors, n_wrong, deck, rng)
+            choice_ids = [t["id"] for t in tiles]
+        else:
+            choice_ids = [card["taxon_id"]] + [d["id"] for d in distractors]
+            rng.shuffle(choice_ids)
 
     fresh = card["state"] == 0 and card.get("met_at") is None
     intro = build_intro(card, deck, obs) if fresh and deck["introduce_new"] else None
@@ -318,7 +366,9 @@ def next_question(deck_id: int, rng: random.Random | None = None, practice: bool
                      (time.time(), obs["id"]))
         # A typical photo of each choice, so after a mix-up your pick and the right answer
         # can be compared side by side at once (the page downloads these with the question).
-        choices = [_choice(get_taxon(conn, tid)) for tid in choice_ids]
+        # Pick the photo (0.17.0): each choice is a photo of that species instead.
+        choices = tiles or [_choice(get_taxon(conn, tid)) for tid in choice_ids]
+        tiles_target = get_taxon(conn, card["taxon_id"]) if photo_mode else None
 
     photos = json.loads(obs["photos"])[: config.MAX_PHOTOS_PER_QUESTION]
     return {
@@ -339,8 +389,10 @@ def next_question(deck_id: int, rng: random.Random | None = None, practice: bool
         "choices": choices,
         "is_new": fresh,
         "scientific_names": bool(deck["scientific_names"]),   # show scientific names only (0.10.1)
-        "answer_mode": "typed" if typed else "choices",        # type your answer (0.12.0)
+        "answer_mode": "typed" if typed else "photos" if photo_mode else "choices",   # 0.12.0, 0.17.0
         "guesses": config.TYPED_GUESSES if typed else None,
+        # Pick the photo: the species to find (its name is the question).
+        "ask": ({"name": tiles_target["name"], "common_name": tiles_target.get("common_name")} if photo_mode else None),
         "counts": counts,
         "intro": intro,
     }

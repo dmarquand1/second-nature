@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.17.0 (2026-12-21) - pick the photo
+
+- **Pick the photo**, a new choice under **How you answer** (New deck > More options, and Edit):
+  the question names a species ("Which photo is the Song Thrush?") and shows as many photos as
+  **Choices per question**: its own and one of each lookalike (the same wrong answers multiple choice
+  would use). Tap one or press its number; ⤢ zooms. After answering, the right photo is green, your
+  pick red, and every photo is named with where it was taken and a link to its observation.
+- Answers count exactly like multiple choice (ratings, mix-ups, pick-back, guess first then meet).
+- Every photo is from a real observation chosen like the question's own (deck's place first, Which
+  photos, no dead organisms), never a species' default photo, which would stand out. Lookalikes with
+  no usable photo are skipped (two spares are picked: `PHOTO_SPARE_LOOKALIKES`).
+- The photos are laid out in whichever number of columns makes them biggest, so it fits one screen
+  from a small phone to a big laptop, with the result panel open too.
+- Warm-up also fetches photos of the lookalikes it expects (10 species per request).
+- Share links keep the setting (`pp=1`). No database change: `answer_mode` is now
+  `choices`, `typed` or `photos`.
+- Code: `photoTiles` in `static/local/quiz.js` and `_photo_tiles` in `app/quiz.py` (both versions),
+  `showPhotoQuestion` / `fitPhotos` in `static/views/quiz.js`, `.pp-*` styles in `static/style.css`.
+- Tests: `tests/test_pick_photo.py` (including laptop and phone sizes in the browser).
+
 ## 0.16.1 (2026-12-20) - visit counts on the About and Tell them apart pages
 
 - The About page and the Tell them apart pages now load the visit counter (`static/local/visits.js`),

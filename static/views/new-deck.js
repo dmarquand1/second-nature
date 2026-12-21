@@ -53,6 +53,7 @@ function NewDeckView() {
           <label>How you answer
             <select name="answer_mode">
               <option value="choices" selected>Multiple choice</option>
+              <option value="photos">Pick the photo</option>
               <option value="typed">Type the name (harder)</option>
             </select>
           </label>
@@ -133,12 +134,14 @@ function NewDeckView() {
     if (form.new_order.value !== "common") changed.push("order: " + form.new_order.selectedOptions[0].text.toLowerCase());
     if (form.answer_source.value !== "anywhere") changed.push("wrong answers: " + form.answer_source.selectedOptions[0].text.split(" (")[0].toLowerCase());
     if (form.answer_mode.value === "typed") changed.push("type the name");
+    if (form.answer_mode.value === "photos") changed.push("pick the photo");
     if (!form.hide_dead.checked) changed.push("dead organisms shown");
     if (!form.introduce_new.checked) changed.push("no meeting new species");
     if (form.scientific_names.checked) changed.push("scientific names only");
     if (form.source_type.value !== "list" && !form.skip_introduced.checked) changed.push("introduced species kept");
     document.getElementById("options-summary").textContent =
-      `· ${form.new_per_day.value || 0} new a day` + (form.answer_mode.value === "typed" ? "" : ` · ${form.num_choices.value} choices`) + (changed.length ? ` · ${changed.join(" · ")}` : "");
+      `· ${form.new_per_day.value || 0} new a day` + (form.answer_mode.value === "typed" ? ""
+        : ` · ${form.num_choices.value} ${form.answer_mode.value === "photos" ? "photos" : "choices"}`) + (changed.length ? ` · ${changed.join(" · ")}` : "");
   }
   form.querySelector("#more-options").addEventListener("input", showSummary);
   form.querySelector("#more-options").addEventListener("change", showSummary);

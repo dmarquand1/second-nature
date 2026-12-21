@@ -143,12 +143,41 @@ Asked for on the iNaturalist forum (0.10.1).
 Not every species has a Wikipedia article, and none of this says which features to look
 for; the side-by-side lookalikes are the most useful part for that.
 
-## How you answer: multiple choice or type the name
+## How you answer: multiple choice, pick the photo, or type the name
 
 **How you answer** (under **More options** on the New deck page, or **Edit**) is **Multiple
-choice** by default. Choose **Type the name (harder)** to type each answer instead, a bit like
-identifi.life (0.12.0). You can switch an existing deck either way at any time: it's the same deck,
-so your progress carries on.
+choice** by default. Choose **Pick the photo** to be shown a name and pick its photo (0.17.0), or
+**Type the name (harder)** to type each answer instead, a bit like identifi.life (0.12.0). You can
+switch an existing deck any way at any time: it's the same deck, so your progress carries on.
+
+### Pick the photo (0.17.0)
+
+The question turns round: it names a species ("Which photo is the Song Thrush?") and shows
+several photos (as many as **Choices per question**, 4 to start with). One is the species; each of
+the others is a lookalike, the same wrong answers multiple choice would offer (so **Wrong answers
+from** still applies).
+
+1. Tap a photo (or press its number) to answer. The small ⤢ in its corner zooms in first.
+2. The right photo is outlined green, your wrong pick red, and every photo is named, with where
+   it was taken. Tap a name to open that observation on iNaturalist.
+3. Rate it as usual. It counts exactly like a multiple-choice answer: same ratings, a wrong pick
+   is a mix-up (and comes back soon), and a new species is still asked first, then met.
+
+Every photo is from a real observation, chosen the same way as the question's photo (the deck's
+place first, **Which photos**, dead organisms left out). Never the species' own iNaturalist photo:
+that one is usually a polished shot and would stand out. A lookalike with no photo we can use is
+skipped for the next one. Each photo's photographer and licence are on it, as the licences require.
+
+Before you answer, the page doesn't show where the photos were taken: with lookalikes from
+different places, that would give the answer away. The photos fill whatever room the screen has
+(2 by 2 on a phone; a row or a square on a laptop, whichever makes them biggest), so it never
+scrolls.
+
+The deck's warm-up also fetches photos of the lookalikes it expects to use, 10 species per
+request, so questions are quick. A lookalike it didn't expect costs one or two requests the first
+time it comes up.
+
+### Type the name (0.12.0)
 
 1. Type the species' common or scientific name. After two letters a list of matching species
    appears (iNaturalist's own name search, species only). On a phone it opens upwards, so the
